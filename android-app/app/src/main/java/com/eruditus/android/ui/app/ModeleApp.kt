@@ -24,6 +24,7 @@ import com.eruditus.android.compte.TexteErreur
 import com.eruditus.android.compte.affichage
 import com.eruditus.android.donnees.api.Resultat
 import com.eruditus.android.donnees.api.TransportHttps
+import com.eruditus.android.donnees.api.VersionDeclaree
 import com.eruditus.android.donnees.session.ChiffreurKeystore
 import com.eruditus.android.donnees.session.CoffreSession
 import com.eruditus.android.misesajour.FichierMisesAJour
@@ -89,9 +90,13 @@ sealed interface Destination {
  */
 class ModeleApp(application: Application) : AndroidViewModel(application) {
 
+    /** Version déclarée au serveur (D162, D164) : le versionCode d'une Release, 999 999 999 en build local. */
+    private val versionDeclaree = VersionDeclaree.de(BuildConfig.VERSION_CODE, BuildConfig.NUMERO_FOURNI)
+
     private val depot = DepotCompte(
         TransportHttps(BuildConfig.SERVEUR_URL),
         CoffreSession(File(application.noBackupFilesDir, "session"), ChiffreurKeystore()),
+        versionDeclaree = versionDeclaree,
     )
 
     /** Le thème choisi (D77, D78), gardé sur le téléphone, hors de tout compte. */
@@ -125,6 +130,8 @@ class ModeleApp(application: Application) : AndroidViewModel(application) {
      */
     val salon = DeroulementSalon(
         api = depot.api,
+        versionApp = versionDeclaree,
+        versionMinimaleSalons = { depot.versionMinimaleSalons },
         effacerSession = depot::effacerSession,
         horloge = SystemClock::elapsedRealtime,
         portee = viewModelScope,
@@ -649,6 +656,15 @@ class ModeleApp(application: Application) : AndroidViewModel(application) {
             }
             is SortieSalon.PasDeConnexion -> pasDeConnexion(sortie.serveur)
             SortieSalon.SessionExpiree -> bienvenue(ArriveeBienvenue.SessionExpiree)
+            // D163 : Jouer à plusieurs prend la place du salon ; son retour mène à l'Accueil.
+            SortieSalon.MiseAJour -> {
+                quitterSalon = false
+                when (sommet) {
+                    Destination.JouerAPlusieurs -> Unit
+                    Destination.SalleAttente, Destination.SalonDirect, Destination.ClassementFinal -> remplacerSommet(Destination.JouerAPlusieurs)
+                    else -> empiler(Destination.JouerAPlusieurs)
+                }
+            }
         }
     }
 

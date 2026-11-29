@@ -87,6 +87,7 @@ fun EcranJouerAPlusieurs(
     onCode: (String) -> Unit,
     onRejoindre: () -> Unit,
     onCreer: () -> Unit,
+    onMettreAJour: () -> Unit,
     onRetour: () -> Unit,
 ) {
     GabaritFormulaire(
@@ -94,12 +95,16 @@ fun EcranJouerAPlusieurs(
         onRetour = onRetour,
         message = etat.message.enMessage(),
         action = {
-            if (!etat.ouverture) {
+            if (etat.misAJour) {
+                BoutonPrincipal(stringResource(R.string.mise_a_jour_action), onMettreAJour)
+            } else if (!etat.ouverture) {
                 BoutonPrincipal(stringResource(R.string.salon_creer), onCreer, chargement = etat.creation, actif = !etat.rejoint)
             }
         },
     ) {
-        if (etat.ouverture) {
+        if (etat.misAJour) {
+            Text(stringResource(R.string.salon_mise_a_jour), style = Eruditus.typo.corps, color = Eruditus.couleurs.texteSecondaire)
+        } else if (etat.ouverture) {
             ChargementEcran(Modifier.weight(1f))
         } else {
             Text(stringResource(R.string.salon_jouer_texte), style = Eruditus.typo.corps, color = Eruditus.couleurs.texteSecondaire)

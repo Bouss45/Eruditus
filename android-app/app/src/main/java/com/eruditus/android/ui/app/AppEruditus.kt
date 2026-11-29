@@ -180,6 +180,7 @@ fun AppEruditus(modele: ModeleApp) {
                     onCode = modele.salon::saisirCode,
                     onRejoindre = modele.salon::rejoindre,
                     onCreer = modele.salon::creer,
+                    onMettreAJour = { modele.ouvrirMiseAJour { ouvrirMiseAJour(contexte, it) } },
                     onRetour = modele::retour,
                 )
             }

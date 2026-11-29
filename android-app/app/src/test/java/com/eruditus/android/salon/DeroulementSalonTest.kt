@@ -74,8 +74,10 @@ class DeroulementSalonTest {
         journal(Route.SalonQuitter) { ReponseHttp(204, "") }
     }
 
-    private fun TestScope.deroulement(graine: Int = 7) = DeroulementSalon(
+    private fun TestScope.deroulement(graine: Int = 7, versionApp: Int = 1015, minimum: Int = 1000) = DeroulementSalon(
         api = api,
+        versionApp = versionApp,
+        versionMinimaleSalons = { minimum },
         effacerSession = {},
         horloge = { testScheduler.currentTime },
         portee = backgroundScope,
@@ -455,5 +457,99 @@ class DeroulementSalonTest {
         avancer(30_000)
         assertEquals(avant, appels.size)
         assertNull(d.etat.value)
+    }
+
+    // Version minimale des salons (D161 – D163) ---------------------------------------------------
+
+    private fun refuserVersion(route: Route) = transport.repondreAvec(route) { ReponseHttp(403, erreur("version_trop_ancienne", 403)) }
+
+    @Test
+    fun `sous le minimum, Jouer a plusieurs montre Mets a jour sans aucune requete`() = runTest {
+        val d = deroulement(versionApp = 1014, minimum = 1015)
+        d.ouvrirJouer()
+        avancer(10_000)
+        assertTrue(d.jouer.value.misAJour)
+        assertFalse(d.jouer.value.ouverture)
+        d.saisirCode("K7M4QX")
+        d.creer()
+        d.rejoindre()
+        avancer(10_000)
+        assertTrue(transport.requetes.isEmpty())
+        assertTrue(sorties.isEmpty())
+    }
+
+    @Test
+    fun `a jour, Jouer a plusieurs demande le salon comme avant`() = runTest {
+        serveurDemarre()
+        val d = deroulement(versionApp = 1015, minimum = 1015)
+        d.ouvrirJouer()
+        runCurrent()
+        assertFalse(d.jouer.value.misAJour)
+        assertEquals(1, transport.requetesVers(Route.SalonActuel).size)
+    }
+
+    @Test
+    fun `version_trop_ancienne a l'ouverture - Mets a jour, sans message`() = runTest {
+        refuserVersion(Route.SalonActuel)
+        val d = deroulement()
+        d.ouvrirJouer()
+        runCurrent()
+        assertTrue(d.jouer.value.misAJour)
+        assertNull(d.jouer.value.message)
+    }
+
+    @Test
+    fun `version_trop_ancienne en creant ou en rejoignant - Mets a jour`() = runTest {
+        transport.repondre(Route.SalonActuel, 200, """{"salon":null}""")
+        refuserVersion(Route.SalonCreer)
+        refuserVersion(Route.SalonRejoindre)
+        val d = deroulement()
+        d.ouvrirJouer()
+        runCurrent()
+        d.creer()
+        runCurrent()
+        assertTrue(d.jouer.value.misAJour)
+        assertNull(d.jouer.value.erreur)
+        d.fermerJouer()
+        d.ouvrirJouer()
+        runCurrent()
+        d.saisirCode("K7M4QX")
+        d.rejoindre()
+        runCurrent()
+        assertTrue(d.jouer.value.misAJour)
+        assertNull(d.jouer.value.erreur)
+    }
+
+    @Test
+    fun `version_trop_ancienne pendant le salon - plus aucune interrogation, pas de Quitter`() = runTest {
+        serveurDemarre()
+        refuserVersion(Route.SalonQuestion)
+        val d = deroulement()
+        d.ouvrirJouer()
+        avancer(10_000)
+        assertEquals(SortieSalon.MiseAJour, sorties.last().second)
+        assertNull(d.etat.value)
+        assertTrue(d.jouer.value.misAJour)
+        val avant = transport.requetes.size
+        d.quitter()
+        avancer(60_000)
+        assertEquals(avant, transport.requetes.size)
+        assertTrue(transport.requetesVers(Route.SalonQuitter).isEmpty())
+    }
+
+    @Test
+    fun `version_trop_ancienne sur l'etat du salon ou la reponse - meme chose`() = runTest {
+        serveurDemarre()
+        refuserVersion(Route.SalonReponse)
+        val d = deroulement()
+        d.ouvrirJouer()
+        avancer(5_000)
+        d.choisir(1)
+        avancer(1_000)
+        assertEquals(SortieSalon.MiseAJour, sorties.last().second)
+        assertNull(d.etat.value)
+        val avant = transport.requetes.size
+        avancer(60_000)
+        assertEquals(avant, transport.requetes.size)
     }
 }

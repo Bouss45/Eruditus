@@ -277,6 +277,7 @@
 
     <!-- Jouer à plusieurs (spec/ecrans.md § 18, SPEC D139 – D158), confrontés à la spec par TextesSalonTest. -->
     <string name="salon_jouer_titre">Jouer à plusieurs</string>
+    <string name="salon_mise_a_jour">Mets à jour Eruditus pour jouer à plusieurs.</string>
     <string name="salon_jouer_texte">Crée un salon et partage son code, ou entre le code qu’un ami t’a donné.</string>
     <string name="salon_creer">Créer un salon</string>
     <string name="salon_champ_code">Code du salon</string>
