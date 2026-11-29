@@ -597,6 +597,7 @@ leur apparence est dans `DESIGN.md`.
 | `salon_introuvable` | « Ce salon n'est plus disponible. » (info) | en haut de Jouer à plusieurs |
 | `joueurs_insuffisants` | « Il faut au moins 2 joueurs pour démarrer. » | au-dessus de « Démarrer » (Salle d'attente) |
 | `banque_insuffisante` au démarrage d'un salon | « Pas assez de questions pour ce salon. » | au-dessus de « Démarrer » |
+| `version_trop_ancienne` (D163), sur toute route de salon | aucun message : Jouer à plusieurs, état « Mets à jour » (§ 18.1) | |
 | `pas_hote`, `salon_demarre`, `etape_invalide`, `numero_invalide`, `deja_repondu`, `reponse_fermee` dans un salon | aucun texte : l'app redemande l'état du salon et rejoint l'étape en cours (§ 18.4) | |
 | erreur réseau, délai dépassé | Pas de connexion (§ 13) | |
 | 5xx | Pas de connexion, texte « Le serveur ne répond pas » | |
@@ -710,6 +711,9 @@ n'est stocké sur le téléphone (D158).
 
 Gabarit Formulaire. `BarreHaut` retour, « Jouer à plusieurs ».
 
+- Avant tout : si le versionCode de l'app (999 999 999 sans `-Pnumero`, D164) est inférieur à
+  `versionMinimaleSalons` lu par `/info` au démarrage (absent → 1000), état « Mets à jour » (plus
+  bas), sans aucune requête.
 - À l'ouverture : `GET /salons/actuel`, indicateur centré. Un salon vivant → droit vers la Salle
   d'attente ou le Salon en direct, selon son état (retour après une app tuée, D158).
 - Texte : « Crée un salon et partage son code, ou entre le code qu'un ami t'a donné. »
@@ -720,6 +724,12 @@ Gabarit Formulaire. `BarreHaut` retour, « Jouer à plusieurs ».
   salon » (`POST /salons`) → Salle d'attente. Création en cours : indicateur dans le bouton, champ
   et « Rejoindre » désactivés.
 - 429 : message en haut ; réseau, 5xx : Pas de connexion ; 401 : Bienvenue.
+- **État « Mets à jour »** (D163) : à la place du texte, du champ et des boutons, « Mets à jour
+  Eruditus pour jouer à plusieurs. » et `BoutonPrincipal` « Mettre à jour » (même fonction que
+  § 14, D63). Le retour (`BarreHaut` ou système) mène à l'Accueil, où le solo reste jouable. On y
+  arrive aussi quand une route de salon répond `version_trop_ancienne`, depuis la Salle d'attente,
+  le Salon en direct, le Classement final ou une boîte « Quitter le salon ? » : l'app cesse
+  d'interroger le salon et n'envoie rien de plus.
 
 ### 18.2 Salle d'attente
 
