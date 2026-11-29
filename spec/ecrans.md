@@ -592,6 +592,8 @@ leur apparence est dans `DESIGN.md`.
 | `code_invalide` (D143) | « Ce code ne mène à aucun salon ouvert. » | sous le champ du code (Jouer à plusieurs) |
 | `code_essais_trop_nombreux` | « Trop de codes essayés. Réessaie dans une heure. » | sous le champ du code |
 | `salon_complet` | « Ce salon est complet. » | sous le champ du code |
+| `etat` `ferme` d'un salon (§ 18.2) | « L'hôte a fermé le salon. » (info) | en haut de l'Accueil |
+| `etat` `expire` d'un salon (§ 18.2) | « Ce salon a expiré. » (info) | en haut de l'Accueil |
 | `salon_introuvable` | « Ce salon n'est plus disponible. » (info) | en haut de Jouer à plusieurs |
 | `joueurs_insuffisants` | « Il faut au moins 2 joueurs pour démarrer. » | au-dessus de « Démarrer » (Salle d'attente) |
 | `banque_insuffisante` au démarrage d'un salon | « Pas assez de questions pour ce salon. » | au-dessus de « Démarrer » |

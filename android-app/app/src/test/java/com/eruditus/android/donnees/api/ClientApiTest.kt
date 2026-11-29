@@ -60,6 +60,16 @@ class ClientApiTest {
         transport.repondre(Route.Historique, 200, TransportFactice.historique(emptyList()))
         transport.repondre(Route.HistoriqueDetail, 200, TransportFactice.DETAIL_VIDE)
         transport.repondre(Route.CourbeElo, 200, TransportFactice.courbe(null, emptyList()))
+        val salon = com.eruditus.android.salon.SalonsFactices.enveloppe(com.eruditus.android.salon.SalonsFactices.salon())
+        transport.repondre(Route.SalonCreer, 200, salon)
+        transport.repondre(Route.SalonRejoindre, 200, salon)
+        transport.repondre(Route.SalonActuel, 200, """{"salon":null}""")
+        transport.repondre(Route.SalonEtat, 200, salon)
+        transport.repondre(Route.SalonDemarrer, 200, salon)
+        transport.repondre(Route.SalonQuitter, 204)
+        transport.repondre(Route.SalonQuestion, 200, com.eruditus.android.salon.SalonsFactices.question())
+        transport.repondre(Route.SalonReponse, 200, "{}")
+        transport.repondre(Route.SalonCorrection, 200, com.eruditus.android.salon.SalonsFactices.correction())
     }
 
     private fun appelerTout() = runBlocking {
@@ -82,6 +92,16 @@ class ClientApiTest {
         api.historique(null)
         api.detailPartie(ID_PARTIE)
         api.courbe()
+        val salon = com.eruditus.android.salon.SalonsFactices.ID
+        api.creerSalon()
+        api.rejoindreSalon("K7M4QX")
+        api.salonActuel()
+        api.salon(salon)
+        api.demarrerSalon(salon)
+        api.quitterSalon(salon)
+        api.questionSalon(salon)
+        api.repondreSalon(salon, 1, 0)
+        api.correctionSalon(salon, 1)
     }
 
     @Test

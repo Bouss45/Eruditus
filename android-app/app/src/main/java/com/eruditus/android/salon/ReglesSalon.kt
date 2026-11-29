@@ -49,6 +49,12 @@ object ReglesSalon {
         }
     }
 
+    /** Longueur d'un code de salon (spec/regles.md § 11.2). */
+    const val CODE = 6
+
+    /** Le code tel qu'on le saisit : majuscules, sans espace ni tiret, 6 caractères au plus. */
+    fun normaliserCode(saisie: String): String = saisie.filter { it.isLetterOrDigit() }.uppercase().take(CODE)
+
     /** Secondes à afficher pour [restantMs] : arrondies vers le haut, jamais négatives (« dans 8 s »). */
     fun secondes(restantMs: Long): Int = if (restantMs <= 0) 0 else ((restantMs + 999) / 1_000).toInt()
 }
