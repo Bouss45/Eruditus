@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Salon · en direct</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..700&amp;family=Inter:opsz,wght@14..32,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1364B0}a:hover{color:#0D4A85}
+</style>
+</helmet>
+<div style="width: 5220px; height: 3250px; display: flex; flex-direction: column; background: #E6E5E2; font-family: 'Inter', system-ui, sans-serif">
+  <header style="display: flex; flex-direction: column; gap: 10px; padding: 48px 48px 0; background: #1B1B1C; color: #F2F2F2">
+    <h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Salon-Direct</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #A3A3A3; max-width: 1500px">Gabarit Partie, mêmes règles à 200 %. « Difficile · 3 points » à la place de la ligne d’enjeu ; « Réponse envoyée. », « Temps écoulé. » et « Correction… » à la place du verdict, en verdict 400. La zone du bas ne porte jamais de bouton : « 7 sur 12 ont répondu » pendant la question, « Question suivante dans 8 s » à la correction. Correction commune : verdict, explication et source, puis la ListeGroupee « Classement » ; la zone qui défile se cale sur le bas du classement sans que le haut du verdict passe au-dessus du haut de la zone. Après l’envoi, le chrono commun continue : il ne grise qu’à 0.</p>
+  </header>
+  <sc-for list="{{bands}}" as="band" hint-placeholder-count="3">
+    <section style="display: flex; flex-direction: column; gap: 24px; padding: {{band.pad}}; background: {{band.bg}}; flex-grow: {{band.grow}}">
+      <div style="display: flex; align-items: baseline; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: {{band.fg}}">{{band.label}}</h2>
+        <span style="font-size: 15px; color: {{band.muted}}">{{band.sub}}</span>
+      </div>
+      <div style="display: flex; gap: 40px; align-items: flex-start">
+        <sc-for list="{{band.items}}" as="it" hint-placeholder-count="12">
+          <figure style="margin: 0; width: 390px; flex: none; display: flex; flex-direction: column; gap: 12px">
+            <figcaption style="min-height: 38px; font-size: 14px; line-height: 1.35; font-weight: 600; color: {{it.cap}}">{{it.caption}}</figcaption>
+            <dc-import name="Ecran" screen="{{it.s}}" hint-size="390px,844px"></dc-import>
+          </figure>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":5220,"height":3250}}'>
+var NB = ' ', FN = ' ';
+class Component extends DCLogic {
+  renderVals() {
+    var f = function (sc, n) { if (sc <= 1) return n; var k = n <= 12 ? 2 : (n >= 40 ? 1.25 : 2 - 0.75 * (n - 12) / 28); return Math.round(n * k); };
+    var lh = function (sc) { return Math.round(f(sc, 16) * 1.35); };
+    var Q = { text: 'Qui a peint «' + NB + 'La Persistance de la mémoire' + NB + '», le tableau aux montres molles' + FN + '?', c: ['René Magritte', 'Max Ernst', 'Salvador Dalí', 'Joan Miró'] };
+    var EXPL = 'Dalí a peint La Persistance de la mémoire en 1931. Il disait que les montres molles lui avaient été inspirées par un camembert coulant au soleil.';
+    var SRC = 'Source' + NB + ': MoMA, New York';
+    var LIGNE = 'Difficile · 3' + NB + 'points';
+    var DET = 'La bonne réponse était C.';
+    var N = 'neutre', V = 'verrouille';
+    var ord = function (n) { return n === 1 ? '1er' : n + 'e'; };
+    var R = function (n, pseudo, pts, me) { return { rank: ord(n), pseudo: pseudo, n: String(pts), unit: NB + (pts > 1 ? 'points' : 'point'), me: !!me }; };
+    var CL = {
+      dansTop: { top: [R(1, 'Hypatie', 9), R(2, 'LeBaronPerche', 7), R(3, 'Hibou_42', 6, true), R(4, 'MarieCurieDuDimanche', 5), R(5, 'Albatros', 4)] },
+      sousTop: { top: [R(1, 'Hypatie', 9), R(2, 'LeBaronPerche', 7), R(3, 'MarieCurieDuDimanche', 6), R(4, 'Albatros', 5), R(5, 'tartine42', 4)], moi: R(8, 'Hibou_42', 2, true) },
+      fin: { top: [R(1, 'Hypatie', 24), R(2, 'LeBaronPerche', 21), R(3, 'MarieCurieDuDimanche', 19), R(4, 'Albatros', 17), R(5, 'tartine42', 16)], moi: R(7, 'Hibou_42', 13, true) }
+    };
+    var direct = function (o, sc) {
+      var s = { scale: sc, scroll: 'ancre', dialog: o.dialog || null, message: o.msg || null,
+        bar: { nav: 'fermer', counter: 'Question ' + (o.num || 3) + '/10', secs: o.secs, stopped: !!o.stopped, enjeu: o.annonce ? NB : LIGNE, enjeuRef: LIGNE, enjeuAria: o.annonce ? '' : 'Difficile, 3 points' } };
+      if (o.annonce) {
+        s.blocks = [{ type: 'title', size: 'h1', text: 'La partie commence', mt: 8 }, { type: 'title', size: 'h1', text: '3' }];
+        s.fixedBtn = { text: NB, hidden: true };
+        return s;
+      }
+      var blocks = [{ type: 'enonce', text: Q.text, mt: 8 }, { type: 'spacer' }];
+      var choix = o.states.map(function (st, i) { return { type: 'choice', letter: 'ABCD'[i], text: Q.c[i], state: st }; });
+      blocks = blocks.concat(choix);
+      if (o.res) {
+        blocks.push({ type: 'result', kind: o.res.kind, verdict: o.res.verdict, detail: o.res.detail, mt: 8, anchor: 'haut' });
+        if (o.expl) {
+          blocks.push({ type: 'text', text: EXPL });
+          blocks.push({ type: 'text', size: 'small', tone: 'muted', text: SRC, mt: -8 });
+        }
+        blocks.push({ type: 'list', head: ['Classement', ''], aria: 'Classement du salon', rows: o.cl.top, mt: 20 });
+        if (o.cl.moi) { blocks.push({ type: 'sep' }); blocks.push({ type: 'list', tint: true, aria: 'Ton rang', rows: [o.cl.moi] }); }
+        blocks[blocks.length - 1].anchor = 'bas';
+        s.fixedBtn = { text: o.suite };
+      } else {
+        if (o.attente) {
+          blocks.push({ type: 'text', size: 'verdict', text: o.attente, mt: 8, anchor: 'bas' });
+          blocks.push({ type: 'spacer', h: lh(sc) + 2 - 12 });
+        } else {
+          choix[3].anchor = 'bas';
+          blocks.push({ type: 'spacer', h: 8 + 2 * lh(sc) + 2 });
+        }
+        s.fixedBtn = { text: o.repondu };
+      }
+      s.blocks = blocks;
+      return s;
+    };
+    var GAGNE = { kind: 'gagne', verdict: 'Bonne réponse' + FN + '!', detail: '+3' + NB + 'points' };
+    var FAUSSE = { kind: 'fausse', verdict: 'Mauvaise réponse.', detail: DET };
+    var SANS = { kind: 'temps', verdict: 'Sans réponse.', detail: DET };
+    var SUITE = 'Question suivante dans 8' + NB + 's';
+    var defs = [
+      { caption: 'Annonce (3 s) : « La partie commence », 3, 2, 1', o: { annonce: true, num: 1, secs: 20, stopped: true } },
+      { caption: 'Question · 3 points, « 7 sur 12 ont répondu »', o: { secs: 14, states: [N, N, N, N], repondu: '7 sur 12 ont répondu' } },
+      { caption: 'Envoi : indicateur, les autres choix verrouillés', o: { secs: 12, states: [V, V, 'envoi', V], repondu: '8 sur 12 ont répondu' } },
+      { caption: 'Réponse envoyée : tous les choix verrouillés', o: { secs: 9, states: [V, V, V, V], attente: 'Réponse envoyée.', repondu: '9 sur 12 ont répondu' } },
+      { caption: 'Temps écoulé : rien n’a été envoyé', o: { secs: 0, stopped: true, states: [V, V, V, V], attente: 'Temps écoulé.', repondu: '10 sur 12 ont répondu' } },
+      { caption: 'Marge (2 s) : « Correction… »', o: { secs: 0, stopped: true, states: [V, V, V, V], attente: 'Correction…', repondu: '11 sur 12 ont répondu' } },
+      { caption: 'Correction · juste, explication et source · dans le top 5', o: { secs: 0, stopped: true, states: [V, V, 'bonne', V], res: GAGNE, expl: true, cl: CL.dansTop, suite: SUITE } },
+      { caption: 'Correction · fausse, sans explication · sous le top 5', o: { secs: 0, stopped: true, states: ['mauvaise', V, 'revelee', V], res: FAUSSE, cl: CL.sousTop, suite: SUITE } },
+      { caption: 'Correction · sans réponse, dernière question', o: { num: 10, secs: 0, stopped: true, states: [V, V, 'revelee', V], res: SANS, expl: true, cl: CL.fin, suite: 'Classement final dans 8' + NB + 's' } },
+      { caption: 'Requête en échec : « Connexion perdue. Reconnexion… »', o: { secs: 11, states: [N, N, N, N], repondu: '7 sur 12 ont répondu', msg: { icon: 'info', text: 'Connexion perdue. Reconnexion…' } } },
+      { caption: 'Retour après une absence : l’étape en cours, ici la question 5 et son temps restant', o: { num: 5, secs: 6, states: [N, N, N, N], repondu: '11 sur 12 ont répondu' } },
+      { caption: 'Fermer ou retour système (le salon continue)', o: { secs: 12, states: [N, N, N, N], repondu: '8 sur 12 ont répondu', dialog: { title: 'Quitter la partie' + FN + '?', text: 'Tu ne pourras plus revenir dans ce salon. Tes points restent au classement.', actions: [{ kind: 'secondaire', label: 'Rester' }, { kind: 'destructeur', label: 'Quitter' }] } } }
+    ];
+    var mk = function (b) { return Object.assign(b, { items: defs.map(function (d) { return { caption: d.caption, cap: b.muted, s: Object.assign(direct(d.o, b.sc), { theme: b.th }) }; }) }); };
+    var bands = [
+      mk({ label: 'Sombre', sub: 'thème par défaut', th: 'sombre', sc: 1, bg: '#1B1B1C', fg: '#F2F2F2', muted: '#A3A3A3', pad: '32px 48px 48px', grow: '0' }),
+      mk({ label: 'Clair', sub: 'Paramètres › Apparence, ou le téléphone', th: 'clair', sc: 1, bg: '#E6E5E2', fg: '#1B1B1C', muted: '#57575A', pad: '32px 48px 48px', grow: '0' }),
+      mk({ label: 'Texte à 200 %', sub: 'sombre ; les 4 choix restent visibles pendant le chrono, puis la zone se cale sur le texte d’attente ; à la correction, le verdict reste en haut et le classement se lit en faisant défiler', th: 'sombre', sc: 2, bg: '#2A2A2C', fg: '#F2F2F2', muted: '#B0B0B0', pad: '32px 48px 48px', grow: '1' })
+    ];
+    return { bands: bands };
+  }
+}
+</script>
+</body>
+</html>

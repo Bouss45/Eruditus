@@ -711,10 +711,12 @@ Gabarit Formulaire. `BarreHaut` retour, « Jouer à plusieurs ».
 - À l'ouverture : `GET /salons/actuel`, indicateur centré. Un salon vivant → droit vers la Salle
   d'attente ou le Salon en direct, selon son état (retour après une app tuée, D158).
 - Texte : « Crée un salon et partage son code, ou entre le code qu'un ami t'a donné. »
-- `BoutonPrincipal` « Créer un salon » (`POST /salons`) → Salle d'attente.
 - `Champ` « Code du salon » (6 caractères, majuscules à la saisie, clavier sans suggestions),
-  puis `BoutonSecondaire` « Rejoindre », actif dès 6 caractères (`POST /salons/rejoindre`) → Salle
-  d'attente. Erreurs sous le champ (§ 15).
+  puis, juste dessous, `BoutonSecondaire` « Rejoindre », actif dès 6 caractères
+  (`POST /salons/rejoindre`) → Salle d'attente. Erreurs sous le champ (§ 15).
+- Zone du bas, fixée (au-dessus du clavier, visible à 200 %) : `BoutonPrincipal` « Créer un
+  salon » (`POST /salons`) → Salle d'attente. Création en cours : indicateur dans le bouton, champ
+  et « Rejoindre » désactivés.
 - 429 : message en haut ; réseau, 5xx : Pas de connexion ; 401 : Bienvenue.
 
 ### 18.2 Salle d'attente
@@ -728,8 +730,9 @@ seulement.
 - `ListeGroupee` « Joueurs (3 sur 20) » : une `LigneInfo` par joueur, pseudo en clé, « Hôte »
   et « Toi » en valeur.
 - Réglages : « 10 questions · 20 s par question » (texte ; modifiables par l'hôte au sujet 2).
-- Hôte : `BoutonPrincipal` « Démarrer », inactif à 1 joueur, avec « Il faut au moins 2 joueurs
-  pour démarrer. » ; invité : « En attente du lancement par Hibou_42… » avec un `Indicateur`.
+- Zone du bas, fixée. Hôte : `BoutonPrincipal` « Démarrer » (indicateur pendant le démarrage),
+  inactif à 1 joueur, avec « Il faut au moins 2 joueurs pour démarrer. » au-dessus ; invité :
+  « En attente du lancement par Hibou_42… » avec un `Indicateur`, sans bouton.
 - Démarré (par l'hôte ou constaté) → Salon en direct.
 - Fermer ou retour système → `Boite` « Quitter le salon ? » : hôte, « Le salon sera fermé pour
   tous les joueurs. » ; invité, « Tu pourras le rejoindre avec le code tant qu'il n'a pas
@@ -749,8 +752,8 @@ Gabarit Partie (`DESIGN.md` § 8), mêmes règles à 200 %. `BarreHaut` partie :
 - **Question** : `Chrono` calé sur `question.fin` ; à la place de la ligne d'enjeu (D129), « Difficile ·
   3 points » ; énoncé, 4 `ChoixReponse`. Choix touché : envoi (`POST /salons/{id}/reponse`),
   état Envoi puis Verrouillé, et à la place du verdict « Réponse envoyée. » en `verdict` 400.
-  Sous les choix : « 7 sur 12 ont répondu » (`corps` `texte-secondaire`), mis à jour toutes les 2 s.
-  À 0 : choix verrouillés, rien n'est envoyé, « Temps écoulé. ».
+  Zone du bas, jamais de bouton : « 7 sur 12 ont répondu » (`corps` `texte-secondaire`), mis à jour
+  toutes les 2 s. À 0 : choix verrouillés, rien n'est envoyé, « Temps écoulé. ».
 - **Marge** (2 s) : comme à la fin du chrono, « Correction… » à la place du verdict.
 - **Correction commune** (10 s) : `POST /salons/{id}/correction` ; `ChoixReponse` Bonne,
   Mauvaise, révélée ; `LigneResultat` (« Bonne réponse ! +3 points », « Mauvaise réponse »,

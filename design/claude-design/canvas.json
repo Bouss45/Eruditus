@@ -9,7 +9,12 @@
     {"id": "ecrans", "name": "Écrans"},
     {"id": "icone", "name": "Icône"},
     {"id": "elo", "name": "Elo du solo"},
-    {"id": "hist", "name": "Enjeu et historique"}
+    {"id": "hist", "name": "Enjeu et historique"},
+    {"id": "salon-accueil", "name": "Salon-Accueil"},
+    {"id": "salon-jouer", "name": "Salon-Jouer"},
+    {"id": "salon-attente", "name": "Salon-Attente"},
+    {"id": "salon-direct", "name": "Salon-Direct"},
+    {"id": "salon-final", "name": "Salon-Final"}
   ],
   "boards": {
     "Main.dc.html": {"x": 0, "y": 0, "w": 1800, "h": 2240, "title": "A · Projecteur (ambre)"},
@@ -34,9 +39,14 @@
     "Accueil-Historique.dc.html": {"x": 0, "y": 3370, "w": 1780, "h": 3850, "title": "Accueil · lien Historique", "page": "hist"},
     "Historique.dc.html": {"x": 1860, "y": 3370, "w": 5220, "h": 3250, "title": "Historique", "page": "hist"},
     "Historique-Detail.dc.html": {"x": 0, "y": 7340, "w": 4800, "h": 3250, "title": "Historique · détail d’une partie", "page": "hist"},
-    "Historique-Courbe.dc.html": {"x": 4880, "y": 7340, "w": 2600, "h": 1750, "title": "Historique · CourbeElo", "page": "hist"}
+    "Historique-Courbe.dc.html": {"x": 4880, "y": 7340, "w": 2600, "h": 1750, "title": "Historique · CourbeElo", "page": "hist"},
+    "Salon-Accueil.dc.html": {"x": 0, "y": 0, "w": 1460, "h": 1400, "title": "Salon-Accueil", "page": "salon-accueil"},
+    "Salon-Jouer.dc.html": {"x": 0, "y": 0, "w": 3500, "h": 3250, "title": "Salon-Jouer", "page": "salon-jouer"},
+    "Salon-Attente.dc.html": {"x": 0, "y": 0, "w": 3940, "h": 3250, "title": "Salon-Attente", "page": "salon-attente"},
+    "Salon-Direct.dc.html": {"x": 0, "y": 0, "w": 5220, "h": 3250, "title": "Salon-Direct", "page": "salon-direct"},
+    "Salon-Final.dc.html": {"x": 0, "y": 0, "w": 1780, "h": 3250, "title": "Salon-Final", "page": "salon-final"}
   },
-  "order": ["Main.dc.html", "Variante-B.dc.html", "Variante-C.dc.html", "Prototype.dc.html", "Mouvement.dc.html", "Ecran.dc.html", "Tokens.dc.html", "Gabarits.dc.html", "Composants.dc.html", "Ecrans-Acces.dc.html", "Ecrans-Jeu.dc.html", "Ecrans-Classement-Compte.dc.html", "Ecrans-Systeme.dc.html", "Icone.dc.html", "Elo-Accueil.dc.html", "Elo-Resultat.dc.html", "Elo-Classement.dc.html", "Elo-Correction.dc.html", "Enjeu-Partie.dc.html", "Accueil-Historique.dc.html", "Historique.dc.html", "Historique-Detail.dc.html", "Historique-Courbe.dc.html"],
+  "order": ["Main.dc.html", "Variante-B.dc.html", "Variante-C.dc.html", "Prototype.dc.html", "Mouvement.dc.html", "Ecran.dc.html", "Tokens.dc.html", "Gabarits.dc.html", "Composants.dc.html", "Ecrans-Acces.dc.html", "Ecrans-Jeu.dc.html", "Ecrans-Classement-Compte.dc.html", "Ecrans-Systeme.dc.html", "Icone.dc.html", "Elo-Accueil.dc.html", "Elo-Resultat.dc.html", "Elo-Classement.dc.html", "Elo-Correction.dc.html", "Enjeu-Partie.dc.html", "Accueil-Historique.dc.html", "Historique.dc.html", "Historique-Detail.dc.html", "Historique-Courbe.dc.html", "Salon-Accueil.dc.html", "Salon-Jouer.dc.html", "Salon-Attente.dc.html", "Salon-Direct.dc.html", "Salon-Final.dc.html"],
   "notes": {
     "t1": {"x": 0, "y": -300, "text": "Tour 1 — Direction Nuit, 3 variantes", "kind": "title1", "maxW": 5560},
     "t2": {"x": 0, "y": 2340, "text": "Mouvement — prototype et spécification", "kind": "title1", "maxW": 2840},
@@ -44,7 +54,12 @@
     "t4": {"x": 0, "y": -300, "text": "Écrans — sombre et clair", "kind": "title1", "maxW": 5220, "page": "ecrans"},
     "t5": {"x": 0, "y": -300, "text": "Icône de l’app — 3 pistes", "kind": "title1", "maxW": 2400, "page": "icone"},
     "t6": {"x": 0, "y": -300, "text": "Elo du solo — Accueil, Résultat, Classement, Correction", "kind": "title1", "maxW": 8660, "page": "elo"},
-    "t7": {"x": 0, "y": -300, "text": "Enjeu par question et historique de l’Elo", "kind": "title1", "maxW": 7480, "page": "hist"}
+    "t7": {"x": 0, "y": -300, "text": "Enjeu par question et historique de l’Elo", "kind": "title1", "maxW": 7480, "page": "hist"},
+    "t8": {"x": 0, "y": -300, "text": "Mode en ligne — Accueil avec « Jouer à plusieurs »", "kind": "title1", "maxW": 1460, "page": "salon-accueil"},
+    "t9": {"x": 0, "y": -300, "text": "Mode en ligne — Jouer à plusieurs", "kind": "title1", "maxW": 3500, "page": "salon-jouer"},
+    "t10": {"x": 0, "y": -300, "text": "Mode en ligne — Salle d’attente", "kind": "title1", "maxW": 3940, "page": "salon-attente"},
+    "t11": {"x": 0, "y": -300, "text": "Mode en ligne — Salon en direct", "kind": "title1", "maxW": 5220, "page": "salon-direct"},
+    "t12": {"x": 0, "y": -300, "text": "Mode en ligne — Classement final", "kind": "title1", "maxW": 1780, "page": "salon-final"}
   },
   "designSystems": []
 }
