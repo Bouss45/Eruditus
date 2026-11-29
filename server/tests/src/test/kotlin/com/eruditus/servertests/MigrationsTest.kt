@@ -98,6 +98,30 @@ class MigrationsTest {
             index.contains("UNIQUE") && index.contains("partie") && index.contains("numero")
         })
 
+        // Migration des salons (D154) : quatre collections fermées, deux champs cachés des joueurs.
+        for (nom in listOf("code_essais", "code_essais_depuis")) {
+            assertEquals(nom, true, champ(joueurs, nom).bool("hidden"))
+            assertEquals(nom, false, champ(joueurs, nom).bool("required"))
+        }
+        val salons = collection("eruditus_salons")
+        reglesFermees(salons)
+        assertEquals(true, champ(salons, "hote").bool("cascadeDelete"))
+        for (nom in listOf("code", "questions", "points")) assertEquals(nom, true, champ(salons, nom).bool("hidden"))
+        assertTrue(salons.tableau("indexes").any { val i = it.texte()!!; i.contains("UNIQUE") && i.contains("code") && i.contains("WHERE") })
+        val membres = collection("eruditus_salon_membres")
+        reglesFermees(membres)
+        for (nom in listOf("salon", "joueur")) assertEquals(nom, true, champ(membres, nom).bool("cascadeDelete"))
+        val reponsesSalon = collection("eruditus_salon_reponses")
+        reglesFermees(reponsesSalon)
+        for (nom in listOf("salon", "joueur")) assertEquals(nom, true, champ(reponsesSalon, nom).bool("cascadeDelete"))
+        assertTrue(reponsesSalon.tableau("indexes").any { val i = it.texte()!!; i.contains("UNIQUE") && i.contains("numero") })
+        val vues = collection("eruditus_vues_salon")
+        reglesFermees(vues)
+        assertEquals(true, champ(vues, "joueur").bool("cascadeDelete"))
+        assertEquals(false, champ(vues, "question").bool("cascadeDelete"))
+        // Rien ne relie une vue à un salon : elle survit à sa purge (D150).
+        assertTrue(vues.tableau("fields").none { it.jsonObject.str("name") == "salon" })
+
         reglesFermees(collection("users"))
     }
 
@@ -120,10 +144,14 @@ class MigrationsTest {
             Triple("POST /api/eruditus/v1/avis", 5, 3600),
             // Migration du signalement (D119), juste avant la règle de préfixe d'Eruditus.
             Triple("POST /api/eruditus/v1/signalement", 20, 3600),
+            // Migration des salons (D156), juste avant la règle de préfixe d'Eruditus.
+            Triple("POST /api/eruditus/v1/salons", 10, 3600),
+            Triple("POST /api/eruditus/v1/salons/rejoindre", 20, 600),
+            Triple("/api/eruditus/v1/salons/", 1500, 60),
             Triple("/api/eruditus/", 120, 60),
         )
-        assertEquals(attendues, regles.take(10).map { Triple(it.str("label"), it.int("maxRequests"), it.int("duration")) })
-        assertEquals(listOf("*:auth", "*:create", "/api/batch", "/api/"), regles.drop(10).map { it.str("label") })
+        assertEquals(attendues, regles.take(13).map { Triple(it.str("label"), it.int("maxRequests"), it.int("duration")) })
+        assertEquals(listOf("*:auth", "*:create", "/api/batch", "/api/"), regles.drop(13).map { it.str("label") })
         val proxy = reglages.objet("trustedProxy")
         assertEquals(buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("X-Forwarded-For")) }, proxy.tableau("headers"))
         assertEquals(false, proxy.bool("useLeftmostIP"))
