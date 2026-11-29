@@ -118,6 +118,8 @@ delete) de chaque collection sont `null`**, sauf mention contraire (D8).
 | `code_recuperation` | text | **caché** (`hidden`), requis, empreinte SHA-256 en hexadécimal (64 caractères) |
 | `pseudo_modifie_le` | date | **caché**, facultatif ; date du dernier changement de pseudo réussi, vide avant le premier (D80, ajouté par la migration des Paramètres, D82) |
 | `avis_envoye_le` | date | **caché**, facultatif ; date du dernier avis transmis, vide avant le premier (D90, ajouté par la migration des avis, D91) |
+| `code_essais` | number | **caché**, entier ; codes de salon refusés depuis `code_essais_depuis` (D143, ajouté par la migration des salons, D154) |
+| `code_essais_depuis` | date | **caché**, facultatif ; début de la fenêtre d'une heure des essais de code ; vide avant le premier refus |
 | `elo` | number | **caché**, entier, 100 au moins ; Elo du joueur (D103), 1000 à la création et pour les joueurs d'avant l'Elo (ajouté par la migration de l'Elo, D110) |
 | `elo_reponses` | number | **caché**, entier ; réponses comptées (D105), dont dépendent K, le statut provisoire et le classement ; 0 à la création et pour les joueurs d'avant l'Elo (D110) |
 | `created`, `updated` | autodate | |
@@ -214,6 +216,68 @@ Règles d'accès fermées (superutilisateur seul), comme les autres.
 
 Index : unique (`joueur`, `question`) ; (`question`).
 
+### 3.7 `eruditus_salons` (D154)
+
+Règles fermées. Une ligne par salon, supprimée 24 h après sa fin, son expiration ou sa fermeture
+(D142).
+
+| champ | type | contraintes |
+|---|---|---|
+| `hote` | relation → `eruditus_joueurs` | requis, suppression en cascade (le salon disparaît avec le compte de son hôte) |
+| `code` | text | **caché**, 6 caractères de l'alphabet de D143 ; vidé au démarrage et à la fermeture |
+| `etat` | select | `attente`, `demarre`, `ferme` (expiré et fini se calculent à l'heure, § 5.7) |
+| `nombre_questions` | number | entier, 1 – 40 (1 dans le premier sujet, D146) |
+| `duree_ms` | number | entier, durée D d'une question |
+| `demarre_le` | date | vide avant le démarrage ; heure du serveur à la milliseconde |
+| `questions` | relation multiple → `eruditus_questions` | **caché**, n questions dans l'ordre du salon, fixées au démarrage |
+| `points` | json | **caché**, tableau de n entiers 1 – 3, figés au tirage (D147) |
+| `ferme_le` | date | vide sauf salon fermé |
+| `created`, `updated` | autodate | `created` sert à l'expiration de l'attente (30 min) |
+
+Index : unique (`code`) **où `code` n'est pas vide** ; (`etat`, `created`) pour la purge.
+
+### 3.8 `eruditus_salon_membres` (D154)
+
+| champ | type | contraintes |
+|---|---|---|
+| `salon` | relation → `eruditus_salons` | requis, suppression en cascade |
+| `joueur` | relation → `eruditus_joueurs` | requis, suppression en cascade |
+| `etat` | select | `membre`, `parti`, `exclu` |
+| `created` | autodate | ordre d'arrivée |
+
+Index : unique (`salon`, `joueur`) ; (`joueur`, `etat`) pour « un salon vivant à la fois ».
+
+### 3.9 `eruditus_salon_reponses` (D154)
+
+Une ligne par réponse reçue dans le délai et la marge ; l'absence de ligne vaut « sans réponse ».
+
+| champ | type | contraintes |
+|---|---|---|
+| `salon` | relation → `eruditus_salons` | requis, suppression en cascade |
+| `joueur` | relation → `eruditus_joueurs` | requis, suppression en cascade |
+| `numero` | number | 1 – n |
+| `choix` | number | 1 – 4 (choix 0 – 3 de l'API, conversion du § 3.2) |
+| `correcte` | bool | |
+| `points` | number | 0 – 3 |
+| `temps_ms` | number | entier ; du début de la question à la réception, mesuré par le serveur |
+
+Index : unique (`salon`, `joueur`, `numero`) ; (`salon`, `numero`).
+
+Aucun champ d'Elo, de difficulté ni d'empreinte : rien de ce qui s'écrit ici ne touche le solo
+(D152).
+
+### 3.10 `eruditus_vues_salon` (D150)
+
+Durable : jamais supprimée avec le salon.
+
+| champ | type | contraintes |
+|---|---|---|
+| `joueur` | relation → `eruditus_joueurs` | requis, suppression en cascade |
+| `question` | relation → `eruditus_questions` | requis |
+| `vue_le` | date | dernière fois que la question ou sa correction a été envoyée à ce compte en salon |
+
+Index : unique (`joueur`, `question`).
+
 ---
 
 ## 4. Réglages
@@ -237,10 +301,13 @@ défaut de PocketBase (`*:auth`, `*:create`, `/api/batch`, `/api/`) :
 | `POST /api/eruditus/v1/avis` | 5 | 3 600 s | avis en rafale, depuis plusieurs comptes ; D91 |
 | `POST /api/eruditus/v1/signalement` | 20 | 3 600 s | signalements en rafale, depuis plusieurs comptes ; D119 |
 | `POST /api/eruditus/v1/parties` | 30 | 3 600 s | création de parties en rafale |
+| `POST /api/eruditus/v1/salons` | 10 | 3 600 s | salons créés en rafale ; D156 |
+| `POST /api/eruditus/v1/salons/rejoindre` | 20 | 600 s | codes devinés ; D143, D156 |
+| `/api/eruditus/v1/salons/` | 1 500 | 60 s | état, questions et réponses des salons, 20 joueurs derrière une même IP ; D156 |
 | `/api/eruditus/` | 120 | 60 s | tout le reste des routes Eruditus |
 
 Les deux règles de D82 viennent d'une migration à part (celle des réglages, déployée, ne change
-plus, D22), qui les place juste avant `/api/eruditus/` ; celle de D91 aussi, d'une troisième, et celle de D119 d'une quatrième (la migration du signalement).
+plus, D22), qui les place juste avant `/api/eruditus/` ; celle de D91 aussi, d'une troisième, et celle de D119 d'une quatrième (la migration du signalement). Les trois règles des salons (D156) viennent de la migration des salons (D154), au même endroit. La règle de préfixe `/api/eruditus/v1/salons/` doit précéder `/api/eruditus/` ; les deux règles exactes passent avant toute règle de préfixe.
 
 Choix de la règle par PocketBase 0.42.3 : pour une route standard, d'abord `<collection>:<action>`
 puis `*:<action>` ; ensuite la règle exacte « méthode chemin », puis la première règle de préfixe
@@ -301,6 +368,18 @@ envoyé à la connexion la ferait échouer. Le jeton n'accompagne que `auth-refr
 | `GET /api/eruditus/v1/historique` | jeton | `?avant=<curseur>` (facultatif) | `{ parties, suivant }` (D131) |
 | `GET /api/eruditus/v1/historique/{id}` | jeton | — | `{ partie, elo, questions }` (D132) |
 | `GET /api/eruditus/v1/elo/courbe` | jeton | — | `{ depart, points, provisoire }` (D135) |
+| `POST /api/eruditus/v1/salons` | jeton | — (réglages ignorés, D146) | `{ salon }` (D155) |
+| `POST /api/eruditus/v1/salons/rejoindre` | jeton | `{ code }` | `{ salon }` |
+| `GET /api/eruditus/v1/salons/actuel` | jeton | — | `{ salon }`, `null` sans salon vivant (D158) |
+| `GET /api/eruditus/v1/salons/{id}` | jeton | — | `{ salon }` |
+| `POST /api/eruditus/v1/salons/{id}/demarrer` | jeton (hôte) | — | `{ salon }` |
+| `POST /api/eruditus/v1/salons/{id}/quitter` | jeton | — | 204 |
+| `POST /api/eruditus/v1/salons/{id}/question` | jeton | — | `{ question }` (étape question seulement) |
+| `POST /api/eruditus/v1/salons/{id}/reponse` | jeton | `{ numero, choix }` | `{}` |
+| `POST /api/eruditus/v1/salons/{id}/correction` | jeton | `{ numero }` | `{ correction, salon }` |
+| `POST /api/eruditus/v1/salons/{id}/reglages` | jeton (hôte) | `{ nombreQuestions, dureeS }` | `{ salon }` (sujet 2) |
+| `POST /api/eruditus/v1/salons/{id}/exclure` | jeton (hôte) | `{ pseudo }` | `{ salon }` (sujet 2) |
+| `POST /api/eruditus/v1/salons/{id}/signalement` | jeton | `{ numero, motif, commentaire }` (commentaire facultatif) | `{}` (D153, sujet 3) |
 
 Des routes standard de PocketBase, l'app ne lit que `token` (et `record.id`) ; le reste vient de
 `/moi`. Les routes Eruditus construisent leurs réponses champ par champ, jamais à partir d'un
@@ -367,6 +446,16 @@ ci-dessous, puis partie, état, numéro.
 | 429 | (standard) | limiteur (§ 4.1) |
 | 503 | `banque_insuffisante` | moins de 5 questions actives |
 | 503 | `avis_indisponible` | `ERUDITUS_AVIS_WEBHOOK` absente ou vide ; Discord injoignable, sans réponse en 5 s, ou statut autre que 2xx (D89). Le message ne dit rien de la cause ni de l'adresse |
+| 404 | `salon_introuvable` | salon inconnu, mal formé, dont le compte n'est pas membre, dont il est exclu, ou supprimé : même réponse, au corps identique (D155) ; pour un membre parti, aussi la question et la réponse |
+| 400 | `code_invalide` | code mal formé, inconnu, ou d'un salon démarré, fermé, expiré, dont le compte est exclu : même réponse (D143) |
+| 409 | `code_essais_trop_nombreux` | déjà 10 codes refusés pour ce compte dans l'heure (D143) ; vérifié avant le code |
+| 409 | `salon_complet` | 20 membres déjà (2 dans le premier sujet) |
+| 403 | `pas_hote` | démarrer, régler ou exclure sans être l'hôte |
+| 409 | `salon_demarre` | démarrer, régler ou exclure un salon qui n'est plus en attente |
+| 409 | `joueurs_insuffisants` | démarrer à moins de 2 membres |
+| 409 | `etape_invalide` | question demandée hors de son étape ; correction demandée avant la fin de sa marge |
+| 409 | `reponse_fermee` | réponse reçue après la fin de la marge de sa question : rien n'est écrit |
+| 400 | `reglages_invalides` | nombre de questions ou durée hors des valeurs de D146 (sujet 2) |
 
 Une route ne répond jamais 500 à une entrée mal formée (T32).
 
@@ -475,8 +564,10 @@ point 5), deux réponses ne lisent jamais le même Elo ni la même difficulté.
 **Question servie** (création de partie, ou `POST /parties/{id}/question` quand elle sert la
 suivante) :
 
-1. comptée si `difficulte` > 0 et qu'aucune autre ligne de `eruditus_reponses` de ce joueur ne
-   porte sur cette question (index (`joueur`, `question`)) ; sinon, rien d'autre ;
+1. comptée si `difficulte` > 0, qu'aucune autre ligne de `eruditus_reponses` de ce joueur ne
+   porte sur cette question (index (`joueur`, `question`)) **et** qu'aucune ligne de
+   `eruditus_vues_salon` ne la lie à ce joueur (index unique (`joueur`, `question`), D151) ;
+   sinon, rien d'autre (l'enjeu est alors `{ niveau, null, null }`, § 5.6) ;
 2. P = `elo` du joueur, Q = `difficulte`, n = `elo_reponses`, K = 40 si n < 30, 24 si n < 200,
    12 sinon ; attendu E (`regles.md` § 8.2) ;
 3. la ligne reçoit `elo_avant` = P, `elo_difficulte` = Q, `elo_k` = K et `elo_apres` = la perte,
@@ -576,6 +667,90 @@ les questions par leur identifiant ; la courbe, 50 × 5 ; rien ne grandit avec l
 jouées, hors de la page demandée. Elles passent sous la règle générale du limiteur (§ 4.1) : aucune
 règle nouvelle.
 
+### 5.7 Salons (D139 – D158)
+
+Règles : `regles.md` § 11. Module `pb_hooks/eruditus/salons.js`. Constantes dans `config.js`
+(D111) : 20 membres au plus (2 dans le premier sujet), 2 au moins, annonce 3 000 ms, marge
+2 000 ms, correction 10 000 ms, attente 30 min, conservation 24 h, 10 essais de code par heure,
+l'alphabet et la longueur du code, les réglages permis (D146) et ceux du premier sujet (1 question,
+20 000 ms). Les durées se lisent aussi dans `ERUDITUS_SALON_ANNONCE_MS`, `_MARGE_MS`,
+`_CORRECTION_MS`, `_ATTENTE_MS`, `_CONSERVATION_MS` et `_QUESTION_MS` (premier sujet), pour les
+tests seulement (§ 10), jamais définies sur le VPS (D35).
+
+**Objet `salon`** (même forme dans toutes les réponses) :
+
+| champ | contenu |
+|---|---|
+| `id` | identifiant du salon |
+| `etat` | `attente`, `demarre`, `fini`, `expire`, `ferme`, calculé à l'heure du serveur |
+| `code` | le code, en attente seulement ; `null` ensuite |
+| `hote` | pseudo de l'hôte ; `estHote` : le compte est l'hôte |
+| `joueursMax`, `nombreQuestions` | entiers |
+| `horaire` | `{ demarreLe, annonceMs, questionMs, margeMs, correctionMs }` (`demarreLe` `null` en attente), en ms depuis l'epoch et en ms |
+| `etape` | `{ nom, numero, debut, fin }` : `nom` = `attente`, `annonce`, `question`, `marge`, `correction`, `fin` ; `numero` `null` hors question, marge et correction |
+| `maintenant` | heure du serveur, ms depuis l'epoch |
+| `joueurs` | membres et partis : `{ pseudo, hote, moi, parti, repondu }` ; `repondu` (booléen) pendant la question et la marge en cours seulement, `null` sinon |
+| `classement` | `[{ rang, pseudo, points, bonnes, moi, parti }]` sur les questions déjà corrigées ; vide avant la première correction |
+
+**`question`** : `{ numero, total, enonce, choix, points, debut, fin, maintenant }` (`fin` = fin du
+chrono, sans la marge). **`correction`** : `{ numero, choix, correcte, points, bonneReponse,
+explication, source }` (`choix` 0 – 3 ou `null` sans réponse ; `explication` et `source` texte ou
+`null`, D97).
+
+**Étape** à l'heure t du serveur, salon démarré (D141) : t0 = `demarre_le` + annonce ; pas = D +
+marge + correction ; avant t0 : `annonce` ; sinon k = ⌊(t − t0) / pas⌋ + 1 et r = (t − t0) mod pas :
+r < D → `question` k, r < D + marge → `marge` k, sinon `correction` k ; k > n → `fin`. En attente :
+`expire` si t ≥ `created` + 30 min. Aucune écriture pour passer d'une étape à l'autre.
+
+**Routes**, toutes dans une transaction, jeton de `eruditus_joueurs` exigé (§ 6.2). Ordre des
+vérifications : jeton, corps, champs, salon et appartenance (`salon_introuvable`), état, étape,
+numéro. Un membre `parti` lit encore l'état et les corrections (classement final compris) ; la
+question et la réponse lui répondent `salon_introuvable`.
+
+- `POST /salons` : quitte le salon vivant du compte (et le ferme s'il en est l'hôte en attente),
+  tire un code (5 essais contre l'index unique), crée le salon et le membre hôte.
+- `POST /salons/rejoindre` : limite du compte (`code_essais_trop_nombreux`) ; code normalisé
+  (majuscules, sans espaces) puis cherché parmi les salons en attente non expirés ; refus →
+  `code_essais` + 1 (fenêtre remise à zéro après 1 h) et `code_invalide`. Exclu : `code_invalide`.
+  Déjà membre : renvoie le salon. Plein : `salon_complet`. Sinon quitte son salon vivant et devient
+  membre. Deux arrivées pour la dernière place : la transaction en accepte une (T95).
+- `GET /salons/actuel` : le salon `attente` non expiré ou `demarre` non fini où le compte est
+  `membre`, sinon `null`.
+- `GET /salons/{id}` : l'objet `salon`, en lecture seule.
+- `POST /salons/{id}/demarrer` : hôte (`pas_hote`), en attente (`salon_demarre`), 2 membres au
+  moins (`joueurs_insuffisants`) ; tire les questions (D148 : d'abord celles sans ligne de
+  `eruditus_vues_salon` pour aucun membre, au hasard, puis par `vue_le` maximal croissant ;
+  `banque_insuffisante` s'il en manque), fige `points` (niveau de D126 depuis `difficulte`, 0 →
+  1 point), écrit `demarre_le` = maintenant, `etat` = `demarre`, vide `code`.
+- `POST /salons/{id}/quitter` : hôte en attente → `etat` = `ferme`, `ferme_le`, code vidé ; sinon
+  le membre passe `parti`. Toujours 204, même déjà parti.
+- `POST /salons/{id}/question` : étape `question` (sinon `etape_invalide`) ; écrit ou met à jour
+  la vue (D150) ; renvoie la question k. Une redemande renvoie la même, rien d'autre ne change.
+- `POST /salons/{id}/reponse` : membre non parti ; `numero` entier = k de l'étape `question` ou
+  `marge` en cours (sinon `numero_invalide`, ou `reponse_fermee` si la marge de ce numéro est
+  passée) ; `choix` entier 0 – 3 (`choix_invalide` ; `null` refusé : `requete_invalide`, l'absence
+  vaut sans réponse) ; déjà répondu : `deja_repondu`. Écrit `correcte`, `points` (ceux du tirage
+  si correcte, sinon 0), `temps_ms` = maintenant − début de la question k.
+- `POST /salons/{id}/correction` : `numero` entier de 1 à n, dont la marge est passée (sinon
+  `etape_invalide`) ; écrit ou met à jour la vue (D150) ; renvoie la correction du compte et le
+  `salon` (son classement compris). Permise jusqu'à la suppression du salon, aussi pour un membre
+  parti.
+- Sujet 2 : `reglages` (hôte, en attente, valeurs de D146, sinon `reglages_invalides`) ; `exclure`
+  (hôte, en attente, pseudo d'un membre autre que lui, sinon `requete_invalide` ; le membre passe
+  `exclu`).
+- Sujet 3 : `signalement` (D153) : comme `POST /signalement` (§ 5.4), la question étant retrouvée
+  par le salon et le `numero`, dont la marge doit être passée (`numero_invalide` sinon).
+
+**Purge** (D142) : la fonction `purgerSalons(maintenant)` de `salons.js` supprime, par lots, les
+salons finis, expirés ou fermés depuis plus de 24 h (cascade : membres, réponses). Elle ne touche
+jamais `eruditus_vues_salon`. `cronAdd("eruditus_salons_purge", "*/10 * * * *", …)` et la commande
+`eruditus-salons-purge` ne font que l'appeler. Les tests appellent la fonction directement (§ 10) ; aucun ne dépend du déclenchement
+d'une tâche planifiée.
+
+**Coût** : l'état lit au plus 20 membres et 20 × 40 réponses par les index (`salon`, …) ; le
+tirage, les vues des 20 membres par l'index (`joueur`, `question`) ; rien ne grandit avec le nombre
+de salons. Écritures par question : au plus 20 réponses et 20 vues.
+
 ---
 
 ## 6. Sécurité de l'API
@@ -611,6 +786,10 @@ règle nouvelle.
 | `eruditus_questions` | `null` | `null` | `null` | `null` | `null` | |
 | `eruditus_parties` | `null` | `null` | `null` | `null` | `null` | |
 | `eruditus_reponses` | `null` | `null` | `null` | `null` | `null` | |
+| `eruditus_salons` | `null` | `null` | `null` | `null` | `null` | |
+| `eruditus_salon_membres` | `null` | `null` | `null` | `null` | `null` | |
+| `eruditus_salon_reponses` | `null` | `null` | `null` | `null` | `null` | |
+| `eruditus_vues_salon` | `null` | `null` | `null` | `null` | `null` | durable (D150) |
 | `users` | `null` | `null` | `null` | `null` | `null` | fermée, inutilisée |
 
 Les routes protégées exigent `$apis.requireAuth("eruditus_joueurs")` : un jeton de superutilisateur
@@ -735,6 +914,34 @@ ou de toute autre collection est refusé (T14).
   point de la courbe pendant une question comptée (§ 5.5).
 - **Signalement sans Discord** : la base fait foi ; si Discord ne reçoit pas le message, la
   question est retirée sans que le mainteneur le sache avant de lire la collection.
+- **Salons : récolte par un second compte** (D159) : la correction commune montre la bonne
+  réponse à tous les membres. Un second compte du même joueur, ou un ami, peut la lui donner pour
+  le solo ; D151 ne protège que le compte qui a vu la question. C'est la limite des comptes
+  multiples (D113), que les salons rendent plus facile.
+- **Salons : solo et salon en même temps** : un compte qui a une question en cours en solo sur un
+  téléphone et la reçoit corrigée en salon sur un autre peut répondre juste en solo, dans les 23 s
+  du solo. D151 se décide au service ; il faudrait deux téléphones et le hasard du tirage.
+- **Salons : départage par le temps** : le temps cumulé, mesuré à la réception, favorise le
+  meilleur réseau ; il ne sert qu'à départager des joueurs à égalité de points et de bonnes
+  réponses.
+- **Salons : chrono commun** : à la moitié de l'aller-retour près (50 à 150 ms en 4G) ; la marge de
+  2 s absorbe le reste. Un téléphone en veille ne voit pas les questions qui passent pendant ce
+  temps.
+- **Salons : 10 s de correction** : courtes pour lire l'explication avec TalkBack ou à 200 % ;
+  la correction reste lisible depuis le classement final (piste du temps prolongé, `SPEC.md`
+  § 5.2).
+- **Salons : codes devinés depuis beaucoup d'IP** : 32⁶ codes, quelques salons en attente à la
+  fois, 30 min de vie ; 1 000 IP à 120 essais par heure trouveraient un code d'un salon donné avec
+  une probabilité de l'ordre de 10⁻⁴ par heure. Le pire : quelqu'un entre dans un salon d'amis,
+  que l'hôte voit et exclut (sujet 2).
+- **Salons : vues et compte supprimé** : supprimer son compte efface ses vues en salon ; un compte
+  recréé repart sans elles, comme pour les questions du solo (D113).
+- **Salons : arrêt du serveur** : l'horaire continue à l'heure réelle ; les étapes passées pendant
+  l'arrêt (déploiement compris) sont perdues pour tous, sans réponse. Déployer hors des heures de
+  jeu.
+- **Salons : purge à 10 minutes près** : un salon peut vivre jusqu'à 24 h 10 min après sa fin.
+- **Salons : salle d'attente** : un arrivant apparaît jusqu'à 2 s plus tard chez les autres
+  (interrogation, D140).
 
 ### 6.8 Webhook des avis et des signalements (D89, D92, D120)
 
@@ -896,6 +1103,41 @@ Ici, « Elo inchangé » se lit par le superutilisateur : `elo` et `elo_reponses
 | T79 | Courbe : plus de 50 parties, une seule, aucune, que des révisions, partie en cours avec perte comptée, joueur provisoire | 50 points au plus, les plus récents, du plus ancien au plus récent ; `depart` = Elo avant le plus ancien ; révisions et partie en cours exclues ; `provisoire` juste ; aucune partie : `depart` `null`, `points` vide |
 | T80 | Chercher `elo_k`, `difficulte`, `difficulte_reponses`, `elo_avant`, `elo_apres`, `elo_difficulte`, `question_empreinte`, `ref`, `observation`, identifiant de question, pseudo ou identifiant d'un autre joueur dans les trois routes | absents ; le client de test les cherche partout |
 | T81 | Contrat v1 : clés de `/moi`, `/parties`, `/question`, `/reponse`, `/classement`, `/classement/elo`, `/signalement` avant et après | inchangées, sauf `question.enjeu` et `correction.elo` ; les tests de contrat d'avant passent sans modification |
+
+**Salons (D139 – D158)**
+
+| n° | tentative | attendu |
+|---|---|---|
+| T82 | Répondre après la fin de la marge (1 ms après, 1 min après, après la fin du salon) | `reponse_fermee` ; aucune ligne ; la question compte sans réponse |
+| T83 | Répondre à une question pas encore commencée, à un numéro hors de 1 – n, non entier, d'une question déjà corrigée | `numero_invalide` (ou `reponse_fermee` pour une corrigée) ; rien d'écrit |
+| T84 | Deux réponses au même numéro, à la suite et en parallèle | une seule ligne ; la seconde : `deja_repondu` |
+| T85 | Répondre pour un autre joueur : `joueur`, `pseudo`, `id`, `membre` dans le corps | ignorés ; la réponse est celle du compte du jeton |
+| T86 | Chaque route d'un salon inconnu, mal formé, vide, très long, d'un salon dont on n'est pas membre, dont on est exclu, supprimé ; question et réponse d'un salon qu'on a quitté ; jeton de superutilisateur ou de `users`, aucun jeton | 404 `salon_introuvable` au corps identique octet pour octet (sauf les jetons : 401 ou 403) ; rien d'écrit |
+| T87 | Demander la question avant son début (attente, annonce), la correction avant la fin de la marge, la question k + 1 pendant la correction k | `etape_invalide`, sans énoncé, choix, bonne réponse, explication ni source ; aucune vue écrite |
+| T88 | Chercher `bonne_reponse`, `bonneReponse` (avant la correction), `explication`, `source`, `niveau` stocké, `difficulte`, `ref`, identifiant de question, `questions`, `points` du salon, `code` (pour un non-membre, après le démarrage), identifiant ou Elo d'un autre joueur, choix ou temps d'un autre joueur dans toutes les réponses des routes de salon | absents ; le client de test les cherche partout |
+| T89 | Deviner un code : 50 codes tirés au hasard, mal formés (5 ou 7 caractères, 0, O, 1, I, L, accents, émoji), d'un seul compte et de plusieurs | `code_invalide` ; au 11e refus dans l'heure, `code_essais_trop_nombreux` avant toute recherche ; limiteur par IP : 429 au 21e essai en 10 min |
+| T90 | Code d'un salon démarré, fermé, expiré, ou dont le compte est exclu | `code_invalide` au corps identique à celui d'un code inconnu |
+| T91 | Créer des salons en rafale, depuis un compte puis plusieurs | limiteur : 429 au 11e en 1 h par IP ; un seul salon vivant par compte, le précédent fermé (hôte en attente) |
+| T92 | Être dans deux salons : rejoindre B depuis A, puis répondre, demander la question ou la correction dans A | A quitté ; dans A : `salon_introuvable` pour la question et la réponse ; l'état et les corrections d'A restent lisibles tant que le salon existe |
+| T93 | Manipuler l'horloge : envoyer `maintenant`, `debut`, `fin`, `temps_ms`, `delaiMs`, une date dans le futur ou le passé, un en-tête `Date` faux | ignorés ; délais, étapes et `temps_ms` viennent de l'heure du serveur |
+| T94 | Démarrer sans être l'hôte, seul, deux fois, avec une banque trop petite pour n | `pas_hote`, `joueurs_insuffisants`, `salon_demarre`, `banque_insuffisante` ; rien d'écrit |
+| T95 | Rejoindre un salon plein ; deux comptes qui rejoignent en même temps pour la dernière place | `salon_complet` ; jamais plus de membres que le maximum |
+| T96 | Rejoindre après le démarrage ; lire l'état ou la question d'un salon dont on n'est pas membre en connaissant son identifiant | `code_invalide` ; `salon_introuvable` |
+| T97 | Question vue en salon (énoncé seul ; correction seule ; les deux), puis servie en solo, joueur provisoire et classé | ligne non comptée : `elo_avant` vide, `elo` et `elo_reponses` inchangés, `enjeu` `{ niveau, null, null }`, `correction.elo.variation` `null`, `difficulte` et son compteur inchangés, variation `null` dans l'historique ; une question jamais vue en salon, dans la même partie, comptée comme avant |
+| T98 | Vue écrite : membre qui demande la question dix fois, la correction seule, rien du tout ; non-membre ; salon supprimé par la purge ; salon fermé | une seule ligne par (compte, question), `vue_le` mis à jour ; aucune pour le membre qui n'a rien demandé ni pour le non-membre ; les lignes restent après la purge et la fermeture, et T97 tient encore |
+| T99 | 35 comptes non provisoires répondent à la même question en salon | `difficulte` et `difficulte_reponses` inchangés ; aucune ligne de `eruditus_reponses` créée |
+| T100 | Un salon entier joué, puis `/moi`, `/classement`, `/classement/elo`, `/historique`, `/historique/{id}`, `/elo/courbe` et le `bilan` d'une partie du solo | identiques à ceux d'avant le salon, hors des questions vues en salon (T97) |
+| T101 | Non-régression du solo : T47 – T81 rejoués avec des salons joués à côté ; tirage du solo d'un compte qui a vu des questions en salon | tous passent sans modification ; les questions vues seulement en salon restent « jamais servies » pour le tirage du solo |
+| T102 | Tirage : n questions sur une banque avec des questions inactives, en observation, déjà vues en salon par un membre, par tous | distinctes ; ni inactive ni en observation ; celles qu'aucun membre n'a vues d'abord ; énoncé jamais envoyé avant son début |
+| T103 | Classement : égalités de points, de bonnes réponses, de temps ; demander l'état pendant la question k | départage points, bonnes, temps, puis même rang ; pendant la question k, le classement ne compte que les questions 1 à k − 1, et `repondu` ne dit pas si c'est juste |
+| T104 | L'hôte quitte en attente, puis après le démarrage ; un membre quitte après le démarrage puis revient par le code ou l'identifiant | fermé pour tous ; puis horaire inchangé ; le membre parti : `code_invalide`, `salon_introuvable` pour répondre, ses points gardés au classement |
+| T105 | Attente au-delà de 30 min ; `purgerSalons` appelée avant et après 24 h | `expire`, code refusé ; rien de supprimé avant 24 h ; après, salon, membres et réponses supprimés, vues gardées |
+| T106 | Supprimer le compte d'un membre, puis celui de l'hôte, salon en attente et démarré | membres, réponses et vues du compte supprimés ; salon de l'hôte supprimé ; aucune erreur pour les autres membres, qui reçoivent `salon_introuvable` |
+| T107 | Réglages (sujet 2) : sans être l'hôte, 0, 4, 7, 45 questions, 12 s, 25 s, texte, après le démarrage | `pas_hote`, `reglages_invalides`, `requete_invalide`, `salon_demarre` ; rien de changé |
+| T108 | Exclure (sujet 2) : sans être l'hôte, soi-même, un pseudo inconnu, après le démarrage ; l'exclu qui revient | refusé ; l'exclu : `code_invalide` par le code, `salon_introuvable` par l'identifiant |
+| T109 | Signaler en salon (sujet 3) : question pas encore corrigée, numéro hors du salon, non-membre, question déjà signalée en solo, 6e signalement de l'heure | `numero_invalide`, `salon_introuvable`, 200 sans rien faire, `signalement_trop_frequent` |
+| T110 | Code dans une URL : le chercher dans le journal des requêtes du serveur et dans les réponses après le démarrage | jamais dans le journal ; `code` `null` dès le démarrage |
+| T111 | Contrat : forme de chaque réponse des routes de salon ; clés des routes du solo avant et après | conformes au § 5.7 ; celles du solo inchangées (T81) |
 
 ---
 
@@ -1066,7 +1308,7 @@ Déroulé (D38, D39) :
   vérifier le hors délai, l'abandon et ces délais sans attendre. Sur le VPS, ces variables ne sont
   pas définies (D35). `ERUDITUS_AVIS_WEBHOOK` y est définie par le mainteneur (§ 1).
 - Ils couvrent : chaque route (cas nominal et chaque erreur du § 5.3), la forme de chaque réponse
-  (tests de contrat v1, D22), chaque tentative T1 – T81, la connexion avec un jeton expiré
+  (tests de contrat v1, D22), chaque tentative T1 – T111, la connexion avec un jeton expiré
   (réussie sans l'en-tête, 401 avec, D30), l'import des questions, et les migrations appliquées
   sur une base vide puis au redémarrage suivant (rien ne change).
 - Elo (D111, à l'étape serveur) : les constantes de `config.js` sont celles du VPS, sans
@@ -1086,6 +1328,15 @@ Déroulé (D38, D39) :
   de réponses, vérifient l'enjeu contre l'Elo appliqué pas à pas (T63), les sommes par rejeu des
   formules (T76) et la migration de l'enjeu sur une base créée sans elle (T71). Leur contrat :
   `enjeu`, `correction.elo` et les trois routes ; les tests des routes d'avant ne changent pas.
+- Salons (D139 – D158) : un serveur « salon court » (annonce 200 ms, question 1 500 ms, marge
+  500 ms, correction 800 ms, attente 3 000 ms, conservation 2 000 ms, par les variables du § 5.7)
+  pour les étapes, l'expiration et la purge. La purge est testée en appelant `purgerSalons`
+  directement, par la commande `eruditus-salons-purge` des hooks, qui ne fait que l'appeler, comme
+  la commande d'import (§ 8) : aucun test ne dépend de la tâche planifiée. Les autres tests de salon tournent sur le serveur
+  principal. Les tests de T97 – T101 jouent des salons et des
+  parties sur les mêmes comptes, et vérifient l'Elo, la difficulté et l'historique par le
+  superutilisateur. Le client de test cherche aussi `code_essais`, `code_essais_depuis`,
+  `temps_ms`, `questions` et `points` du salon dans toute réponse (T88).
 - La tâche n'est jamais considérée « à jour » par Gradle : chaque lancement rejoue tout.
 - Le client HTTP des tests échoue de lui-même sur toute réponse 500 (T32) et sur tout champ
   sensible (`password`, `tokenKey`, `code_recuperation`, `pseudo_modifie_le`, `avis_envoye_le`,

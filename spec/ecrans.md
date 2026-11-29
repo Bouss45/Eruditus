@@ -25,6 +25,7 @@
 15. Messages d'erreur
 16. Historique (D131 – D136)
 17. Détail d'une partie (D132, D133)
+18. Jouer à plusieurs : salons en direct (D139 – D158)
 
 ---
 
@@ -41,7 +42,7 @@
   Mise à jour nécessaire remplacent la pile ; Créer un compte, Se connecter, Mot de passe oublié
   et Paramètres s'y empilent, comme le Classement (D71) et l'Historique (D136), qui mène au Détail d'une partie ; Changer de pseudo, Changer de mot de
   passe (D76) et Envoyer un avis (D85) s'empilent sur Paramètres. La Partie s'empile sur l'Accueil, le Résultat
-  la remplace, « Rejouer » remplace le Résultat par une Partie (D65). Rien n'est sauvegardé : si Android tue l'app, elle
+  la remplace, « Rejouer » remplace le Résultat par une Partie (D65). Jouer à plusieurs s'empile sur l'Accueil ; la Salle d'attente le remplace, le Salon en direct remplace la Salle d'attente, le Classement final remplace le Salon (D157). Rien n'est sauvegardé : si Android tue l'app, elle
   repart de l'aiguillage (§ 1.2), et une partie en cours est perdue.
 - Données d'un écran (Accueil, Classement) : au premier chargement de l'écran (Accueil : à la
   première arrivée ; Classement : à chaque ouverture, D73), un indicateur centré remplace le
@@ -65,6 +66,7 @@ Démarrage ─┬─ Mise à jour nécessaire
                 ├─ Partie ── Résultat
                 ├─ Classement
                 ├─ Historique ── Détail d'une partie
+                ├─ Jouer à plusieurs ── Salle d'attente ── Salon en direct ── Classement final
                 └─ Paramètres ─┬─ Changer de pseudo
                                ├─ Changer de mot de passe
                                └─ Envoyer un avis
@@ -195,13 +197,16 @@ Données : `GET /moi`, rechargées à chaque retour sur l'écran (après une par
 - Lecture (D112) : `elo` et ses champs sont obligatoires pour l'app de l'Elo (serveur déployé
   avant elle, D51), `elo.rang` peut être `null` ; manquant ou de mauvais type → réponse illisible
   (D53).
-- Un `Lien` « Historique » (D136), sous les `Statistiques` et leurs phrases d'état (12) et avant l'`Annonce` : → Historique (§ 16). Rien d'autre n'est ajouté à l'Accueil.
+- Un `Lien` « Historique » (D136), sous les `Statistiques` et leurs phrases d'état (12) et avant l'`Annonce` : → Historique (§ 16).
+- « Jouer à plusieurs » (D157, amende D136) : `BoutonSecondaire` pleine largeur, juste au-dessus
+  de « Jouer » → Jouer à plusieurs (§ 18). « Jouer » reste la seule action mise en avant. Rien
+  d'autre n'est ajouté à l'Accueil.
 - « Jouer » (action principale) → Partie.
 - « Classement » → Classement ; « Paramètres » → Paramètres (D76).
 - Retour système : quitte l'app.
 
-**En bas (D71, D76)** : les petits boutons « Classement » (à gauche) et « Paramètres », côte à
-côte, puis « Jouer ».
+**En bas (D71, D76, D157)** : les petits boutons « Classement » (à gauche) et « Paramètres », côte à
+côte, puis « Jouer à plusieurs », puis « Jouer ».
 
 - Pseudo : celui de `/moi` (casse de création), qui remplace celui de la session (D54).
 - Premier chargement : indicateur centré à la place du contenu (§ 1) ; ensuite, les valeurs
@@ -212,8 +217,8 @@ côte, puis « Jouer ».
 
 **Jouer (D65, D68)** :
 
-- « Jouer » crée la partie (`POST /parties`) : indicateur dans le bouton, « Classement » et
-  « Paramètres » désactivés ; succès → Partie, sur la question 1.
+- « Jouer » crée la partie (`POST /parties`) : indicateur dans le bouton, « Classement »,
+  « Paramètres » et « Jouer à plusieurs » désactivés ; succès → Partie, sur la question 1.
 - Erreurs : `banque_insuffisante` → « Aucune partie disponible pour le moment. » en haut ; 429 et
   tout autre refus → message en haut (§ 15) ; réseau, 5xx → Pas de connexion ; 401 → Bienvenue
   avec « Ta session a expiré, reconnecte-toi. ».
@@ -584,6 +589,13 @@ leur apparence est dans `DESIGN.md`.
 | `requete_invalide` (curseur illisible) sur l'Historique | « Une erreur est survenue. Réessaie. » | en haut de l'Historique |
 | `signalement_trop_frequent` (D118) | « Tu as signalé plusieurs questions. Réessaie plus tard. » | sous le champ de la boîte « Signaler cette question » |
 | réseau, 5xx, 429 et tout autre cas dans la boîte « Signaler cette question » (D118) | les textes de D93 (réseau, serveur) ou « Une erreur est survenue. Réessaie. » (429, `signalement_invalide`, `partie_introuvable`, `numero_invalide`, `requete_invalide`) | sous le champ de la boîte, sans quitter la partie |
+| `code_invalide` (D143) | « Ce code ne mène à aucun salon ouvert. » | sous le champ du code (Jouer à plusieurs) |
+| `code_essais_trop_nombreux` | « Trop de codes essayés. Réessaie dans une heure. » | sous le champ du code |
+| `salon_complet` | « Ce salon est complet. » | sous le champ du code |
+| `salon_introuvable` | « Ce salon n'est plus disponible. » (info) | en haut de Jouer à plusieurs |
+| `joueurs_insuffisants` | « Il faut au moins 2 joueurs pour démarrer. » | au-dessus de « Démarrer » (Salle d'attente) |
+| `banque_insuffisante` au démarrage d'un salon | « Pas assez de questions pour ce salon. » | au-dessus de « Démarrer » |
+| `pas_hote`, `salon_demarre`, `etape_invalide`, `numero_invalide`, `deja_repondu`, `reponse_fermee` dans un salon | aucun texte : l'app redemande l'état du salon et rejoint l'étape en cours (§ 18.4) | |
 | erreur réseau, délai dépassé | Pas de connexion (§ 13) | |
 | 5xx | Pas de connexion, texte « Le serveur ne répond pas » | |
 | erreur réseau sur Envoyer un avis (D93) | « Vérifie ta connexion internet, puis réessaie. » | en haut d'Envoyer un avis, au lieu de Pas de connexion |
@@ -683,3 +695,93 @@ avec retour ; retour système et retour de la barre : l'Historique.
 - **200 %** : rien n'est coupé ; la zone défile, la barre reste.
 - TalkBack : chaque question est un groupe : « Question 2. Difficile, Elo plus 12. Bonne réponse.
   [énoncé]. Choix A, … ».
+
+---
+
+## 18. Jouer à plusieurs : salons en direct (D139 – D158)
+
+Règles : `regles.md` § 11 ; routes : `serveur.md` § 5.7. Gabarits et composants existants
+(`DESIGN.md` § 7, § 8) ; seule variante à dessiner : `CodeRecuperation` « Salon » (D157). Rien
+n'est stocké sur le téléphone (D158).
+
+### 18.1 Jouer à plusieurs
+
+Gabarit Formulaire. `BarreHaut` retour, « Jouer à plusieurs ».
+
+- À l'ouverture : `GET /salons/actuel`, indicateur centré. Un salon vivant → droit vers la Salle
+  d'attente ou le Salon en direct, selon son état (retour après une app tuée, D158).
+- Texte : « Crée un salon et partage son code, ou entre le code qu'un ami t'a donné. »
+- `BoutonPrincipal` « Créer un salon » (`POST /salons`) → Salle d'attente.
+- `Champ` « Code du salon » (6 caractères, majuscules à la saisie, clavier sans suggestions),
+  puis `BoutonSecondaire` « Rejoindre », actif dès 6 caractères (`POST /salons/rejoindre`) → Salle
+  d'attente. Erreurs sous le champ (§ 15).
+- 429 : message en haut ; réseau, 5xx : Pas de connexion ; 401 : Bienvenue.
+
+### 18.2 Salle d'attente
+
+Gabarit Liste. `BarreHaut` fermer, « Salon ». `GET /salons/{id}` toutes les 2 s, au premier plan
+seulement.
+
+- Code : `CodeRecuperation` « Salon » (« K7M 4QX »), lu lettre par lettre par TalkBack, puis
+  `BoutonSecondaire` « Copier » (comme le code de récupération, § 5).
+- « Partage ce code à tes amis. Il ne marche que tant que le salon n'a pas démarré. »
+- `ListeGroupee` « Joueurs (3 sur 20) » : une `LigneInfo` par joueur, pseudo en clé, « Hôte »
+  et « Toi » en valeur.
+- Réglages : « 10 questions · 20 s par question » (texte ; modifiables par l'hôte au sujet 2).
+- Hôte : `BoutonPrincipal` « Démarrer », inactif à 1 joueur, avec « Il faut au moins 2 joueurs
+  pour démarrer. » ; invité : « En attente du lancement par Hibou_42… » avec un `Indicateur`.
+- Démarré (par l'hôte ou constaté) → Salon en direct.
+- Fermer ou retour système → `Boite` « Quitter le salon ? » : hôte, « Le salon sera fermé pour
+  tous les joueurs. » ; invité, « Tu pourras le rejoindre avec le code tant qu'il n'a pas
+  démarré. » ; « Rester » (à gauche) et « Quitter » (`POST /salons/{id}/quitter`) → Accueil.
+- Fermé par l'hôte → Accueil, « L'hôte a fermé le salon. » (info) ; expiré → Accueil, « Ce salon
+  a expiré. » (info) ; exclu (sujet 2) → Accueil, « Tu as été retiré du salon. » (info).
+
+### 18.3 Salon en direct
+
+Gabarit Partie (`DESIGN.md` § 8), mêmes règles à 200 %. `BarreHaut` partie : fermer, « Question
+3/10 », secondes. Les étapes suivent l'horaire du salon (§ 18.4).
+
+- **Annonce** (3 s) : « La partie commence » et le compte 3, 2, 1 en `titre-1` ; TalkBack
+  l'annonce une fois.
+- **Question** : `Chrono` calé sur `question.fin` ; à la place de la ligne d'enjeu (D129), « Difficile ·
+  3 points » ; énoncé, 4 `ChoixReponse`. Choix touché : envoi (`POST /salons/{id}/reponse`),
+  état Envoi puis Verrouillé, et à la place du verdict « Réponse envoyée. » en `verdict` 400.
+  Sous les choix : « 7 sur 12 ont répondu » (`corps` `texte-secondaire`), mis à jour toutes les 2 s.
+  À 0 : choix verrouillés, rien n'est envoyé, « Temps écoulé. ».
+- **Marge** (2 s) : comme à la fin du chrono, « Correction… » à la place du verdict.
+- **Correction commune** (10 s) : `POST /salons/{id}/correction` ; `ChoixReponse` Bonne,
+  Mauvaise, révélée ; `LigneResultat` (« Bonne réponse ! +3 points », « Mauvaise réponse »,
+  « Sans réponse ») ; explication et source (D101) ; puis une `ListeGroupee` « Classement » :
+  `LigneClassement` des 5 premiers et ma ligne (Moi), sous un `SeparateurPoints` si je suis plus
+  bas ; à la place du bouton du bas : « Question suivante dans 8 s », ou « Classement final dans 8 s » après la dernière (texte, sans bouton). Sujet 3 :
+  le `Lien` « Signaler cette question » sous la source (D153).
+- **Fin** → Classement final.
+- Fermer ou retour système → `Boite` « Quitter la partie ? », « Tu ne pourras plus revenir dans
+  ce salon. Tes points restent au classement. », « Rester » et « Quitter » → Accueil.
+- TalkBack : début de chaque question (« Question 3 sur 10, 3 points »), 10 s et 5 s comme en
+  solo, verdict annoncé à la correction, puis mon rang (« Tu es 3e sur 12, 7 points »).
+
+### 18.4 Horloge, coupure et retour
+
+- Chaque réponse porte `maintenant` : l'app garde l'écart avec `elapsedRealtime` mesuré sur
+  l'aller-retour le plus court ; les heures de l'horaire deviennent des instants de son horloge
+  monotone (D141). L'heure du téléphone n'est jamais lue.
+- L'app demande la question au début de son étape et la correction à la fin de la marge, chaque
+  fois avec un décalage tiré entre 0 et 250 ms (pour ne pas arriver tous ensemble).
+- Requête en échec pendant le salon (réseau, 5xx, 429) : `MessageHaut` « Connexion perdue.
+  Reconnexion… » (info), nouvel essai toutes les 2 s ; après 30 s sans succès → Pas de connexion.
+  401 → Bienvenue.
+- Retour au premier plan, reconnexion ou refus d'étape (§ 15) : `GET /salons/{id}`, puis l'étape
+  en cours : la question avec son temps restant, ou la correction en cours.
+- En arrière-plan : aucune requête.
+
+### 18.5 Classement final
+
+Gabarit Liste. `BarreHaut` fermer, « Classement final ».
+
+- `ListeGroupee` de tous les joueurs (`LigneClassement` : rang, pseudo, points, « Toi ») ; un
+  joueur parti garde sa ligne, avec « parti » dans la description TalkBack et en `texte-secondaire`.
+- Pied : « 10 questions · 12 joueurs ».
+- `BoutonPrincipal` « Retour à l'Accueil » → Accueil (le salon n'est plus jamais rouvert).
+- TalkBack : chaque ligne d'un bloc (« 1er, Hypatie, 24 points »).

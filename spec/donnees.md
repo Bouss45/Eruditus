@@ -63,6 +63,10 @@
 - Questions, réponses, score, classement : aucun cache (D20). Pareil pour l'enjeu, la variation
   d'une question, l'historique des parties, leur détail et la courbe de l'Elo (D136) : en mémoire
   de l'écran seulement, perdus quand on le quitte ou que l'app est tuée.
+- Salons (D158) : ni code, ni identifiant de salon, ni question, ni correction, ni classement.
+  Tout vit dans la mémoire des écrans du salon ; après une app tuée, `GET /salons/actuel`
+  retrouve le salon vivant du compte. L'écart d'horloge avec le serveur (D141) n'est gardé qu'en
+  mémoire, le temps du salon.
 - Ce qui est envoyé à GitHub (D61) : rien. Ni jeton, ni cookie, ni identifiant, ni version de
   l'app ; seul `User-Agent: Eruditus-Android`, exigé par GitHub.
 - Ce qui part avec un avis (D87, D92), au serveur seulement : le texte, la version de l'app et
