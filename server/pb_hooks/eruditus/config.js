@@ -65,6 +65,30 @@ module.exports = {
   SIGNALEMENTS_PAR_HEURE: 5,
   COMMENTAIRE_MAX: 200,
 
+  // Salons en direct (spec/serveur.md § 5.7, D141 – D147, D160). Premier sujet : 2 joueurs,
+  // 1 question de 20 s, sans réglage (D146). Durées : variables d'environnement pour les tests
+  // seulement, absentes du VPS (D35, D141).
+  SALON: {
+    JOUEURS_MAX: 2,
+    JOUEURS_MIN: 2,
+    NOMBRE_QUESTIONS: 1,
+    ALPHABET: "23456789ABCDEFGHJKLMNPQRSTUVWXYZ",
+    LONGUEUR_CODE: 6,
+    TIRAGES_CODE: 5,
+    // Codes refusés par compte dans la fenêtre (D143).
+    ESSAIS_CODE: 10,
+    FENETRE_ESSAIS_MS: 3600000,
+    // Points selon le niveau en mots (indice ; 0 = sans niveau) : 1, 1, 2, 3, 3 (D147).
+    POINTS_PAR_NIVEAU: [1, 1, 1, 2, 3, 3],
+  },
+  salonAnnonceMs: () => lireEntier("ERUDITUS_SALON_ANNONCE_MS", 3000, 0),
+  salonQuestionMs: () => lireEntier("ERUDITUS_SALON_QUESTION_MS", 20000, 1),
+  salonMargeMs: () => lireEntier("ERUDITUS_SALON_MARGE_MS", 2000, 0),
+  salonCorrectionMs: () => lireEntier("ERUDITUS_SALON_CORRECTION_MS", 10000, 0),
+  // Attente avant expiration : 30 min ; conservation après la fin : 24 h (D142).
+  salonAttenteMs: () => lireEntier("ERUDITUS_SALON_ATTENTE_MS", 1800000, 1),
+  salonConservationMs: () => lireEntier("ERUDITUS_SALON_CONSERVATION_MS", 86400000, 0),
+
   // Noms réservés, quelle que soit la casse, plus tout pseudo qui commence par « eruditus »
   // (spec/regles.md § 1.1). L'allonger ne touche pas les comptes existants.
   NOMS_RESERVES: [
