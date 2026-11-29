@@ -15,7 +15,7 @@ import org.junit.Test
 
 /**
  * Étapes, chrono commun, vues, tirage, classement, départs, expiration et purge, sur le serveur
- * « salon court » (spec/serveur.md § 5.7, § 10 ; T82, T83, T87, T92, T98, T102 – T105, T111).
+ * « salon court » (spec/serveur.md § 5.7, § 10 ; T82, T83, T87, T92, T98, T102 – T105, T111, T112).
  */
 class SalonEtapesTest {
     private val serveur = Serveur.salonCourt
@@ -36,7 +36,7 @@ class SalonEtapesTest {
         s.invite.repondreSalon(s.id, 1, s.bonne).doitEtreErreur(409, "reponse_fermee")
         assertEquals(0, reponses(s))
         val correction = s.invite.correctionSalon(s.id).obj.objet("correction")
-        assertEquals(JsonNull, correction.champ("choix"))
+        assertEquals(JsonNull, correction.champ("monChoix"))
         assertFalse(correction.bool("correcte"))
         assertEquals(0, correction.int("points"))
     }
@@ -58,6 +58,31 @@ class SalonEtapesTest {
         attendreJusqua(s.horaire.finMarge + 30)
         s.invite.repondreSalon(s.id, 1, 0).doitEtreErreur(409, "reponse_fermee")
         assertEquals(0, reponses(s))
+    }
+
+    // --- T112 : énoncé et choix dans la correction, pour qui était absent ----------------------------
+
+    @Test
+    fun `T112 correction avec l'enonce et les choix de la question servie, absent compris, jamais avant la marge`() {
+        val s = serveur.salonDeDeux()
+        attendreJusqua(s.horaire.debut + 30)
+        // L'invité est absent : il ne demande jamais la question.
+        val servie = s.hote.questionSalon(s.id).obj.objet("question")
+        val avant = listOf(s.hote.correctionSalon(s.id), s.invite.correctionSalon(s.id))
+        attendreJusqua(s.horaire.finQuestion + 30)
+        val pendantMarge = listOf(s.hote.correctionSalon(s.id), s.invite.correctionSalon(s.id))
+        for (r in avant + pendantMarge) {
+            r.doitEtreErreur(409, "etape_invalide")
+            assertFalse("énoncé dans $r", r.corps.contains(servie.str("enonce")))
+            assertFalse("choix dans $r", r.corps.contains("Choix "))
+        }
+        attendreJusqua(s.horaire.finMarge + 30)
+        for (c in listOf(s.hote, s.invite)) {
+            val correction = c.correctionSalon(s.id).obj.objet("correction")
+            assertEquals(servie.str("enonce"), correction.str("enonce"))
+            assertEquals(servie.tableau("choix"), correction.tableau("choix"))
+            assertEquals(4, correction.tableau("choix").size)
+        }
     }
 
     // --- T87 : question et correction hors de leur étape ------------------------------------------
@@ -364,8 +389,10 @@ class SalonEtapesTest {
         val c = hote.correctionSalon(id)
         assertEquals(setOf("correction", "salon"), c.obj.keys)
         val correction = c.obj.objet("correction")
-        assertEquals(setOf("numero", "choix", "correcte", "points", "bonneReponse", "explication", "source"), correction.keys)
-        assertEquals(bonne, correction.int("choix"))
+        assertEquals(setOf("numero", "enonce", "choix", "monChoix", "correcte", "points", "bonneReponse", "explication", "source"), correction.keys)
+        assertEquals(question.str("enonce"), correction.str("enonce"))
+        assertEquals(question.tableau("choix"), correction.tableau("choix"))
+        assertEquals(bonne, correction.int("monChoix"))
         assertTrue(correction.bool("correcte"))
         assertEquals(bonne, correction.int("bonneReponse"))
         assertEquals(question.int("points"), correction.int("points"))
@@ -377,7 +404,7 @@ class SalonEtapesTest {
             put("rang", 1); put("pseudo", hote.pseudo); put("points", question.int("points")); put("bonnes", 1); put("moi", true); put("parti", false)
         }, classement[0])
         val sans = invite.correctionSalon(id).obj.objet("correction")
-        assertEquals(JsonNull, sans.champ("choix"))
+        assertEquals(JsonNull, sans.champ("monChoix"))
         assertEquals(0, sans.int("points"))
 
         attendreJusqua(h.fin + 30)

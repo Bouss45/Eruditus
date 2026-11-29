@@ -693,9 +693,12 @@ tests seulement (§ 10), jamais définies sur le VPS (D35).
 | `classement` | `[{ rang, pseudo, points, bonnes, moi, parti }]` sur les questions déjà corrigées ; vide avant la première correction |
 
 **`question`** : `{ numero, total, enonce, choix, points, debut, fin, maintenant }` (`fin` = fin du
-chrono, sans la marge). **`correction`** : `{ numero, choix, correcte, points, bonneReponse,
-explication, source }` (`choix` 0 – 3 ou `null` sans réponse ; `explication` et `source` texte ou
-`null`, D97).
+chrono, sans la marge). **`correction`** : `{ numero, enonce, choix, monChoix, correcte, points,
+bonneReponse, explication, source }` : `enonce` et `choix` (les 4 textes, dans l'ordre) sont ceux de
+la question k servie, pour qu'un joueur absent pendant la question (veille, coupure, app tuée) les
+retrouve à la correction ; `monChoix` 0 – 3 ou `null` sans réponse ; `explication` et `source`
+texte ou `null` (D97). Précision du sujet 1 : `choix` y désigne les textes, comme dans `question`,
+et le choix du joueur s'appelle `monChoix` ; aucune app publiée ne lit les salons.
 
 **Étape** à l'heure t du serveur, salon démarré (D141) : t0 = `demarre_le` + annonce ; pas = D +
 marge + correction ; avant t0 : `annonce` ; sinon k = ⌊(t − t0) / pas⌋ + 1 et r = (t − t0) mod pas :
@@ -1152,6 +1155,7 @@ Ici, « Elo inchangé » se lit par le superutilisateur : `elo` et `elo_reponses
 | T109 | Signaler en salon (sujet 3) : question pas encore corrigée, numéro hors du salon, non-membre, question déjà signalée en solo, 6e signalement de l'heure | `numero_invalide`, `salon_introuvable`, 200 sans rien faire, `signalement_trop_frequent` |
 | T110 | Code dans une URL : le chercher dans le journal des requêtes du serveur et dans les réponses après le démarrage | jamais dans le journal ; `code` `null` dès le démarrage |
 | T111 | Contrat : forme de chaque réponse des routes de salon ; clés des routes du solo avant et après | conformes au § 5.7 ; celles du solo inchangées (T81) |
+| T112 | Correction k demandée par un membre qui a demandé la question k et par un membre qui ne l'a jamais demandée (absent), puis par les deux avant la fin de la marge | après la marge : `enonce` et `choix` identiques à ceux de la question k servie, pour les deux ; avant : `etape_invalide`, sans énoncé ni choix |
 
 ---
 
@@ -1322,7 +1326,7 @@ Déroulé (D38, D39) :
   vérifier le hors délai, l'abandon et ces délais sans attendre. Sur le VPS, ces variables ne sont
   pas définies (D35). `ERUDITUS_AVIS_WEBHOOK` y est définie par le mainteneur (§ 1).
 - Ils couvrent : chaque route (cas nominal et chaque erreur du § 5.3), la forme de chaque réponse
-  (tests de contrat v1, D22), chaque tentative T1 – T111, la connexion avec un jeton expiré
+  (tests de contrat v1, D22), chaque tentative T1 – T112, la connexion avec un jeton expiré
   (réussie sans l'en-tête, 401 avec, D30), l'import des questions, et les migrations appliquées
   sur une base vide puis au redémarrage suivant (rien ne change).
 - Elo (D111, à l'étape serveur) : les constantes de `config.js` sont celles du VPS, sans

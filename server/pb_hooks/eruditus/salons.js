@@ -500,7 +500,10 @@ function correction(e) {
         sortie: {
           correction: {
             numero: numero,
-            choix: ligne ? ligne.getInt("choix") - 1 : null,
+            // Ceux de la question servie, pour qui était absent pendant la question.
+            enonce: q.getString("enonce"),
+            choix: JSON.parse(q.getString("choix")),
+            monChoix: ligne ? ligne.getInt("choix") - 1 : null,
             correcte: ligne ? ligne.getBool("correcte") : false,
             points: ligne ? ligne.getInt("points") : 0,
             bonneReponse: q.getInt("bonne_reponse") - 1,

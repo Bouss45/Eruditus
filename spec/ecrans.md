@@ -751,13 +751,15 @@ Gabarit Partie (`DESIGN.md` § 8), mêmes règles à 200 %. `BarreHaut` partie :
 
 - **Annonce** (3 s) : « La partie commence » et le compte 3, 2, 1 en `titre-1` ; TalkBack
   l'annonce une fois.
-- **Question** : `Chrono` calé sur `question.fin` ; à la place de la ligne d'enjeu (D129), « Difficile ·
-  3 points » ; énoncé, 4 `ChoixReponse`. Choix touché : envoi (`POST /salons/{id}/reponse`),
+- **Question** : `Chrono` calé sur `question.fin` ; à la place de la ligne d'enjeu (D129), « 3 points »
+  (sans libellé de difficulté : D149 ne l'envoie jamais) ; énoncé, 4 `ChoixReponse`. Choix touché : envoi (`POST /salons/{id}/reponse`),
   état Envoi puis Verrouillé, et à la place du verdict « Réponse envoyée. » en `verdict` 400.
   Zone du bas, jamais de bouton : « 7 sur 12 ont répondu » (`corps` `texte-secondaire`), mis à jour
   toutes les 2 s. À 0 : choix verrouillés, rien n'est envoyé, « Temps écoulé. ».
 - **Marge** (2 s) : comme à la fin du chrono, « Correction… » à la place du verdict.
-- **Correction commune** (10 s) : `POST /salons/{id}/correction` ; `ChoixReponse` Bonne,
+- **Correction commune** (10 s) : `POST /salons/{id}/correction` ; toujours l'énoncé et les 4
+  `ChoixReponse`, lus dans la correction (pas dans la question servie), même pour qui n'a pas vu
+  la question ; `ChoixReponse` Bonne,
   Mauvaise, révélée ; `LigneResultat` (« Bonne réponse ! +3 points », « Mauvaise réponse »,
   « Sans réponse ») ; explication et source (D101) ; puis une `ListeGroupee` « Classement » :
   `LigneClassement` des 5 premiers et ma ligne (Moi), sous un `SeparateurPoints` si je suis plus
