@@ -109,7 +109,8 @@ fun GabaritInformation(
  * Accueil : [titre] (le pseudo, `titre-1`, à 24) ; [statistiques], la première en grand (8) ;
  * [phrases] d'état facultatives, `corps` `texte-secondaire` sans surface (12) ; [lien] : le `Lien`
  * « Historique » (12, SPEC D136) ; [annonce] facultative, une `Annonce` à 32 (SPEC D62) ; espace ; deux petits `BoutonSecondaire` côte à côte
- * ([petitsBoutons]) ; « Jouer » ([jouer], `BoutonPrincipal` grand). Rien d'autre. [jouer] nul : pas
+ * ([petitsBoutons]) ; « Jouer à plusieurs » ([plusieurs], `BoutonSecondaire` pleine largeur, SPEC D157) ;
+ * « Jouer » ([jouer], `BoutonPrincipal` grand). Rien d'autre. [jouer] nul : pas
  * encore de partie (SPEC D57). [chargement] : premier chargement, `ChargementEcran` à la place du
  * contenu, annonce comprise.
  */
@@ -125,12 +126,14 @@ fun GabaritAccueil(
     annonce: (@Composable () -> Unit)? = null,
     phrases: List<String> = emptyList(),
     lien: (@Composable () -> Unit)? = null,
+    plusieurs: (@Composable () -> Unit)? = null,
 ) {
     Squelette(
         modifier = modifier,
         message = message,
         bas = {
             RangeeBoutons(content = petitsBoutons)
+            plusieurs?.invoke()
             jouer?.invoke()
         },
     ) {
@@ -152,6 +155,8 @@ fun GabaritAccueil(
  * `ChargementEcran` à la place du contenu ; [tirage] : tirer vers le bas recharge. [vide] : rien à
  * lister (personne de classé, SPEC D72) : ce texte seul, `corps` 500, centré entre deux espaces, à
  * la place du contenu ; [videDetail] : une phrase de plus dessous, `corps` `texte-secondaire` (Historique).
+ * [fermer] : la croix au lieu de la flèche (on quitte le salon, SPEC D157) ; [piedSousLaListe] : le
+ * pied suit la liste dans le contenu, au lieu de venir sous la zone du bas (Classement final).
  */
 @Composable
 fun GabaritListe(
@@ -165,17 +170,19 @@ fun GabaritListe(
     vide: String? = null,
     videDetail: String? = null,
     bas: (@Composable ColumnScope.() -> Unit)? = null,
+    fermer: Boolean = false,
+    piedSousLaListe: Boolean = false,
     contenu: @Composable ColumnScope.() -> Unit = {},
 ) {
     Squelette(
         modifier = modifier,
-        barre = { BarreHaut(titre, onRetour) },
+        barre = { BarreHaut(titre, onRetour, fermer = fermer) },
         message = message,
         tirage = tirage.takeUnless { chargement },
         bas = bas?.let { actions ->
             {
                 actions()
-                pied?.let { Pied(it) }
+                if (!piedSousLaListe) pied?.let { Pied(it) }
             }
         },
     ) {
@@ -203,7 +210,7 @@ fun GabaritListe(
             }
             else -> {
                 contenu()
-                if (bas == null) pied?.let { Pied(it) }
+                if (bas == null || piedSousLaListe) pied?.let { Pied(it) }
             }
         }
     }

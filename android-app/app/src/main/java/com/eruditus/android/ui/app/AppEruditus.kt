@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameMillis
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -24,12 +25,17 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import com.eruditus.android.BuildConfig
 import com.eruditus.android.partie.EtatPartie
 import com.eruditus.android.partie.Phase
+import com.eruditus.android.salon.SalonEnCours
 import com.eruditus.android.ui.designsystem.theme.Eruditus
 import com.eruditus.android.ui.designsystem.theme.MouvementEruditus
 import com.eruditus.android.ui.ecrans.EcranAccueil
 import com.eruditus.android.ui.ecrans.EcranAvis
 import com.eruditus.android.ui.ecrans.EcranBienvenue
 import com.eruditus.android.ui.ecrans.EcranClassement
+import com.eruditus.android.ui.ecrans.EcranClassementFinal
+import com.eruditus.android.ui.ecrans.EcranJouerAPlusieurs
+import com.eruditus.android.ui.ecrans.EcranSalleAttente
+import com.eruditus.android.ui.ecrans.EcranSalonDirect
 import com.eruditus.android.ui.ecrans.EcranDetailPartie
 import com.eruditus.android.ui.ecrans.EcranHistorique
 import com.eruditus.android.ui.ecrans.EcranCode
@@ -65,7 +71,11 @@ fun AppEruditus(modele: ModeleApp) {
     LifecycleStartEffect(modele) {
         modele.partie.auPremierPlan()
         modele.classement.auPremierPlan()
-        onStopOrDispose { modele.partie.enArrierePlan() }
+        modele.salon.auPremierPlan()
+        onStopOrDispose {
+            modele.partie.enArrierePlan()
+            modele.salon.enArrierePlan()
+        }
     }
 
     AnimatedContent(
@@ -134,6 +144,7 @@ fun AppEruditus(modele: ModeleApp) {
                     onHistorique = modele::ouvrirHistorique,
                     onParametres = modele::ouvrirParametres,
                     onJouer = modele::jouer,
+                    onJouerAPlusieurs = modele::jouerAPlusieurs,
                     creation = creationPartie,
                     onPlusTard = modele::plusTard,
                     onTelecharger = { ouvrirMiseAJour(contexte, modele.accueil.annonce) },
@@ -160,6 +171,54 @@ fun AppEruditus(modele: ModeleApp) {
                         onEnvoyerSignalement = modele.partie::signaler,
                     )
                 }
+            }
+
+            Destination.JouerAPlusieurs -> {
+                val etat by modele.salon.jouer.collectAsState()
+                EcranJouerAPlusieurs(
+                    etat = etat,
+                    onCode = modele.salon::saisirCode,
+                    onRejoindre = modele.salon::rejoindre,
+                    onCreer = modele.salon::creer,
+                    onRetour = modele::retour,
+                )
+            }
+
+            Destination.SalleAttente -> {
+                val etat by modele.salon.etat.collectAsState()
+                // Le salon quitté ou démarré reste affiché le temps de la transition de sortie.
+                dernierNonNul(etat)?.let { salon ->
+                    EcranSalleAttente(
+                        e = salon,
+                        quitter = modele.quitterSalon,
+                        copie = modele.salonCopie,
+                        onCopier = { modele.salonCodeCopie(copierCode(contexte, salon.salon.code.orEmpty())) },
+                        onDemarrer = modele.salon::demarrer,
+                        onFermer = modele::retour,
+                        onRester = modele::resterSalon,
+                        onQuitter = modele::quitterLeSalon,
+                    )
+                }
+            }
+
+            Destination.SalonDirect -> {
+                val etat by modele.salon.etat.collectAsState()
+                dernierNonNul(etat)?.let { salon ->
+                    EcranSalonDirect(
+                        e = salon,
+                        maintenant = horlogeDuSalon(salon),
+                        quitter = modele.quitterSalon,
+                        onChoix = modele.salon::choisir,
+                        onFermer = modele::retour,
+                        onRester = modele::resterSalon,
+                        onQuitter = modele::quitterLeSalon,
+                    )
+                }
+            }
+
+            Destination.ClassementFinal -> {
+                val etat by modele.salon.etat.collectAsState()
+                dernierNonNul(etat)?.let { salon -> EcranClassementFinal(salon, onAccueil = modele::retour) }
             }
 
             Destination.Resultat -> dernierNonNul(modele.resultat)?.let { etat ->
@@ -259,6 +318,27 @@ private fun restantAChaqueImage(partie: EtatPartie): Long {
     }
     return image.let { partie.restantMs(SystemClock.elapsedRealtime()) }
 }
+
+/**
+ * L'horloge monotone du salon en direct, relue à chaque image pendant la question (chrono) et cinq fois
+ * par seconde sinon (le compte de l'annonce, « Question suivante dans 8 s ») : la question d'abord,
+ * jamais l'heure du téléphone (D141).
+ */
+@Composable
+private fun horlogeDuSalon(salon: SalonEnCours): Long {
+    val chrono = salon.question != null && salon.correction == null
+    val image by produceState(SystemClock.elapsedRealtime(), chrono) {
+        while (true) {
+            if (chrono) withFrameMillis { value = SystemClock.elapsedRealtime() } else {
+                value = SystemClock.elapsedRealtime()
+                delay(PAS_HORLOGE_MS)
+            }
+        }
+    }
+    return image.let { SystemClock.elapsedRealtime() }
+}
+
+private const val PAS_HORLOGE_MS = 200L
 
 private class Dernier<T : Any>(var valeur: T? = null)
 

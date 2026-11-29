@@ -34,7 +34,8 @@ import com.eruditus.android.ui.designsystem.templates.Tirage
  * « Classement » et « Paramètres », et « Jouer » ; le `Lien` « Historique » (D136) sous les
  * statistiques et leurs phrases, avant l'annonce. [pseudo] : celui de la session, remplacé par celui de `/moi` dès sa
  * réponse. [version] : celle de l'app installée, pour l'annonce d'une nouvelle version (D62).
- * [creation] : « Jouer » attend le serveur, « Classement » et « Paramètres » sont désactivés.
+ * [creation] : « Jouer » attend le serveur, « Classement », « Paramètres » et « Jouer à plusieurs » sont
+ * désactivés. « Jouer à plusieurs » (D157) : pleine largeur, juste au-dessus de « Jouer ».
  */
 @Composable
 fun EcranAccueil(
@@ -45,6 +46,7 @@ fun EcranAccueil(
     onHistorique: () -> Unit,
     onParametres: () -> Unit,
     onJouer: () -> Unit,
+    onJouerAPlusieurs: () -> Unit,
     creation: Boolean = false,
     onPlusTard: () -> Unit = {},
     onTelecharger: () -> Unit = {},
@@ -75,6 +77,7 @@ fun EcranAccueil(
             BoutonSecondaire(stringResource(R.string.accueil_classement), onClassement, petit = true, actif = !creation)
             BoutonSecondaire(stringResource(R.string.accueil_parametres), onParametres, petit = true, actif = !creation)
         },
+        plusieurs = { BoutonSecondaire(stringResource(R.string.accueil_jouer_a_plusieurs), onJouerAPlusieurs, actif = !creation) },
         jouer = { BoutonPrincipal(stringResource(R.string.accueil_jouer), onJouer, grand = true, chargement = creation) },
         lien = { Lien(stringResource(R.string.historique_titre), onHistorique, actif = !creation) },
         annonce = etat.annonce?.let { release -> { AnnonceMiseAJour(release, version, onPlusTard, onTelecharger) } },

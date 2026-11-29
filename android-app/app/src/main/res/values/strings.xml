@@ -26,6 +26,7 @@
         <item quantity="other">%1$d secondes</item>
     </plurals>
     <string name="ds_code_recuperation">Code de récupération : %1$s</string>
+    <string name="ds_code_salon">Code du salon&#160;: %1$s</string>
     <string name="ds_compteur">%1$d / %2$d</string>
     <string name="ds_compteur_description">%1$d sur %2$d caractères</string>
     <string name="ds_compteur_trop_long">%1$d sur %2$d caractères, trop long</string>

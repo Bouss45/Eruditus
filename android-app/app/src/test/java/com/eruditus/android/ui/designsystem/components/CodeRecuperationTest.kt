@@ -23,4 +23,10 @@ class CodeRecuperationTest {
     fun `TalkBack lit chaque caractere, groupe par groupe`() {
         assertEquals("7 K 3 M, Q 9 X A, 2 H D E, F 8 R T", codeEpele(listOf("7K3M", "Q9XA", "2HDE", "F8RT")))
     }
+
+    @Test
+    fun `le code d'un salon donne 2 groupes de 3, lus caractere par caractere`() {
+        assertEquals(listOf("K7M", "4QX"), groupesDuCode("k7m 4qx", 3))
+        assertEquals("K 7 M, 4 Q X", codeEpele(groupesDuCode("K7M4QX", 3)))
+    }
 }

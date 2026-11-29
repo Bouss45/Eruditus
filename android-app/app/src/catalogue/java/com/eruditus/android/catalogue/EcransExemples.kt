@@ -132,6 +132,7 @@ fun ExempleAccueil(message: Message? = null) {
             BoutonSecondaire("Classement", rien, petit = true)
             BoutonSecondaire("Paramètres", rien, petit = true)
         },
+        plusieurs = { BoutonSecondaire("Jouer à plusieurs", rien) },
         jouer = { BoutonPrincipal("Jouer", rien, grand = true) },
     )
 }
