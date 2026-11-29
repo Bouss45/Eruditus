@@ -299,10 +299,23 @@ function tirer(app, salon) {
 
 // --- Routes ---------------------------------------------------------------------------------------
 
+/**
+ * Version déclarée par l'app (D162) : absente ou vide → 1000 ; 1 à 9 chiffres → cet entier ;
+ * autre chose → `requete_invalide`. Sous le minimum des salons → `version_trop_ancienne`.
+ */
+function verifierVersion(e) {
+  const brut = String(e.request.header.get("X-Eruditus-Version") || "")
+  if (brut !== "" && !/^[0-9]{1,9}$/.test(brut)) throw http.erreur("requete_invalide")
+  const version = brut === "" ? 1000 : parseInt(brut, 10)
+  if (version < config.versionMinimaleSalons()) throw http.erreur("version_trop_ancienne")
+}
+
 /** Exécute [action] dans une transaction ; `{ erreur }` écrit l'erreur après le commit. */
 function route(e, action) {
   return http.traiter(e, () => {
     const joueur = http.joueur(e)
+    // Jeton puis version, avant toute lecture ou écriture (D162).
+    verifierVersion(e)
     const t = Date.now()
     const resultat = action(joueur, t)
     if (resultat && resultat.erreur) throw resultat.erreur

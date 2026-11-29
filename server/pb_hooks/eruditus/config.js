@@ -9,9 +9,15 @@ function lireEntier(nom, defaut, minimum) {
   return valeur >= minimum ? valeur : defaut
 }
 
+const VERSION_MINIMALE_SALONS = 1000
+
 module.exports = {
   // versionCode minimal de l'app (D21) ; le remonter est un dernier recours (D22).
   VERSION_MINIMALE: 1000,
+  // versionCode minimal des seuls salons (D161), remonté à la main hors des heures de jeu ;
+  // ERUDITUS_VERSION_MINIMALE_SALONS le remplace pour les tests, jamais sur le VPS.
+  VERSION_MINIMALE_SALONS: VERSION_MINIMALE_SALONS,
+  versionMinimaleSalons: () => lireEntier("ERUDITUS_VERSION_MINIMALE_SALONS", VERSION_MINIMALE_SALONS, 0),
 
   QUESTIONS_PAR_PARTIE: 5,
   CORPS_MAX_OCTETS: 16 * 1024,

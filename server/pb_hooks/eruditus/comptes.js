@@ -12,7 +12,7 @@ const MOTIF_CODE = /^[0-9ABCDEFGHJKMNPQRSTVWXYZ]{16}$/
 const EMPREINTE_FACTICE = "0000000000000000000000000000000000000000000000000000000000000000"
 
 function info(e) {
-  return e.json(200, { versionMinimale: config.VERSION_MINIMALE })
+  return e.json(200, { versionMinimale: config.VERSION_MINIMALE, versionMinimaleSalons: config.versionMinimaleSalons() })
 }
 
 function pseudoReserve(pseudo) {
