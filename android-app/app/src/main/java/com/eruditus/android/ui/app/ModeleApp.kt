@@ -35,6 +35,8 @@ import com.eruditus.android.parametres.Preferences
 import com.eruditus.android.parametres.Theme
 import com.eruditus.android.partie.DeroulementPartie
 import com.eruditus.android.partie.SortiePartie
+import com.eruditus.android.salon.DeroulementSalon
+import com.eruditus.android.salon.SortieSalon
 import com.eruditus.android.ui.ecrans.ArriveeBienvenue
 import com.eruditus.android.ui.ecrans.BoiteCompte
 import com.eruditus.android.ui.ecrans.EtatAccueil
@@ -52,6 +54,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.random.Random
 
 /** Les écrans de la pile (spec/ecrans.md § 1.1). */
 sealed interface Destination {
@@ -71,6 +74,10 @@ sealed interface Destination {
     data object Avis : Destination
     data object Partie : Destination
     data object Resultat : Destination
+    data object JouerAPlusieurs : Destination
+    data object SalleAttente : Destination
+    data object SalonDirect : Destination
+    data object ClassementFinal : Destination
     data class PasDeConnexion(val serveur: Boolean) : Destination
     data object MiseAJour : Destination
 }
@@ -110,6 +117,19 @@ class ModeleApp(application: Application) : AndroidViewModel(application) {
         horloge = SystemClock::elapsedRealtime,
         portee = viewModelScope,
         sortir = ::sortiePartie,
+    )
+
+    /**
+     * Les salons en direct (D139 – D158) : l'horaire est celui du serveur, interrogé par l'app (D140) ;
+     * l'horloge est monotone, [sortieSalon] fait la navigation qu'ils demandent. Rien n'est stocké (D158).
+     */
+    val salon = DeroulementSalon(
+        api = depot.api,
+        effacerSession = depot::effacerSession,
+        horloge = SystemClock::elapsedRealtime,
+        portee = viewModelScope,
+        aleatoire = Random.Default,
+        sortir = ::sortieSalon,
     )
 
     /**
@@ -181,6 +201,14 @@ class ModeleApp(application: Application) : AndroidViewModel(application) {
     var abandon by mutableStateOf(false)
         private set
 
+    /** La boîte « Quitter le salon ? » (Salle d'attente) ou « Quitter la partie ? » (Salon en direct) est ouverte. */
+    var quitterSalon by mutableStateOf(false)
+        private set
+
+    /** « Code copié. » en haut de la Salle d'attente (Android 12 et moins, D11). */
+    var salonCopie by mutableStateOf(false)
+        private set
+
     /** Message à montrer en haut de l'Accueil à son arrivée : partie plus valable, aucune partie (D68). */
     private var messageArrivee: TexteErreur? = null
 
@@ -223,6 +251,8 @@ class ModeleApp(application: Application) : AndroidViewModel(application) {
         when (pile.lastOrNull()) {
             Destination.Code -> code = code?.copy(confirmation = true)
             Destination.Partie -> abandon = true
+            Destination.SalleAttente, Destination.SalonDirect -> quitterSalon = true
+            Destination.ClassementFinal -> salon.terminer().also { sortieSalon(SortieSalon.Accueil(null)) }
             Destination.Avis -> if (avis.confirmerRetour) avis = avis.copy(abandon = true) else depiler()
             else -> depiler()
         }
@@ -240,6 +270,7 @@ class ModeleApp(application: Application) : AndroidViewModel(application) {
                 Destination.ChangementMotDePasse -> changementMotDePasse = EtatChangementMotDePasse()
                 Destination.Avis -> avis = EtatAvis()
                 Destination.Classement -> classement.quitter()
+                Destination.JouerAPlusieurs -> salon.fermerJouer()
                 Destination.Historique -> historique.quitter()
                 is Destination.DetailPartie -> detailPartie.quitter()
                 else -> Unit
@@ -349,8 +380,11 @@ class ModeleApp(application: Application) : AndroidViewModel(application) {
         historique.quitter()
         detailPartie.quitter()
         partie.quitter()
+        salon.fermerJouer()
         resultat = null
         abandon = false
+        quitterSalon = false
+        salonCopie = false
         messageArrivee = null
     }
 
@@ -563,6 +597,59 @@ class ModeleApp(application: Application) : AndroidViewModel(application) {
     /** La Release vers laquelle « Mettre à jour » envoie (D63), lue sur le disque, puis [ouvrir]. */
     fun ouvrirMiseAJour(ouvrir: (Release?) -> Unit) {
         viewModelScope.launch { ouvrir(withContext(Dispatchers.IO) { misesAJour.pourMettreAJour() }) }
+    }
+
+    // Salons en direct ---------------------------------------------------------------------------
+
+    /** « Jouer à plusieurs » sur l'Accueil (D157) : un salon vivant, s'il y en a un, est repris (D158). */
+    fun jouerAPlusieurs() {
+        accueil = accueil.copy(message = null)
+        salonCopie = false
+        empiler(Destination.JouerAPlusieurs)
+        salon.ouvrirJouer()
+    }
+
+    /** « Copier » (Salle d'attente) ; [confirmationVisible] : Android 13 et plus affichent leur confirmation. */
+    fun salonCodeCopie(confirmationVisible: Boolean) {
+        if (!confirmationVisible) salonCopie = true
+    }
+
+    /** « Rester » dans la boîte « Quitter le salon ? » ou « Quitter la partie ? ». */
+    fun resterSalon() {
+        quitterSalon = false
+    }
+
+    /** « Quitter » : retour à l'Accueil aussitôt ; l'hôte en attente ferme le salon, un joueur en partie ne revient plus (D144). */
+    fun quitterLeSalon() {
+        quitterSalon = false
+        salon.quitter()
+    }
+
+    /** La navigation que demandent les salons (spec/ecrans.md § 18). */
+    private fun sortieSalon(sortie: SortieSalon) {
+        val sommet = pile.lastOrNull()
+        when (sortie) {
+            SortieSalon.Attente -> when (sommet) {
+                Destination.JouerAPlusieurs -> remplacerSommet(Destination.SalleAttente)
+                Destination.SalleAttente -> Unit
+                else -> empiler(Destination.SalleAttente)
+            }
+            SortieSalon.Direct -> when (sommet) {
+                Destination.JouerAPlusieurs, Destination.SalleAttente -> remplacerSommet(Destination.SalonDirect)
+                Destination.SalonDirect -> Unit
+                else -> empiler(Destination.SalonDirect)
+            }
+            SortieSalon.Final -> {
+                quitterSalon = false
+                if (sommet == Destination.SalonDirect) remplacerSommet(Destination.ClassementFinal) else if (sommet != Destination.ClassementFinal) empiler(Destination.ClassementFinal)
+            }
+            is SortieSalon.Accueil -> {
+                quitterSalon = false
+                revenirAccueil(sortie.message)
+            }
+            is SortieSalon.PasDeConnexion -> pasDeConnexion(sortie.serveur)
+            SortieSalon.SessionExpiree -> bienvenue(ArriveeBienvenue.SessionExpiree)
+        }
     }
 
     // Partie et Résultat ------------------------------------------------------------------------

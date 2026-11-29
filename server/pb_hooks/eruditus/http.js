@@ -22,6 +22,15 @@ const ERREURS = {
   avis_trop_recent: [409, "Tu as déjà envoyé un avis il y a peu. Réessaie dans 10 minutes."],
   signalement_invalide: [400, "Motif ou commentaire invalide."],
   signalement_trop_frequent: [409, "Tu as signalé plusieurs questions. Réessaie plus tard."],
+  salon_introuvable: [404, "Ce salon n'est plus disponible."],
+  code_invalide: [400, "Ce code ne mène à aucun salon ouvert."],
+  code_essais_trop_nombreux: [409, "Trop de codes essayés. Réessaie dans une heure."],
+  salon_complet: [409, "Ce salon est complet."],
+  pas_hote: [403, "Seul l'hôte du salon peut faire cela."],
+  salon_demarre: [409, "Ce salon n'est plus en attente."],
+  joueurs_insuffisants: [409, "Il faut au moins 2 joueurs pour démarrer."],
+  etape_invalide: [409, "Pas à cette étape du salon."],
+  reponse_fermee: [409, "Le temps de répondre à cette question est passé."],
   avis_indisponible: [503, "L'envoi d'avis ne marche pas pour le moment. Réessaie plus tard."],
 }
 

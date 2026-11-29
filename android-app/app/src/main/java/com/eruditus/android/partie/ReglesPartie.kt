@@ -51,17 +51,20 @@ object ReglesPartie {
      * correcte et choisie ; après le « non » d'un autre choix ; sinon en fondu (temps écoulé,
      * Reject). Seuls `correcte`, `choix` et `bonneReponse` comptent.
      */
-    private fun etats(c: Correction): List<EtatChoix> {
-        val autreChoix = c.choix != null && c.choix != c.bonneReponse
+    private fun etats(c: Correction): List<EtatChoix> = etats(c.choix, c.bonneReponse, c.correcte)
+
+    /** Les mêmes quatre états pour un salon (`correction` de `/salons`, D149) : seuls ces trois champs comptent. */
+    fun etats(choix: Int?, bonneReponse: Int, correcte: Boolean): List<EtatChoix> {
+        val autreChoix = choix != null && choix != bonneReponse
         val arrivee = when {
-            c.correcte && c.choix == c.bonneReponse -> ArriveeBonne.Choisie
+            correcte && choix == bonneReponse -> ArriveeBonne.Choisie
             autreChoix -> ArriveeBonne.ApresErreur
             else -> ArriveeBonne.TempsEcoule
         }
         return List(4) { i ->
             when {
-                i == c.bonneReponse -> EtatChoix.Bonne(arrivee)
-                autreChoix && i == c.choix -> EtatChoix.Mauvaise
+                i == bonneReponse -> EtatChoix.Bonne(arrivee)
+                autreChoix && i == choix -> EtatChoix.Mauvaise
                 else -> EtatChoix.Verrouille
             }
         }

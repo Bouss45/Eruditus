@@ -59,7 +59,7 @@ function correction(ligne) {
 
 /**
  * Question servie, avant l'enregistrement de sa ligne : si elle compte (à niveau, jamais servie
- * à ce joueur, réponses d'avant l'Elo comprises, D105), la ligne reçoit l'Elo de départ, la
+ * à ce joueur, réponses d'avant l'Elo comprises, D105, ni vue par lui en salon, D151), la ligne reçoit l'Elo de départ, la
  * difficulté et K, et la perte est comptée aussitôt, compteur compris (D106).
  */
 function servir(app, ligne) {
@@ -69,9 +69,13 @@ function servir(app, ligne) {
   if (q <= 0) return
   // Figée aussi sur une ligne non comptée : elle fixe le niveau affiché (D126, D130).
   ligne.set("elo_difficulte", q)
+  // Déjà servie en solo, ou vue en salon (D151) : servie sans effet sur l'Elo.
   const vue = new DynamicModel({ n: 0 })
   app.db()
-    .newQuery("SELECT COUNT(*) AS n FROM eruditus_reponses WHERE joueur = {:joueur} AND question = {:question}")
+    .newQuery(
+      "SELECT (SELECT COUNT(*) FROM eruditus_reponses WHERE joueur = {:joueur} AND question = {:question}) + " +
+      "(SELECT COUNT(*) FROM eruditus_vues_salon WHERE joueur = {:joueur} AND question = {:question}) AS n",
+    )
     .bind({ joueur: joueurId, question: question.id })
     .one(vue)
   if (vue.n > 0) return

@@ -92,8 +92,9 @@ class Component extends DCLogic {
       cap('Mot de passe affiché'), { type: 'field', label: 'Mot de passe', value: pw, password: true, shown: true, help: '8 caractères minimum' },
       cap('Désactivé pendant un envoi'), { type: 'field', label: 'Pseudo', value: 'Hibou_42', disabled: true }
     ]) };
-    var code = { title: 'Code de récupération', note: '4 groupes de 4, en grand, sur 2 lignes à toutes les tailles de texte. Chiffres tabulaires, I et 0 désambiguïsés. TalkBack le lit caractère par caractère. « Copier » le marque comme sensible.', pairs: one([
+    var code = { title: 'Code de récupération', note: '4 groupes de 4, en grand, sur 2 lignes à toutes les tailles de texte. Chiffres tabulaires, I et 0 désambiguïsés. TalkBack le lit caractère par caractère. « Copier » le marque comme sensible. Variante « Salon » (D157) : le code du salon, 6 caractères en 2 groupes de 3 sur une seule ligne à toutes les tailles, mêmes cotes ; TalkBack : « Code du salon : K 7 M, 4 Q X ».', pairs: one([
       cap('Code', true), { type: 'code', groups: ['7K3M', 'Q9XA', '2HDE', 'F8RT'] },
+      cap('Salon : 6 caractères, 2 groupes de 3 sur une ligne'), { type: 'code', variant: 'salon', groups: ['K7M', '4QX'] },
       cap('Copier'), btn('secondaire', 'Copier', 'normal', { copy: true })
     ]) };
     var message = { title: 'Message en haut d’écran', note: 'Monochrome : il informe sans juger. Il s’insère sous la barre du haut (ou en haut du contenu s’il n’y a pas de barre) et pousse le contenu vers le bas : il ne recouvre jamais rien, même à 200 %. Zone annoncée par TalkBack.', pairs: one([], { messages: [

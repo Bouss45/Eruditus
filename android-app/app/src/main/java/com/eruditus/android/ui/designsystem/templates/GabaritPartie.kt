@@ -17,7 +17,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -57,6 +59,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import com.eruditus.android.elo.LigneEnjeu
 import com.eruditus.android.ui.designsystem.components.BarreHautPartie
@@ -82,6 +86,10 @@ import kotlinx.coroutines.flow.first
 @Immutable
 data class SignalementAffiche(val libelle: String, val fait: Boolean)
 
+/** L'annonce d'un salon (SPEC D157) : [titre] « La partie commence » et le [compte] 3, 2, 1, en `titre-1` ; [lue] : lue une fois par TalkBack. */
+@Immutable
+data class AnnoncePartie(val titre: String, val compte: String, val lue: String)
+
 /** Un choix de la question affichée. */
 @Immutable
 data class ChoixPartie(val lettre: String, val texte: String, val etat: EtatChoix)
@@ -91,6 +99,10 @@ data class ChoixPartie(val lettre: String, val texte: String, val etat: EtatChoi
  * [resultatsPossibles] : les lignes de résultat que cette question peut donner ; la plus longue
  * fixe la place réservée sous le choix D (DESIGN.md § 8). [explication] et [source] (« Source :
  * … ») : montrées sous le verdict, avec lui (SPEC D101), puis [signalement] (D118).
+ *
+ * Salon en direct (SPEC D157) : [attente] est le texte `verdict` 400 qui tient la place du verdict
+ * (« Réponse envoyée. », « Correction… ») ; [suite] suit la source, dans la zone qui s'ouvre avec le
+ * verdict (le classement du salon) ; [annonce] remplace l'énoncé et les choix pendant l'annonce.
  */
 @Immutable
 data class QuestionPartie(
@@ -102,6 +114,9 @@ data class QuestionPartie(
     val explication: String? = null,
     val source: String? = null,
     val signalement: SignalementAffiche? = null,
+    val attente: String? = null,
+    val suite: (@Composable ColumnScope.() -> Unit)? = null,
+    val annonce: AnnoncePartie? = null,
 )
 
 /**
@@ -116,6 +131,8 @@ data class QuestionPartie(
  * Pendant le chrono, la zone qui défile est calée sur le choix D : c'est le haut de l'énoncé qui
  * sort de l'écran. À la correction, elle se cale sur le bas du verdict (`duree.resultat`), visible
  * au-dessus du bouton (SPEC D70). [boutonChargement] : la question suivante est demandée.
+ * [texteBas] (salon, SPEC D157) : la zone du bas n'a jamais de bouton, mais ce texte (`corps`
+ * `texte-secondaire`, centré, 56 au moins) : « 7 sur 12 ont répondu », « Question suivante dans 8 s ».
  *
  * Ligne d'enjeu (SPEC D129) : [enjeu], du texte sous le `Chrono`, hors de la zone qui défile, sur la
  * place de la plus longue des lignes de [enjeuReserve] (rien ne saute à la correction) ; à la
@@ -143,6 +160,7 @@ fun GabaritPartie(
     boutonChargement: Boolean = false,
     enjeu: LigneEnjeu? = null,
     enjeuReserve: List<String> = emptyList(),
+    texteBas: String? = null,
 ) {
     val e = Eruditus.espacements
     val mouvement = Eruditus.mouvement
@@ -187,18 +205,31 @@ fun GabaritPartie(
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                 .padding(start = e.ecran, end = e.ecran, top = e.blocs, bottom = e.groupe),
         ) {
-            BoutonSecondaire(
-                bouton,
-                onBouton,
-                modifier = Modifier
-                    .graphicsLayer {
-                        alpha = apparition
-                        translationY = (1 - apparition) * MouvementEruditus.RESULTAT_DECALAGE.toPx()
-                    }
-                    .then(if (boutonVisible) Modifier else Modifier.clearAndSetSemantics { }),
-                chargement = boutonChargement,
-                actif = boutonVisible,
-            )
+            if (texteBas != null) {
+                Text(
+                    texteBas,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = Eruditus.tailles.bouton)
+                        .wrapContentHeight(Alignment.CenterVertically),
+                    style = Eruditus.typo.corps,
+                    color = Eruditus.couleurs.texteSecondaire,
+                    textAlign = TextAlign.Center,
+                )
+            } else {
+                BoutonSecondaire(
+                    bouton,
+                    onBouton,
+                    modifier = Modifier
+                        .graphicsLayer {
+                            alpha = apparition
+                            translationY = (1 - apparition) * MouvementEruditus.RESULTAT_DECALAGE.toPx()
+                        }
+                        .then(if (boutonVisible) Modifier else Modifier.clearAndSetSemantics { }),
+                    chargement = boutonChargement,
+                    actif = boutonVisible,
+                )
+            }
         }
     }
 }
@@ -254,6 +285,20 @@ private fun ContenuQuestion(q: QuestionPartie, onChoix: (Int) -> Unit, onSignale
                     .padding(start = e.ecran, end = e.ecran, top = e.blocs),
                 verticalArrangement = Arrangement.spacedBy(e.blocs),
             ) {
+                val annonce = q.annonce
+                if (annonce != null) {
+                    // L'annonce d'un salon : deux titres, lus une fois par TalkBack.
+                    Column(
+                        Modifier
+                            .padding(top = e.icone)
+                            .clearAndSetSemantics { contentDescription = annonce.lue; liveRegion = LiveRegionMode.Polite },
+                        verticalArrangement = Arrangement.spacedBy(e.blocs),
+                    ) {
+                        Text(annonce.titre, style = Eruditus.typo.titre1, color = Eruditus.couleurs.texte)
+                        Text(annonce.compte, style = Eruditus.typo.titre1, color = Eruditus.couleurs.texte)
+                    }
+                    return@Column
+                }
                 Text(
                     q.enonce,
                     modifier = Modifier
@@ -326,6 +371,14 @@ private fun ZoneResultat(q: QuestionPartie, apparition: () -> Float, onSignaler:
                     .clearAndSetSemantics { },
             ) { LigneResultat(possible) }
         }
+        if (resultat == null && q.attente != null) {
+            Text(
+                q.attente,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = Eruditus.typo.verdict.copy(fontWeight = FontWeight.Normal),
+                color = c.texte,
+            )
+        }
         if (resultat != null) {
             Column(
                 Modifier.graphicsLayer {
@@ -334,7 +387,7 @@ private fun ZoneResultat(q: QuestionPartie, apparition: () -> Float, onSignaler:
                 },
             ) {
                 LigneResultat(resultat)
-                if (q.explication != null || q.source != null || q.signalement != null) {
+                if (q.explication != null || q.source != null || q.signalement != null || q.suite != null) {
                     Column(
                         Modifier
                             .layout { mesurable, contraintes ->
@@ -361,6 +414,7 @@ private fun ZoneResultat(q: QuestionPartie, apparition: () -> Float, onSignaler:
                                 Lien(s.libelle, onSignaler)
                             }
                         }
+                        q.suite?.invoke(this)
                     }
                 }
             }

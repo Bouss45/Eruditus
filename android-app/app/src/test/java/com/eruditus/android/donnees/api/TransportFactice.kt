@@ -33,7 +33,8 @@ class TransportFactice : Transport {
         reponses[route] = { throw TransportEchoue(connexionEtablie) }
     }
 
-    fun requetesVers(route: Route) = requetes.filter { route.correspond(it) }
+    /** Les requêtes que [envoyer] a rangées sous [route] : la première route qui leur correspond (`salons/actuel` avant `salons/{id}`). */
+    fun requetesVers(route: Route) = requetes.filter { r -> Route.entries.first { it.correspond(r) } == route }
 
     override suspend fun envoyer(requete: Requete): ReponseHttp {
         requetes += requete

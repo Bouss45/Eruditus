@@ -241,6 +241,8 @@ private const val AVIS = "Une idée : des questions sur les volcans.\n\nEt la qu
 fun ColumnScope.ExempleCode() {
     Legende("Code", premiere = true)
     CodeRecuperation("7K3M-Q9XA-2HDE-F8RT")
+    Legende("Salon : 6 caractères, 2 groupes de 3 sur une ligne")
+    CodeRecuperation("K7M4QX", salon = true)
     Legende("Copier")
     BoutonSecondaire("Copier", rien, petit = true, icone = Icones.Copier)
 }
@@ -340,6 +342,10 @@ fun ColumnScope.ExemplesClassement() {
     SeparateurPoints()
     ListeGroupee(teintee = true) {
         LigneClassement("27e", "Hibou_42", "1180", lecture(27, "Hibou_42", 1180, moi = true), moi = true)
+    }
+    Legende("Joueur parti d'un salon : « parti » après le pseudo")
+    ListeGroupee {
+        LigneClassement("4e", "Albatros", "17", "4e, Albatros, 17 points, parti", unite = "${NB}points", note = "parti")
     }
     Legende("Provisoire")
     Encadre(PROVISOIRE_12)

@@ -29,6 +29,25 @@ routerAdd("GET", "/api/eruditus/v1/elo/courbe", (e) => require(`${__hooks}/erudi
 routerAdd("POST", "/api/eruditus/v1/avis", (e) => require(`${__hooks}/eruditus/avis.js`).envoyer(e))
 routerAdd("POST", "/api/eruditus/v1/signalement", (e) => require(`${__hooks}/eruditus/signalement.js`).signaler(e))
 
+// Salons en direct (spec/serveur.md § 5.7, D155) ; le code voyage dans le corps, jamais dans l'URL (D143).
+routerAdd("POST", "/api/eruditus/v1/salons", (e) => require(`${__hooks}/eruditus/salons.js`).creer(e))
+routerAdd("POST", "/api/eruditus/v1/salons/rejoindre", (e) => require(`${__hooks}/eruditus/salons.js`).rejoindre(e))
+routerAdd("GET", "/api/eruditus/v1/salons/actuel", (e) => require(`${__hooks}/eruditus/salons.js`).actuel(e))
+routerAdd("GET", "/api/eruditus/v1/salons/{id}", (e) => require(`${__hooks}/eruditus/salons.js`).lire(e))
+// Identifiant vide (« /salons/ ») : même réponse que tout salon introuvable (D155).
+routerAdd("GET", "/api/eruditus/v1/salons/{$}", (e) => require(`${__hooks}/eruditus/salons.js`).lire(e))
+routerAdd("POST", "/api/eruditus/v1/salons/{id}/demarrer", (e) => require(`${__hooks}/eruditus/salons.js`).demarrer(e))
+routerAdd("POST", "/api/eruditus/v1/salons/{id}/quitter", (e) => require(`${__hooks}/eruditus/salons.js`).quitter(e))
+routerAdd("POST", "/api/eruditus/v1/salons/{id}/question", (e) => require(`${__hooks}/eruditus/salons.js`).question(e))
+routerAdd("POST", "/api/eruditus/v1/salons/{id}/reponse", (e) => require(`${__hooks}/eruditus/salons.js`).reponse(e))
+routerAdd("POST", "/api/eruditus/v1/salons/{id}/correction", (e) => require(`${__hooks}/eruditus/salons.js`).correction(e))
+
+// Purge des salons finis, expirés ou fermés depuis 24 h (D142), première tâche planifiée
+// d'Eruditus. Elle ne fait qu'appeler purgerSalons ; les tests passent par la commande.
+cronAdd("eruditus_salons_purge", "*/10 * * * *", () => {
+  require(`${__hooks}/eruditus/salons.js`).purgerSalons(Date.now())
+})
+
 // Connexion et renouvellement (API standard) : ni e-mail, ni visibilité, ni vérification dans le
 // record renvoyé (D33, T7).
 onRecordAuthRequest((e) => {
@@ -43,5 +62,14 @@ $app.rootCmd.addCommand(new Command({
   short: "Importe ou met à jour la banque de questions d'Eruditus",
   run: (cmd, args) => {
     require(`${__hooks}/eruditus/questions.js`).commande(args)
+  },
+}))
+
+// `pocketbase eruditus-salons-purge` : la même purge, à la demande (tests serveur, § 10).
+$app.rootCmd.addCommand(new Command({
+  use: "eruditus-salons-purge",
+  short: "Supprime les salons finis, expirés ou fermés depuis 24 h",
+  run: (cmd, args) => {
+    require(`${__hooks}/eruditus/salons.js`).purgerSalons(Date.now())
   },
 }))

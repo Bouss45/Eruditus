@@ -38,16 +38,24 @@ import com.eruditus.android.ui.designsystem.theme.IndicationPression
  * Sous la barre système : le gabarit pose les marges de la barre d'état.
  */
 
-/** Barre avec retour (flèche 24 `texte`) et titre en `titre-barre`. */
+/**
+ * Barre avec retour (flèche 24 `texte`) et titre en `titre-barre`. [fermer] : la croix de 22,
+ * `texte-secondaire`, au lieu de la flèche (Salle d'attente et Classement final : on quitte le salon).
+ */
 @Composable
 fun BarreHaut(
     titre: String,
     onRetour: () -> Unit,
     modifier: Modifier = Modifier,
     interactionSource: MutableInteractionSource? = null,
+    fermer: Boolean = false,
 ) {
     LigneBarre(modifier) {
-        BoutonIcone(Icones.Retour, 24.dp, Eruditus.couleurs.texte, stringResource(R.string.ds_retour), onRetour, interactionSource)
+        if (fermer) {
+            BoutonIcone(Icones.Fermer, 22.dp, Eruditus.couleurs.texteSecondaire, stringResource(R.string.ds_fermer), onRetour, interactionSource)
+        } else {
+            BoutonIcone(Icones.Retour, 24.dp, Eruditus.couleurs.texte, stringResource(R.string.ds_retour), onRetour, interactionSource)
+        }
         Text(
             titre,
             modifier = Modifier

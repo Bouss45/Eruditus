@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Salon · Accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..700&amp;family=Inter:opsz,wght@14..32,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1364B0}a:hover{color:#0D4A85}
+</style>
+</helmet>
+<div style="width: 1460px; height: 1400px; display: flex; flex-direction: column; background: #E6E5E2; font-family: 'Inter', system-ui, sans-serif">
+  <header style="display: flex; flex-direction: column; gap: 10px; padding: 48px 48px 32px; background: #1B1B1C; color: #F2F2F2">
+    <h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Salon-Accueil</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #A3A3A3; max-width: 1360px">Gabarit Accueil inchangé (D157) : un BoutonSecondaire « Jouer à plusieurs » pleine largeur, juste au-dessus de « Jouer », sous les deux petits boutons. « Jouer », BoutonPrincipal grand, reste la seule action mise en avant. Lien « Historique » à 12 sous ce qui précède, comme le gabarit.</p>
+  </header>
+  <div style="flex: 1 1 auto; display: flex">
+    <sc-for list="{{cols}}" as="c" hint-placeholder-count="3">
+      <section style="flex: 1 1 0; display: flex; flex-direction: column; gap: 24px; padding: 32px 48px 48px; background: {{c.bg}}">
+        <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px">
+          <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: {{c.fg}}">{{c.label}}</h2>
+          <span style="font-size: 15px; color: {{c.muted}}">{{c.sub}}</span>
+        </div>
+        <figure style="margin: 0; width: 390px; flex: none; display: flex; flex-direction: column; gap: 12px">
+          <figcaption style="min-height: 38px; font-size: 14px; line-height: 1.35; font-weight: 600; color: {{c.muted}}">{{c.caption}}</figcaption>
+          <dc-import name="Ecran" screen="{{c.s}}" hint-size="390px,844px"></dc-import>
+        </figure>
+      </section>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1460,"height":1400}}'>
+var NB = ' ';
+class Component extends DCLogic {
+  renderVals() {
+    var accueil = function (sc) {
+      return { scale: sc, tall: sc > 1, blocks: [
+        { type: 'title', size: 'h1', text: 'Hibou_42', mt: 24 },
+        { type: 'stats', lead: true, items: [{ label: 'Elo', value: '1247' }, { label: 'Rang', value: '3e sur 18' }, { label: 'Bonnes réponses', value: '42' }], mt: 8 },
+        { type: 'link', text: 'Historique' },
+        { type: 'spacer' },
+        { type: 'buttons', dir: 'row', items: [{ kind: 'secondaire', size: 's', label: 'Classement' }, { kind: 'secondaire', size: 's', label: 'Paramètres' }] },
+        { type: 'buttons', items: [{ kind: 'secondaire', label: 'Jouer à plusieurs' }] },
+        { type: 'buttons', items: [{ kind: 'principal', big: true, label: 'Jouer' }] }
+      ] };
+    };
+    var CAP = 'Accueil · « Jouer à plusieurs » au-dessus de « Jouer »';
+    var cols = [
+      { label: 'Sombre', sub: 'thème par défaut', th: 'sombre', sc: 1, bg: '#1B1B1C', fg: '#F2F2F2', muted: '#A3A3A3' },
+      { label: 'Clair', sub: 'Paramètres › Apparence, ou le téléphone', th: 'clair', sc: 1, bg: '#E6E5E2', fg: '#1B1B1C', muted: '#57575A' },
+      { label: 'Texte à 200 %', sub: 'sombre ; déroulé en entier, la zone du bas reste fixée en vrai', th: 'sombre', sc: 2, bg: '#2A2A2C', fg: '#F2F2F2', muted: '#B0B0B0' }
+    ].map(function (c) { return Object.assign(c, { caption: CAP, s: Object.assign(accueil(c.sc), { theme: c.th }) }); });
+    return { cols: cols };
+  }
+}
+</script>
+</body>
+</html>

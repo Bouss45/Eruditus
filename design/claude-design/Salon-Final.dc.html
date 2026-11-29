@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Salon · Classement final</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..700&amp;family=Inter:opsz,wght@14..32,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1364B0}a:hover{color:#0D4A85}
+</style>
+</helmet>
+<div style="width: 1780px; height: 3250px; display: flex; flex-direction: column; background: #E6E5E2; font-family: 'Inter', system-ui, sans-serif">
+  <header style="display: flex; flex-direction: column; gap: 10px; padding: 48px 48px 0; background: #1B1B1C; color: #F2F2F2">
+    <h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Salon-Final</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #A3A3A3; max-width: 1500px">Gabarit Liste, BarreHaut fermer « Classement final ». Une ListeGroupee de tous les joueurs (LigneClassement : rang, pseudo, points, « Toi ») ; ex æquo au même rang (1, 2, 2, 4) ; un joueur parti garde sa ligne, avec « parti » en texte secondaire. Pied « 10 questions · 12 joueurs », puis « Retour à l’Accueil » dans la zone du bas.</p>
+  </header>
+  <sc-for list="{{bands}}" as="band" hint-placeholder-count="3">
+    <section style="display: flex; flex-direction: column; gap: 24px; padding: {{band.pad}}; background: {{band.bg}}; flex-grow: {{band.grow}}">
+      <div style="display: flex; align-items: baseline; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: {{band.fg}}">{{band.label}}</h2>
+        <span style="font-size: 15px; color: {{band.muted}}">{{band.sub}}</span>
+      </div>
+      <div style="display: flex; gap: 40px; align-items: flex-start">
+        <sc-for list="{{band.items}}" as="it" hint-placeholder-count="4">
+          <figure style="margin: 0; width: 390px; flex: none; display: flex; flex-direction: column; gap: 12px">
+            <figcaption style="min-height: 38px; font-size: 14px; line-height: 1.35; font-weight: 600; color: {{it.cap}}">{{it.caption}}</figcaption>
+            <dc-import name="Ecran" screen="{{it.s}}" hint-size="390px,844px"></dc-import>
+          </figure>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1780,"height":3250}}'>
+var NB = ' ';
+class Component extends DCLogic {
+  renderVals() {
+    var ord = function (n) { return n === 1 ? '1er' : n + 'e'; };
+    var pts = function (n) { return NB + (n > 1 ? 'points' : 'point'); };
+    // [rang, pseudo, points, moi, parti]
+    var rows = function (t) { return t.map(function (r) { return { rank: ord(r[0]), pseudo: r[1], n: String(r[2]), unit: pts(r[2]), me: !!r[3], note: r[4] ? 'parti' : '' }; }); };
+    var DOUZE = [[1, 'Hypatie', 24], [2, 'LeBaronPerche', 21], [3, 'MarieCurieDuDimanche', 19], [4, 'Albatros', 17], [5, 'tartine42', 16], [6, 'Vercingetorix', 14], [7, 'Hibou_42', 13, true], [8, 'Zoe_L', 11], [9, 'Quiz_Kid', 9], [10, 'Penelope', 8], [11, 'LaChouette', 5], [12, 'Ornithorynque', 3]];
+    var DEUX = [[1, 'Hypatie', 17], [2, 'Hibou_42', 13, true]];
+    var EXAEQUO = [[1, 'Hypatie', 24], [2, 'Hibou_42', 21, true], [2, 'LeBaronPerche', 21], [4, 'MarieCurieDuDimanche', 19], [5, 'Albatros', 17], [6, 'tartine42', 16], [7, 'Vercingetorix', 14], [8, 'Zoe_L', 11], [9, 'Quiz_Kid', 9], [10, 'Penelope', 8], [11, 'LaChouette', 5], [12, 'Ornithorynque', 3]];
+    var PARTI = DOUZE.map(function (r) { return r[1] === 'Albatros' ? r.concat([false, true]) : r; });
+    var P20 = ['Hypatie', 'LeBaronPerche', 'MarieCurieDuDimanche', 'Albatros', 'tartine42', 'Vercingetorix', 'Hibou_42', 'Zoe_L', 'Quiz_Kid', 'Penelope', 'LaChouette', 'Ornithorynque', 'Cassiopee', 'Bidule_9', 'Margaux_R', 'Sphinx', 'Ptolemee', 'Lulu_33', 'Archimede', 'Kiwi'];
+    var N20 = [28, 26, 25, 23, 22, 21, 19, 18, 17, 16, 15, 14, 12, 11, 10, 9, 7, 6, 4, 2];
+    var VINGT = P20.map(function (p, i) { return [i + 1, p, N20[i], p === 'Hibou_42']; });
+    var final = function (t, sc) {
+      return { bar: { nav: 'fermer', title: 'Classement final' }, scale: sc,
+        fixedBtn: { kind: 'principal', label: 'Retour à l’Accueil' },
+        blocks: [
+          { type: 'list', aria: 'Classement final', rows: rows(t) },
+          { type: 'text', size: 'small', tone: 'muted', align: 'center', text: '10 questions · ' + t.length + ' joueurs', mt: 4 },
+          { type: 'spacer' }
+        ] };
+    };
+    var defs = [
+      { caption: '2 joueurs', t: DEUX },
+      { caption: '20 joueurs (haut de la liste)', t: VINGT },
+      { caption: 'Ex æquo : 1er, 2e, 2e, 4e (toi parmi eux)', t: EXAEQUO },
+      { caption: 'Joueur parti : sa ligne reste, « parti »', t: PARTI }
+    ];
+    var mk = function (b) { return Object.assign(b, { items: defs.map(function (d) { return { caption: d.caption, cap: b.muted, s: Object.assign(final(d.t, b.sc), { theme: b.th }) }; }) }); };
+    var bands = [
+      mk({ label: 'Sombre', sub: 'thème par défaut', th: 'sombre', sc: 1, bg: '#1B1B1C', fg: '#F2F2F2', muted: '#A3A3A3', pad: '32px 48px 48px', grow: '0' }),
+      mk({ label: 'Clair', sub: 'Paramètres › Apparence, ou le téléphone', th: 'clair', sc: 1, bg: '#E6E5E2', fg: '#1B1B1C', muted: '#57575A', pad: '32px 48px 48px', grow: '0' }),
+      mk({ label: 'Texte à 200 %', sub: 'sombre ; les points passent sous le pseudo quand ils ne tiennent pas côte à côte, la barre et la zone du bas restent visibles', th: 'sombre', sc: 2, bg: '#2A2A2C', fg: '#F2F2F2', muted: '#B0B0B0', pad: '32px 48px 48px', grow: '1' })
+    ];
+    return { bands: bands };
+  }
+}
+</script>
+</body>
+</html>

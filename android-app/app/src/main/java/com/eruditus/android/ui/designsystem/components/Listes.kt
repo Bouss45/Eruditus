@@ -110,7 +110,8 @@ private fun Modifier.traitHaut(visible: Boolean, couleur: Color, debut: Float = 
  * `accent-teinte`, rang `texte`, pseudo 700,
  * « Toi » (`etiquette`, contour et texte `accent`, marges 4 × 8), sans séparateur au-dessus.
  * TalkBack lit la ligne d'un seul bloc : [description], donnée par l'écran (« rang 27, Hibou_42,
- * Elo 1180, toi », SPEC D74), à la place de ses textes.
+ * Elo 1180, toi », SPEC D74), à la place de ses textes. [note] : un mot en `choix` 400
+ * `texte-secondaire` après le pseudo (« parti », Classement final d'un salon, SPEC D144).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -123,6 +124,7 @@ fun LigneClassement(
     unite: String = "",
     moi: Boolean = false,
     separateur: Boolean = false,
+    note: String? = null,
 ) {
     val c = Eruditus.couleurs
     val typo = Eruditus.typo
@@ -161,6 +163,7 @@ fun LigneClassement(
                     color = c.texte,
                 )
                 if (moi) Toi()
+                if (note != null) Text(note, style = typo.choix.copy(fontWeight = FontWeight.Normal), color = c.texteSecondaire)
             }
             Text(
                 buildAnnotatedString {

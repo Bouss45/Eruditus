@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Salon · Jouer à plusieurs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..700&amp;family=Inter:opsz,wght@14..32,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1364B0}a:hover{color:#0D4A85}
+</style>
+</helmet>
+<div style="width: 3500px; height: 3250px; display: flex; flex-direction: column; background: #E6E5E2; font-family: 'Inter', system-ui, sans-serif">
+  <header style="display: flex; flex-direction: column; gap: 10px; padding: 48px 48px 0; background: #1B1B1C; color: #F2F2F2">
+    <h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Salon-Jouer</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #A3A3A3; max-width: 1500px">Gabarit Formulaire : texte, Champ « Code du salon » (8 en haut) et BoutonSecondaire « Rejoindre » juste dessous, actif dès 6 caractères ; espace ; BoutonPrincipal « Créer un salon » dans la zone du bas, fixée à 200 % et au-dessus du clavier. Erreurs du code sous le champ, 429 en MessageHaut alerte. À l’ouverture, un salon vivant est cherché : indicateur centré sous la barre.</p>
+  </header>
+  <sc-for list="{{bands}}" as="band" hint-placeholder-count="3">
+    <section style="display: flex; flex-direction: column; gap: 24px; padding: {{band.pad}}; background: {{band.bg}}; flex-grow: {{band.grow}}">
+      <div style="display: flex; align-items: baseline; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: {{band.fg}}">{{band.label}}</h2>
+        <span style="font-size: 15px; color: {{band.muted}}">{{band.sub}}</span>
+      </div>
+      <div style="display: flex; gap: 40px; align-items: flex-start">
+        <sc-for list="{{band.items}}" as="it" hint-placeholder-count="8">
+          <figure style="margin: 0; width: 390px; flex: none; display: flex; flex-direction: column; gap: 12px">
+            <figcaption style="min-height: 38px; font-size: 14px; line-height: 1.35; font-weight: 600; color: {{it.cap}}">{{it.caption}}</figcaption>
+            <dc-import name="Ecran" screen="{{it.s}}" hint-size="390px,844px"></dc-import>
+          </figure>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3500,"height":3250}}'>
+var NB = ' ';
+class Component extends DCLogic {
+  renderVals() {
+    var INTRO = 'Crée un salon et partage son code, ou entre le code qu’un ami t’a donné.';
+    var jouer = function (o, sc) {
+      var bar = { nav: 'retour', title: 'Jouer à plusieurs' };
+      if (o.ouverture) return { bar: bar, scale: sc, blocks: [{ type: 'chargement' }] };
+      var code = o.code || '', pret = code.length === 6;
+      return {
+        bar: bar, scale: sc, message: o.msg || null,
+        fixedBtn: { kind: 'principal', label: 'Créer un salon', state: o.creation ? 'chargement' : 'normal' },
+        blocks: [
+          { type: 'text', tone: 'muted', text: INTRO },
+          { type: 'field', label: 'Code du salon', value: code, focus: !!o.focus, error: o.err, disabled: !!o.creation, ac: 'off', mt: 8 },
+          { type: 'buttons', items: [{ kind: 'secondaire', label: 'Rejoindre', state: pret && !o.creation ? 'normal' : 'desactive' }] },
+          { type: 'spacer' }
+        ]
+      };
+    };
+    var defs = [
+      { caption: 'Repos : « Rejoindre » inactif', o: {} },
+      { caption: 'Création en cours : tout inactif sauf l’indicateur', o: { creation: true } },
+      { caption: 'Code saisi (6 caractères) : « Rejoindre » actif', o: { code: 'K7M4QX', focus: true } },
+      { caption: 'Erreur sous le champ · code inconnu', o: { code: 'K7M4QZ', err: 'Ce code ne mène à aucun salon ouvert.' } },
+      { caption: 'Erreur sous le champ · salon complet', o: { code: 'K7M4QX', err: 'Ce salon est complet.' } },
+      { caption: 'Erreur sous le champ · trop d’essais', o: { code: 'W9PB3T', err: 'Trop de codes essayés. Réessaie dans une heure.' } },
+      { caption: '429 : MessageHaut alerte, saisie gardée', o: { code: 'K7M4QX', msg: { icon: 'alerte', text: 'Trop de tentatives. Réessaie dans quelques minutes.' } } },
+      { caption: 'Ouverture : recherche d’un salon vivant', o: { ouverture: true } }
+    ];
+    var mk = function (b) { return Object.assign(b, { items: defs.map(function (d) { return { caption: d.caption, cap: b.muted, s: Object.assign(jouer(d.o, b.sc), { theme: b.th }) }; }) }); };
+    var bands = [
+      mk({ label: 'Sombre', sub: 'thème par défaut', th: 'sombre', sc: 1, bg: '#1B1B1C', fg: '#F2F2F2', muted: '#A3A3A3', pad: '32px 48px 48px', grow: '0' }),
+      mk({ label: 'Clair', sub: 'Paramètres › Apparence, ou le téléphone', th: 'clair', sc: 1, bg: '#E6E5E2', fg: '#1B1B1C', muted: '#57575A', pad: '32px 48px 48px', grow: '0' }),
+      mk({ label: 'Texte à 200 %', sub: 'sombre ; le contenu défile, la barre et « Créer un salon » restent visibles', th: 'sombre', sc: 2, bg: '#2A2A2C', fg: '#F2F2F2', muted: '#B0B0B0', pad: '32px 48px 48px', grow: '1' })
+    ];
+    return { bands: bands };
+  }
+}
+</script>
+</body>
+</html>

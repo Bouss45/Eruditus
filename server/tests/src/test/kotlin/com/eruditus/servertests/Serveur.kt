@@ -262,7 +262,7 @@ class Serveur(
          * Serveur partagé, délais par défaut (20 000 / 3 000 / 1 800 000 ms), 12 questions. Sans
          * `ERUDITUS_AVIS_WEBHOOK` : les avis y sont `avis_indisponible` (D89).
          */
-        val principal: Serveur by lazy { Serveur("principal").demarrer() }
+        val principal: Serveur by lazy { Serveur("principal").demarrer().salonACote() }
 
         /**
          * Délais raccourcis : hors délai, abandon par inactivité, changement de pseudo et avis
@@ -290,27 +290,47 @@ class Serveur(
         val elo: Serveur by lazy {
             Serveur("elo", env = mapOf("ERUDITUS_INACTIVITE_MS" to "4000"), questions = false).demarrer().also {
                 it.importerListe(Banque.questions.take(5))
-            }
+            }.salonACote()
         }
 
         /** Historique (D131 – D135) : les 12 questions d'exemple, délais par défaut ; les tests modifient puis restaurent. */
-        val historique: Serveur by lazy { Serveur("historique").demarrer() }
+        val historique: Serveur by lazy { Serveur("historique").demarrer().salonACote() }
 
         /** Signalements (D118 – D124) : 70 questions, plancher de 50 respecté, faux webhook. */
         val signalement: Serveur by lazy {
             Serveur("signalement", env = mapOf("ERUDITUS_AVIS_WEBHOOK" to FauxWebhook.adresse), questions = false)
-                .demarrer().also { it.importerListe(SignalementTest.questions("sig", 70)) }
+                .demarrer().also { it.importerListe(SignalementTest.questions("sig", 70)) }.salonACote()
         }
 
         /** Signalements au plancher : 51 questions servables, un seul retrait possible (D121). */
         val plancher: Serveur by lazy {
             Serveur("plancher", env = mapOf("ERUDITUS_AVIS_WEBHOOK" to FauxWebhook.adresse), questions = false)
-                .demarrer().also { it.importerListe(SignalementTest.questions("pla", 51)) }
+                .demarrer().also { it.importerListe(SignalementTest.questions("pla", 51)) }.salonACote()
         }
 
         /** Six questions : une partie en laisse une jamais vue, que le signalement peut retirer. */
         val sixQuestions: Serveur by lazy {
-            Serveur("six", questions = false).demarrer().also { it.importerListe(SignalementTest.questions("six", 6)) }
+            Serveur("six", questions = false).demarrer().also { it.importerListe(SignalementTest.questions("six", 6)) }.salonACote()
+        }
+
+        /**
+         * Salons (§ 10, D141, D142) : étapes, expiration et purge en quelques secondes. Annonce 200 ms,
+         * question 1 500 ms, marge 500 ms, correction 800 ms, attente 3 000 ms, conservation 2 000 ms ;
+         * les 6 questions de [BanqueSalon].
+         */
+        val salonCourt: Serveur by lazy {
+            Serveur(
+                "salon",
+                env = mapOf(
+                    "ERUDITUS_SALON_ANNONCE_MS" to "200",
+                    "ERUDITUS_SALON_QUESTION_MS" to "1500",
+                    "ERUDITUS_SALON_MARGE_MS" to "500",
+                    "ERUDITUS_SALON_CORRECTION_MS" to "800",
+                    "ERUDITUS_SALON_ATTENTE_MS" to "3000",
+                    "ERUDITUS_SALON_CONSERVATION_MS" to "2000",
+                ),
+                questions = false,
+            ).demarrer().also { it.importerListe(BanqueSalon.questions) }
         }
 
         /** Avis vers le faux webhook (D91), délai des avis par défaut (600 000 ms). */

@@ -24,11 +24,14 @@ import com.eruditus.android.ui.designsystem.theme.Eruditus
  * tiret. Une seule description pour TalkBack, lue caractère par caractère.
  *
  * [code] : tel que le serveur le renvoie, `XXXX-XXXX-XXXX-XXXX` (SPEC D35).
+ *
+ * Variante [salon] (SPEC D157) : le code du salon, 6 caractères en 2 groupes de 3, donc sur une
+ * seule ligne à toutes les tailles de texte, mêmes cotes ; TalkBack : « Code du salon : K 7 M, 4 Q X ».
  */
 @Composable
-fun CodeRecuperation(code: String, modifier: Modifier = Modifier) {
-    val groupes = groupesDuCode(code)
-    val description = stringResource(R.string.ds_code_recuperation, codeEpele(groupes))
+fun CodeRecuperation(code: String, modifier: Modifier = Modifier, salon: Boolean = false) {
+    val groupes = groupesDuCode(code, if (salon) 3 else 4)
+    val description = stringResource(if (salon) R.string.ds_code_salon else R.string.ds_code_recuperation, codeEpele(groupes))
     val forme = Eruditus.rayons.groupe
     Column(
         modifier = modifier
@@ -55,9 +58,9 @@ fun CodeRecuperation(code: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Les groupes de 4 du code, sans tiret ni espace, en majuscules. Vérifié par `CodeRecuperationTest`. */
-fun groupesDuCode(code: String): List<String> =
-    code.filter { it.isLetterOrDigit() }.uppercase().chunked(4)
+/** Les groupes de [taille] (4, ou 3 pour un salon) du code, sans tiret ni espace, en majuscules. Vérifié par `CodeRecuperationTest`. */
+fun groupesDuCode(code: String, taille: Int = 4): List<String> =
+    code.filter { it.isLetterOrDigit() }.uppercase().chunked(taille)
 
 /** « 7 K 3 M, Q 9 X A, … » : TalkBack lit chaque caractère, groupe par groupe. */
 fun codeEpele(groupes: List<String>): String =

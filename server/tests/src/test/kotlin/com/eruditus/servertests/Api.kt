@@ -111,6 +111,7 @@ class Api(
         if (!superutilisateur) {
             val interdits = if (eloPermis(appel)) CHAMPS_INTERDITS else CHAMPS_INTERDITS + "elo"
             reponse.json?.let { chercherChampsInterdits(it, appel, reponse, interdits) }
+            if (appel.contains(" /api/eruditus/v1/salons")) reponse.json?.let { chercherDansSalon(it, appel, reponse) }
         }
     }
 
@@ -129,8 +130,37 @@ class Api(
         }
     }
 
+    /**
+     * Routes de salon (T88) : ni état interne (questions, points du tirage, temps), ni identifiant,
+     * Elo ou choix d'un autre joueur ; la bonne réponse, l'explication et la source seulement dans
+     * la correction. Le seul `id` est celui du salon.
+     */
+    private fun chercherDansSalon(element: JsonElement, appel: String, reponse: Reponse, parent: String? = null) {
+        val correction = appel.endsWith("/correction")
+        when (element) {
+            is JsonObject -> element.forEach { (cle, valeur) ->
+                val interdit = cle in CHAMPS_SALON_INTERDITS ||
+                    (!correction && cle in setOf("bonneReponse", "explication", "source")) ||
+                    (cle == "points" && valeur is JsonArray) ||
+                    (cle == "id" && parent != "salon") ||
+                    (cle == "choix" && parent == "joueurs")
+                if (interdit) fail("Champ « $cle » présent dans la réponse de $appel : $reponse")
+                chercherDansSalon(valeur, appel, reponse, cle)
+            }
+            is JsonArray -> element.forEach { chercherDansSalon(it, appel, reponse, parent) }
+            else -> Unit
+        }
+    }
+
     companion object {
+        val CHAMPS_SALON_INTERDITS = setOf(
+            "questions", "temps_ms", "tempsMs", "temps", "joueur", "membre", "ref", "elo", "code_essais",
+            "code_essais_depuis", "duree_ms", "demarre_le",
+        )
+
         val CHAMPS_INTERDITS = setOf(
+            // Champs cachés des salons (D143, D154).
+            "code_essais", "code_essais_depuis", "temps_ms",
             "password", "passwordHash", "tokenKey", "code_recuperation", "pseudo_modifie_le", "avis_envoye_le",
             "email", "emailVisibility", "verified", "bonne_reponse", "niveau", "observation",
             // État interne de l'Elo (T51).
