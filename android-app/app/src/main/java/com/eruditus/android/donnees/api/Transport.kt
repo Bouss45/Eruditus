@@ -8,7 +8,7 @@ enum class Acces { Public, Jeton }
 /**
  * Les routes que l'app appelle (spec/serveur.md § 5.1), seule liste du client (D52) : l'en-tête
  * `Authorization` n'est posé que sur les routes [Acces.Jeton]. `{id}` : l'identifiant de la
- * partie, fait de lettres et de chiffres seulement (D67).
+ * partie ou du salon, fait de lettres et de chiffres seulement (D67).
  */
 enum class Route(val methode: String, val chemin: String, val acces: Acces) {
     Info("GET", "/api/eruditus/v1/info", Acces.Public),
@@ -30,6 +30,17 @@ enum class Route(val methode: String, val chemin: String, val acces: Acces) {
     Historique("GET", "/api/eruditus/v1/historique", Acces.Jeton),
     HistoriqueDetail("GET", "/api/eruditus/v1/historique/{id}", Acces.Jeton),
     CourbeElo("GET", "/api/eruditus/v1/elo/courbe", Acces.Jeton),
+    SalonCreer("POST", "/api/eruditus/v1/salons", Acces.Jeton),
+    SalonRejoindre("POST", "/api/eruditus/v1/salons/rejoindre", Acces.Jeton),
+
+    // `actuel` avant `{id}` : « actuel » est aussi un segment valable de `{id}` (spec/serveur.md § 5.7).
+    SalonActuel("GET", "/api/eruditus/v1/salons/actuel", Acces.Jeton),
+    SalonEtat("GET", "/api/eruditus/v1/salons/{id}", Acces.Jeton),
+    SalonDemarrer("POST", "/api/eruditus/v1/salons/{id}/demarrer", Acces.Jeton),
+    SalonQuitter("POST", "/api/eruditus/v1/salons/{id}/quitter", Acces.Jeton),
+    SalonQuestion("POST", "/api/eruditus/v1/salons/{id}/question", Acces.Jeton),
+    SalonReponse("POST", "/api/eruditus/v1/salons/{id}/reponse", Acces.Jeton),
+    SalonCorrection("POST", "/api/eruditus/v1/salons/{id}/correction", Acces.Jeton),
 }
 
 /** Une requête : [corps] JSON facultatif, [jeton] seulement pour une route à jeton. */

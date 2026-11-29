@@ -9,6 +9,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.IOException
 import java.net.URLEncoder
@@ -379,6 +380,50 @@ class ClientApi(private val transport: Transport, private val jeton: () -> Strin
             },
         ) { }
 
+    // Salons en direct (D139 – D158) --------------------------------------------------------------
+
+    suspend fun creerSalon(): Resultat<Salon> = appeler(Route.SalonCreer) { salon(objet(it, "salon")) }
+
+    suspend fun rejoindreSalon(code: String): Resultat<Salon> =
+        appeler(Route.SalonRejoindre, buildJsonObject { put("code", code) }) { salon(objet(it, "salon")) }
+
+    /** Le salon vivant du compte, ou nul (D158) : `salon` est obligatoire, nul permis. */
+    suspend fun salonActuel(): Resultat<Salon?> = appeler(Route.SalonActuel) { reponse ->
+        val s = reponse?.get("salon") ?: throw ReponseIllisible()
+        if (s is JsonNull) null else salon(s as? JsonObject ?: throw ReponseIllisible())
+    }
+
+    suspend fun salon(id: String): Resultat<Salon> = appeler(Route.SalonEtat, id = id) { salon(objet(it, "salon")) }
+
+    suspend fun demarrerSalon(id: String): Resultat<Salon> = appeler(Route.SalonDemarrer, id = id) { salon(objet(it, "salon")) }
+
+    suspend fun quitterSalon(id: String): Resultat<Unit> = appeler(Route.SalonQuitter, id = id) { }
+
+    /** La question [numero] du salon, servie à son début seulement ; jamais sa bonne réponse (D149). */
+    suspend fun questionSalon(id: String): Resultat<QuestionSalon> = appeler(Route.SalonQuestion, id = id) { questionSalon(objet(it, "question")) }
+
+    /** Envoie le choix (0 à 3) de la question [numero] ; la réponse est `{}`. */
+    suspend fun repondreSalon(id: String, numero: Int, choix: Int): Resultat<Unit> =
+        appeler(Route.SalonReponse, buildJsonObject { put("numero", numero); put("choix", choix) }, id = id) { }
+
+    suspend fun correctionSalon(id: String, numero: Int): Resultat<CorrectionLue> =
+        appeler(Route.SalonCorrection, buildJsonObject { put("numero", numero) }, id = id) { reponse ->
+            val c = objet(reponse, "correction")
+            val choisi = c["choix"]
+            CorrectionLue(
+                CorrectionSalon(
+                    numero = entier(c, "numero"),
+                    choix = if (choisi == null || choisi is JsonNull) null else lettre(entierDe(choisi)),
+                    correcte = booleen(c, "correcte"),
+                    points = entier(c, "points").takeIf { it >= 0 } ?: throw ReponseIllisible(),
+                    bonneReponse = lettre(entier(c, "bonneReponse")),
+                    explication = texteFacultatif(c, "explication"),
+                    source = texteFacultatif(c, "source"),
+                ),
+                salon(objet(reponse, "salon")),
+            )
+        }
+
     /**
      * Envoie la requête de [route] et lit sa réponse avec [lire] ; un champ attendu absent ou du
      * mauvais type rend [ErreurApi.Serveur] (réponse illisible, D53). [id] remplace `{id}` dans le
@@ -421,6 +466,83 @@ class ClientApi(private val transport: Transport, private val jeton: () -> Strin
     }
 
     private class ReponseIllisible : Exception()
+
+    /** `salon` : tout est obligatoire sauf `code` (nul une fois démarré) ; un `etat` ou une étape inconnus : illisible. */
+    private fun salon(o: JsonObject): Salon {
+        val horaire = objet(o, "horaire")
+        val etape = objet(o, "etape")
+        return Salon(
+            id = texte(o, "id").takeIf { ID_PARTIE.matches(it) } ?: throw ReponseIllisible(),
+            etat = EtatSalon.entries.firstOrNull { it.code == texte(o, "etat") } ?: throw ReponseIllisible(),
+            code = texteFacultatif(o, "code"),
+            hote = texte(o, "hote"),
+            estHote = booleen(o, "estHote"),
+            joueursMax = entier(o, "joueursMax").takeIf { it >= 1 } ?: throw ReponseIllisible(),
+            nombreQuestions = entier(o, "nombreQuestions").takeIf { it >= 1 } ?: throw ReponseIllisible(),
+            horaire = HoraireSalon(
+                demarreLe = presentLongOuNul(horaire, "demarreLe"),
+                annonceMs = longDe(horaire["annonceMs"]),
+                questionMs = longDe(horaire["questionMs"]),
+                margeMs = longDe(horaire["margeMs"]),
+                correctionMs = longDe(horaire["correctionMs"]),
+            ),
+            etape = EtapeSalon(
+                nom = NomEtape.entries.firstOrNull { it.code == texte(etape, "nom") } ?: throw ReponseIllisible(),
+                numero = presentEntierOuNul(etape, "numero"),
+                debut = presentLongOuNul(etape, "debut"),
+                fin = presentLongOuNul(etape, "fin"),
+            ),
+            maintenant = longDe(o["maintenant"]),
+            joueurs = (o["joueurs"] as? JsonArray ?: throw ReponseIllisible()).map { joueurSalon(it as? JsonObject ?: throw ReponseIllisible()) },
+            classement = (o["classement"] as? JsonArray ?: throw ReponseIllisible()).map { placeSalon(it as? JsonObject ?: throw ReponseIllisible()) },
+        )
+    }
+
+    /** `repondu` : booléen ou nul, mais présent. */
+    private fun joueurSalon(j: JsonObject): JoueurSalon {
+        val repondu = j["repondu"] ?: throw ReponseIllisible()
+        return JoueurSalon(
+            pseudo = texte(j, "pseudo"),
+            hote = booleen(j, "hote"),
+            moi = booleen(j, "moi"),
+            parti = booleen(j, "parti"),
+            repondu = if (repondu is JsonNull) null else booleen(j, "repondu"),
+        )
+    }
+
+    private fun placeSalon(p: JsonObject): PlaceSalon = PlaceSalon(
+        rang = entier(p, "rang").takeIf { it >= 1 } ?: throw ReponseIllisible(),
+        pseudo = texte(p, "pseudo"),
+        points = entier(p, "points"),
+        bonnes = entier(p, "bonnes"),
+        moi = booleen(p, "moi"),
+        parti = booleen(p, "parti"),
+    )
+
+    /** L'objet `question` d'un salon : 4 choix non vides, numéro de 1 au total ; `points`, `debut`, `fin` et `maintenant` obligatoires. */
+    private fun questionSalon(q: JsonObject): QuestionSalon {
+        val total = entier(q, "total").takeIf { it >= 1 } ?: throw ReponseIllisible()
+        val choix = (q["choix"] as? JsonArray)?.takeIf { it.size == 4 } ?: throw ReponseIllisible()
+        return QuestionSalon(
+            numero = entier(q, "numero").takeIf { it in 1..total } ?: throw ReponseIllisible(),
+            total = total,
+            enonce = texte(q, "enonce"),
+            choix = choix.map { element ->
+                (element as? JsonPrimitive)?.takeIf { it.isString && it.content.isNotEmpty() }?.content ?: throw ReponseIllisible()
+            },
+            points = entier(q, "points").takeIf { it >= 0 } ?: throw ReponseIllisible(),
+            debut = longDe(q["debut"]),
+            fin = longDe(q["fin"]),
+            maintenant = longDe(q["maintenant"]),
+        )
+    }
+
+    /** Un entier de 64 bits (une heure en ms depuis l'epoch dépasse un Int) : absent, nul ou texte → illisible. */
+    private fun longDe(element: JsonElement?): Long =
+        (element as? JsonPrimitive)?.takeUnless { it.isString }?.longOrNull ?: throw ReponseIllisible()
+
+    private fun presentLongOuNul(parent: JsonObject, nom: String): Long? =
+        parent[nom].let { if (it == null) throw ReponseIllisible() else if (it is JsonNull) null else longDe(it) }
 
     private fun objet(parent: JsonObject?, nom: String): JsonObject =
         parent?.get(nom) as? JsonObject ?: throw ReponseIllisible()

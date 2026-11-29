@@ -139,6 +139,7 @@
     <string name="accueil_classement">Classement</string>
     <string name="accueil_parametres">Paramètres</string>
     <string name="accueil_jouer">Jouer</string>
+    <string name="accueil_jouer_a_plusieurs">Jouer à plusieurs</string>
 
     <!-- Classement (spec/ecrans.md § 11, SPEC D72, D112). Les lignes : rang « 1er », « 2e » ; l'Elo
          seul, sans unité ; TalkBack lit chaque ligne d'un seul bloc. -->
@@ -265,4 +266,81 @@
     <string name="erreur_avis_trop_recent">Tu as déjà envoyé un avis il y a peu. Réessaie dans 10 minutes.</string>
     <string name="erreur_signalement_trop_frequent">Tu as signalé plusieurs questions. Réessaie plus tard.</string>
     <string name="erreur_avis_indisponible">L’envoi d’avis ne marche pas pour le moment. Réessaie plus tard.</string>
+    <string name="erreur_salon_ferme">L’hôte a fermé le salon.</string>
+    <string name="erreur_salon_expire">Ce salon a expiré.</string>
+    <string name="erreur_salon_introuvable">Ce salon n’est plus disponible.</string>
+    <string name="erreur_code_invalide">Ce code ne mène à aucun salon ouvert.</string>
+    <string name="erreur_code_essais">Trop de codes essayés. Réessaie dans une heure.</string>
+    <string name="erreur_salon_complet">Ce salon est complet.</string>
+    <string name="erreur_salon_banque">Pas assez de questions pour ce salon.</string>
+
+    <!-- Jouer à plusieurs (spec/ecrans.md § 18, SPEC D139 – D158), confrontés à la spec par TextesSalonTest. -->
+    <string name="salon_jouer_titre">Jouer à plusieurs</string>
+    <string name="salon_jouer_texte">Crée un salon et partage son code, ou entre le code qu’un ami t’a donné.</string>
+    <string name="salon_creer">Créer un salon</string>
+    <string name="salon_champ_code">Code du salon</string>
+    <string name="salon_rejoindre">Rejoindre</string>
+    <string name="salon_attente_titre">Salon</string>
+    <string name="salon_partage">Partage ce code à tes amis. Il ne marche que tant que le salon n’a pas démarré.</string>
+    <string name="salon_demarrer">Démarrer</string>
+    <string name="salon_joueurs_insuffisants">Il faut au moins 2 joueurs pour démarrer.</string>
+    <string name="salon_attente_hote">En attente du lancement par %1$s…</string>
+    <string name="salon_hote">Hôte</string>
+    <string name="salon_toi">Toi</string>
+    <string name="salon_hote_toi">Hôte · Toi</string>
+    <string name="salon_joueurs">Joueurs (%1$d sur %2$d)</string>
+    <string name="salon_reglages">%1$s · %2$d&#160;s par question</string>
+    <plurals name="salon_questions">
+        <item quantity="one">%1$d question</item>
+        <item quantity="many">%1$d questions</item>
+        <item quantity="other">%1$d questions</item>
+    </plurals>
+    <plurals name="salon_joueurs_nombre">
+        <item quantity="one">%1$d joueur</item>
+        <item quantity="many">%1$d joueurs</item>
+        <item quantity="other">%1$d joueurs</item>
+    </plurals>
+    <string name="salon_pied">%1$s · %2$s</string>
+    <string name="salon_quitter_titre">Quitter le salon&#8239;?</string>
+    <string name="salon_quitter_hote">Le salon sera fermé pour tous les joueurs.</string>
+    <string name="salon_quitter_invite">Tu pourras le rejoindre avec le code tant qu’il n’a pas démarré.</string>
+    <string name="salon_rester">Rester</string>
+    <string name="salon_quitter">Quitter</string>
+    <string name="salon_annonce">La partie commence</string>
+    <string name="salon_reponse_envoyee">Réponse envoyée.</string>
+    <string name="salon_correction_en_cours">Correction…</string>
+    <string name="salon_sans_reponse">Sans réponse.</string>
+    <string name="salon_classement">Classement</string>
+    <string name="salon_partie_quitter_titre">Quitter la partie&#8239;?</string>
+    <string name="salon_partie_quitter_texte">Tu ne pourras plus revenir dans ce salon. Tes points restent au classement.</string>
+    <string name="salon_connexion_perdue">Connexion perdue. Reconnexion…</string>
+    <string name="salon_final_titre">Classement final</string>
+    <string name="salon_final_accueil">Retour à l’Accueil</string>
+    <string name="salon_suite_question">Question suivante dans %1$d&#160;s</string>
+    <string name="salon_suite_finale">Classement final dans %1$d&#160;s</string>
+    <string name="salon_question_lue">Question %1$d sur %2$d, %3$s</string>
+    <string name="salon_mon_rang">Tu es %1$s sur %2$d, %3$s</string>
+    <string name="salon_ligne_lue">%1$s, %2$s, %3$s</string>
+    <string name="salon_lu_toi">toi</string>
+    <string name="salon_lu_parti">parti</string>
+    <plurals name="salon_points">
+        <item quantity="one">%1$d&#160;point</item>
+        <item quantity="many">%1$d&#160;points</item>
+        <item quantity="other">%1$d&#160;points</item>
+    </plurals>
+    <plurals name="salon_gain">
+        <item quantity="one">+%1$d&#160;point</item>
+        <item quantity="many">+%1$d&#160;points</item>
+        <item quantity="other">+%1$d&#160;points</item>
+    </plurals>
+    <plurals name="salon_unite_points">
+        <item quantity="one">&#160;point</item>
+        <item quantity="many">&#160;points</item>
+        <item quantity="other">&#160;points</item>
+    </plurals>
+    <plurals name="salon_repondu">
+        <item quantity="one">%1$d sur %2$d a répondu</item>
+        <item quantity="many">%1$d sur %2$d ont répondu</item>
+        <item quantity="other">%1$d sur %2$d ont répondu</item>
+    </plurals>
 </resources>

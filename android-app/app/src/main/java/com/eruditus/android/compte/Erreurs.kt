@@ -31,6 +31,16 @@ enum class TexteErreur(@StringRes val ressource: Int, val alerte: Boolean = fals
     AvisIndisponible(R.string.erreur_avis_indisponible),
     SignalementTropFrequent(R.string.erreur_signalement_trop_frequent),
 
+    /** Salons (spec/ecrans.md § 18, § 15) : les trois premiers, des infos en haut de l'Accueil ou de Jouer à plusieurs. */
+    SalonFerme(R.string.erreur_salon_ferme),
+    SalonExpire(R.string.erreur_salon_expire),
+    SalonIntrouvable(R.string.erreur_salon_introuvable),
+    CodeInvalide(R.string.erreur_code_invalide),
+    CodeEssais(R.string.erreur_code_essais),
+    SalonComplet(R.string.erreur_salon_complet),
+    SalonBanque(R.string.erreur_salon_banque),
+    SalonJoueurs(R.string.salon_joueurs_insuffisants),
+
     /** Réseau et serveur en haut d'Envoyer un avis, au lieu de « Pas de connexion » (D93). */
     ReseauEnHaut(R.string.pas_de_connexion_reseau, alerte = true),
     ServeurEnHaut(R.string.pas_de_connexion_serveur, alerte = true),
@@ -41,11 +51,12 @@ enum class TexteErreur(@StringRes val ressource: Int, val alerte: Boolean = fals
  * [Jouer] : « Jouer » sur l'Accueil ou « Rejouer » sur le Résultat ; [Partie] : question et
  * réponse (D68) ; [Classement] : `GET /classement` (D73) ; [ChangementPseudo] et
  * [ChangementMotDePasse] : les formulaires de Paramètres (D83) ; [Avis] : Envoyer un avis (D93) ;
- * [Historique] : la liste et la courbe (D131) ; [DetailPartie] : `GET /historique/{id}` (D132).
+ * [Historique] : la liste et la courbe (D131) ; [DetailPartie] : `GET /historique/{id}` (D132) ;
+ * [Salon] : Jouer à plusieurs et la salle d'attente (D157).
  */
 enum class EcranErreur {
     Creation, Connexion, Recuperation, Accueil, Suppression, Jouer, Partie, Classement, ChangementPseudo, ChangementMotDePasse, Avis,
-    Historique, DetailPartie,
+    Historique, DetailPartie, Salon,
 
     /** La boîte « Signaler cette question » (D118) : tout sous le champ, la partie continue. */
     Signalement,
@@ -67,6 +78,15 @@ sealed interface Affichage {
 
     /** Sous le champ de la boîte « Signaler cette question ». */
     data class SousSignalement(val texte: TexteErreur) : Affichage
+
+    /** Sous le champ « Code du salon » (Jouer à plusieurs). */
+    data class SousCode(val texte: TexteErreur) : Affichage
+
+    /** Au-dessus de « Démarrer » (Salle d'attente). */
+    data class AuDessusDemarrer(val texte: TexteErreur) : Affichage
+
+    /** Le salon n'est plus là : retour à l'Accueil avec ce message info en haut (§ 18.3). */
+    data class VersAccueilSalon(val texte: TexteErreur) : Affichage
 
     /** `ErreurFormulaire`, au-dessus du lien ou de l'action. */
     data class AuDessusAction(val texte: TexteErreur) : Affichage
@@ -112,6 +132,7 @@ fun affichage(erreur: ErreurApi, ecran: EcranErreur): Affichage {
         ErreurApi.NonAutorise -> when (ecran) {
             EcranErreur.Accueil, EcranErreur.Suppression, EcranErreur.Jouer, EcranErreur.Partie, EcranErreur.Classement,
             EcranErreur.ChangementPseudo, EcranErreur.ChangementMotDePasse, EcranErreur.Avis, EcranErreur.Historique, EcranErreur.DetailPartie,
+            EcranErreur.Salon,
             -> Affichage.SessionExpiree
             else -> ailleurs(TexteErreur.Generique)
         }
@@ -146,6 +167,16 @@ private fun refus(erreur: ErreurApi.Refus, ecran: EcranErreur): Affichage? = whe
     }
     EcranErreur.Suppression -> if (erreur.code == "mot_de_passe_incorrect") Affichage.SousMotDePasse(TexteErreur.MotDePasseIncorrect) else null
     EcranErreur.Accueil, EcranErreur.Classement, EcranErreur.Signalement, EcranErreur.Historique -> null
+    // Un salon qui n'est plus là ramène à l'Accueil (info) ; les refus d'étape n'ont pas de texte (§ 15).
+    EcranErreur.Salon -> when (erreur.code) {
+        "code_invalide" -> Affichage.SousCode(TexteErreur.CodeInvalide)
+        "code_essais_trop_nombreux" -> Affichage.SousCode(TexteErreur.CodeEssais)
+        "salon_complet" -> Affichage.SousCode(TexteErreur.SalonComplet)
+        "salon_introuvable" -> Affichage.VersAccueilSalon(TexteErreur.SalonIntrouvable)
+        "joueurs_insuffisants" -> Affichage.AuDessusDemarrer(TexteErreur.SalonJoueurs)
+        "banque_insuffisante" -> Affichage.AuDessusDemarrer(TexteErreur.SalonBanque)
+        else -> null
+    }
     EcranErreur.DetailPartie -> if (erreur.code == "partie_introuvable") Affichage.VersHistorique(TexteErreur.PartieIndisponible) else null
     // 503 avec son code : un refus, pas une panne (D68).
     EcranErreur.Jouer -> if (erreur.code == "banque_insuffisante") Affichage.VersAccueil(TexteErreur.AucunePartie) else null
