@@ -286,6 +286,34 @@ class ClientApiSalonTest {
     }
 
     @Test
+    fun `correction - enonce et 4 textes lus, comme ceux de la question servie`() = runBlocking {
+        transport.repondre(Route.SalonCorrection, 200, SalonsFactices.correction())
+        val c = (api.correctionSalon(ID, 1) as Resultat.Ok).valeur.correction
+        assertEquals("Qui a peint La Joconde ?", c.enonce)
+        assertEquals(listOf("Léonard", "Michel-Ange", "Raphaël", "Botticelli"), c.choixTextes)
+    }
+
+    @Test
+    fun `correction d'un ancien serveur - sans enonce ni textes, lisible (D22)`() = runBlocking {
+        transport.repondre(Route.SalonCorrection, 200, SalonsFactices.correction(textes = ""))
+        val c = (api.correctionSalon(ID, 1) as Resultat.Ok).valeur.correction
+        assertNull(c.enonce)
+        assertNull(c.choixTextes)
+        assertEquals(0, c.bonneReponse)
+    }
+
+    @Test
+    fun `correction - choixTextes qui n'a pas 4 textes est traite comme absent`() = runBlocking {
+        for (mauvais in listOf("""["A","B","C"]""", """["A","B","C","D","E"]""", """["A","B","C",""]""", """["A","B","C",4]""", """"texte"""", "null")) {
+            val textes = """"enonce":"Q ?","choixTextes":$mauvais,"""
+            transport.repondre(Route.SalonCorrection, 200, SalonsFactices.correction(textes = textes))
+            val c = (api.correctionSalon(ID, 1) as Resultat.Ok).valeur.correction
+            assertNull(mauvais, c.choixTextes)
+            assertEquals("Q ?", c.enonce)
+        }
+    }
+
+    @Test
     fun `refus du serveur - le code est rendu, 429 et 401 par leur statut`() = runBlocking {
         transport.repondre(Route.SalonRejoindre, 409, erreur("salon_complet", 409))
         assertEquals(Resultat.Echec(ErreurApi.Refus(409, "salon_complet")), api.rejoindreSalon("K7M4QX"))

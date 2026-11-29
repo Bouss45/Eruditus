@@ -68,7 +68,10 @@ data class QuestionSalon(
     val maintenant: Long,
 )
 
-/** `correction` du compte : [choix] nul = sans réponse ; [explication] et [source] nulles s'il n'y en a pas (D97). */
+/**
+ * `correction` du compte : [choix] nul = sans réponse ; [explication] et [source] nulles s'il n'y en a pas (D97) ;
+ * [enonce] et [choixTextes] (4 textes) : ceux de la question servie, nuls chez un ancien serveur (D22, D149).
+ */
 data class CorrectionSalon(
     val numero: Int,
     val choix: Int?,
@@ -77,6 +80,8 @@ data class CorrectionSalon(
     val bonneReponse: Int,
     val explication: String?,
     val source: String?,
+    val enonce: String? = null,
+    val choixTextes: List<String>? = null,
 )
 
 /** `POST /salons/{id}/correction` : la correction et le salon, classement compris. */
