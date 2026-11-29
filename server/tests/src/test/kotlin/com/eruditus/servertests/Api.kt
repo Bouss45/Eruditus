@@ -64,6 +64,7 @@ class Api(
         ip: String? = Ips.nouvelle(),
         typeContenu: String? = if (corps != null) "application/json" else null,
         verifier: Boolean = true,
+        version: String? = null,
     ): Reponse {
         val constructeur = HttpRequest.newBuilder(URI.create(base + chemin))
             .timeout(Duration.ofSeconds(30))
@@ -75,14 +76,16 @@ class Api(
         if (jeton != null) constructeur.header("Authorization", jeton)
         if (ip != null) constructeur.header("X-Forwarded-For", ip)
         if (typeContenu != null) constructeur.header("Content-Type", typeContenu)
+        // En-tête de version de l'app (D162) : absent par défaut, comme les v1.0.14 et v1.0.15.
+        if (version != null) constructeur.header("X-Eruditus-Version", version)
         val reponse = client.send(constructeur.build(), HttpResponse.BodyHandlers.ofString(Charsets.UTF_8))
         val resultat = Reponse(reponse.statusCode(), reponse.body() ?: "")
         if (verifier) verifierToujours(resultat, "$methode $chemin")
         return resultat
     }
 
-    fun get(chemin: String, jeton: String? = jetonParDefaut, ip: String? = Ips.nouvelle()): Reponse =
-        requete("GET", chemin, null, jeton, ip)
+    fun get(chemin: String, jeton: String? = jetonParDefaut, ip: String? = Ips.nouvelle(), version: String? = null): Reponse =
+        requete("GET", chemin, null, jeton, ip, version = version)
 
     fun post(
         chemin: String,
@@ -90,7 +93,8 @@ class Api(
         jeton: String? = jetonParDefaut,
         ip: String? = Ips.nouvelle(),
         verifier: Boolean = true,
-    ): Reponse = requete("POST", chemin, corps?.toString(), jeton, ip, verifier = verifier)
+        version: String? = null,
+    ): Reponse = requete("POST", chemin, corps?.toString(), jeton, ip, verifier = verifier, version = version)
 
     fun patch(chemin: String, corps: JsonElement, jeton: String? = jetonParDefaut, ip: String? = Ips.nouvelle()): Reponse =
         requete("PATCH", chemin, corps.toString(), jeton, ip)
