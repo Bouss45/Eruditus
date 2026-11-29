@@ -1,4 +1,4 @@
-# Règles : compte, partie, score, classement, nouvelles versions, avis, Elo, historique
+# Règles : compte, partie, score, classement, nouvelles versions, avis, Elo, historique, salons
 
 > Partie de la spec (`SPEC.md` § 2). **Dn** renvoie aux Décisions de `SPEC.md` § 3. Les routes
 > citées sont détaillées dans `serveur.md` § 5.
@@ -439,6 +439,13 @@ Constantes : `serveur.md` § 5.5 (D111). Affichage : `ecrans.md` § 8, § 10, §
   jusqu'à l'arrivée de nouvelles questions. Le Résultat d'une partie dont les 5 questions avaient
   toutes déjà été servies dit « Révision : sans effet sur l'Elo » au lieu d'une variation de 0,
   et l'Accueil l'explique en une phrase tant que la banque est épuisée (`ecrans.md` § 8, § 10).
+- **Question vue en salon** (D151) : elle ne compte pas non plus. Une question dont le compte a
+  reçu en salon l'énoncé ou la correction (§ 11.9) est servie en solo sans effet sur l'Elo, même
+  si le solo ne la lui a jamais servie : « Déjà vue : sans effet sur l'Elo » (§ 8.8), aucune
+  variation, ni Elo, ni compteur, ni difficulté qui bouge, et l'historique la montre ainsi (§ 10).
+  C'est décidé au service, comme la première tentative. Le tirage du solo ne change pas : pour
+  lui, une question vue seulement en salon n'a encore jamais été servie. Le point de D17 suit la
+  règle habituelle.
 
 ### 8.5 Mise à jour (D106)
 
@@ -488,6 +495,8 @@ ailleurs (`serveur.md` § 5.5).
   difficulté, la question ne compte plus. Réimporter le même fichier, ou changer seulement
   l'énoncé, les choix, la bonne réponse, l'explication ou la source, ne remet rien à zéro.
 - La suppression d'un compte efface ses réponses, pas ce qu'elles ont fait aux difficultés.
+- **Seulement le solo** (D152) : les réponses données en salon ne bougent jamais la difficulté,
+  ni son compteur, et ne comptent pas parmi les 30 réponses avant mouvement.
 
 ### 8.7 Plafond naturel (D104)
 
@@ -549,6 +558,9 @@ ne calcule rien.
   la sert jusqu'au bout et compte la réponse ; la difficulté de la question et son compteur ne
   bougent plus. Une question en observation ne compte pas pour `revision` (§ 8).
 - Un signalement ne change ni le score, ni l'Elo du joueur qui signale.
+- **En salon** (D153) : un membre signale une question du salon une fois sa correction servie,
+  avec les mêmes motifs, la même limite de 5 par heure et le même seuil de 3 comptes ; une
+  question déjà signalée par ce compte, en solo ou en salon, ne l'est pas deux fois.
 
 ---
 
@@ -574,3 +586,115 @@ stocké sur le téléphone (`donnees.md` § 3) : tout vient du serveur (`serveur
   les parties jouées avant l'enjeu n'ont pas de détail ; avant l'Elo, pas de variation.
 - **Courbe** (D135) : l'Elo après chacune des 50 dernières parties qui l'ont fait bouger, avec
   l'Elo de départ ; une révision n'ajoute pas de point ; la partie en cours est exclue.
+
+---
+
+## 11. Salons en direct (D139 – D153)
+
+Des amis jouent ensemble, en même temps, dans un salon privé. Le serveur fixe l'horaire au
+démarrage, pose chaque question à tous au même instant, corrige et classe ; l'app n'envoie que
+des choix (D8). Rien de ce qui se passe en salon ne touche le solo (§ 11.9).
+
+### 11.1 Cycle (D142)
+
+| état | quand | ce qu'on peut faire |
+|---|---|---|
+| attente | de la création à 30 min après | rejoindre par le code ; l'hôte règle, exclut, démarre ou ferme |
+| démarré | du démarrage à la fin de l'horaire (§ 11.3) | répondre ; revenir après une absence ; quitter |
+| fini | après la dernière correction | lire le classement final |
+| expiré | 30 min après la création sans démarrage | rien : « Ce salon a expiré. » |
+| fermé | « Quitter » de l'hôte en attente | rien : « L'hôte a fermé le salon. » |
+
+Un salon fini, expiré ou fermé est supprimé 24 h plus tard, avec ses membres et ses réponses.
+Les vues en salon (§ 11.9) restent.
+
+### 11.2 Code et joueurs (D143, D144)
+
+- Code : 6 caractères parmi `23456789ABCDEFGHJKLMNPQRSTUVWXYZ` (« K7M4QX »), sans casse, espaces
+  ignorés. Il n'ouvre le salon que tant qu'il est en attente, et n'est montré qu'à ses membres.
+- 10 codes refusés par compte et par heure, puis `code_essais_trop_nombreux` ; 20 essais par
+  10 min et par IP.
+- 20 joueurs au plus, hôte compris ; 2 au moins pour démarrer. Salon complet : `salon_complet`.
+- Un salon vivant (attente ou démarré) à la fois : en créer ou en rejoindre un autre fait
+  quitter le premier (et le ferme si on y attendait en hôte).
+- Pas d'arrivée après le démarrage.
+
+### 11.3 Horaire et chrono commun (D140, D141)
+
+Au démarrage, le serveur tire les questions et note l'heure, `demarre_le`. Tout l'horaire en
+découle :
+
+| étape | durée | début |
+|---|---|---|
+| annonce | 3 s | `demarre_le` |
+| question k | D (la durée réglée) | `demarre_le` + 3 s + (k − 1) × (D + 12 s) |
+| marge k | 2 s | fin de la question k |
+| correction k | 10 s | fin de la marge k |
+| fin | — | fin de la correction n |
+
+- Une réponse est reçue jusqu'à la fin de la marge ; ensuite, `reponse_fermee`, et la question
+  compte sans réponse.
+- La question n'est envoyée qu'à son début, la correction qu'à la fin de sa marge.
+- Le chrono de l'app part de la fin annoncée par le serveur, convertie dans son horloge
+  monotone par l'écart mesuré à chaque réponse (`maintenant`). Elle n'utilise jamais l'heure du
+  téléphone. À 0, elle n'envoie rien : l'absence de réponse suffit.
+- L'horaire ne s'arrête jamais : ni pause, ni fin anticipée.
+- Exemple, 10 questions de 20 s : 3 + 10 × 32 = 323 s, environ 5 min 23 s ; 40 questions de 30 s,
+  environ 28 min.
+
+### 11.4 Hôte et réglages (D145, D146)
+
+- En attente : nombre de questions (5 à 40 par 5, 10 par défaut), durée (10, 15, 20 ou 30 s,
+  20 par défaut), exclure un joueur (il ne peut plus revenir dans ce salon), démarrer (2 joueurs
+  au moins), quitter, ce qui ferme le salon pour tous.
+- Sans « Quitter » de l'hôte, le salon attend jusqu'à son expiration. Aucune détection d'absence,
+  aucune passation.
+- Après le démarrage, l'hôte est un joueur comme les autres ; son départ ne change rien.
+- Premier sujet (D160) : 2 joueurs, 1 question de 20 s, rien à régler.
+
+### 11.5 Absences (D144)
+
+- Déconnexion, veille, app tuée : le salon continue sans le joueur ; les questions manquées
+  comptent sans réponse.
+- Retour : l'app redemande l'état et reprend à l'étape en cours. Une question en cours se joue
+  avec le temps qu'il lui reste ; une correction en cours s'affiche.
+- Quitter après le démarrage : départ définitif ; ses points restent au classement.
+
+### 11.6 Points et classement (D147)
+
+| niveau de la question (D126) | 1 Très facile, 2 Facile | 3 Moyen | 4 Difficile, 5 Expert | sans niveau |
+|---|---|---|---|---|
+| points | 1 | 2 | 3 | 1 |
+
+- Le niveau est figé au tirage, depuis la difficulté de ce moment.
+- Bonne réponse : le bon choix, reçu avant la fin de la marge. Pas de bonus de rapidité.
+- Classement : points décroissants, puis bonnes réponses, puis temps cumulé des bonnes réponses
+  (mesuré par le serveur, du début de la question à la réception, jamais affiché), puis ex æquo
+  au même rang (1, 2, 2, 4), dans l'ordre des pseudos.
+- Il ne compte que les questions déjà corrigées.
+
+### 11.7 Tirage (D148)
+
+- Questions actives, hors observation, toutes différentes dans le salon.
+- D'abord celles qu'aucun membre n'a encore vues en salon (§ 11.9), au hasard ; puis celles vues
+  il y a le plus longtemps par le membre qui les a vues le plus récemment.
+- Rien n'est révélé avant son heure : ni l'énoncé avant le début de la question, ni la bonne
+  réponse, l'explication ou la source avant la fin de sa marge.
+
+### 11.8 Ce que voient les joueurs (D149)
+
+- Pendant une question : l'énoncé, les choix, les points, le temps ; combien ont répondu, jamais
+  quoi.
+- À la correction : la bonne réponse, mon choix et mon verdict, mes points, l'explication et la
+  source s'il y en a, puis le classement du salon.
+- Des autres : pseudo, hôte ou non, a répondu ou non, points, bonnes réponses, rang. Rien
+  d'autre : ni Elo, ni choix, ni temps.
+
+### 11.9 Le salon et le solo (D139, D150 – D152)
+
+- Points et classements de salon n'ont aucun effet sur l'Elo, le score, les classements,
+  l'historique ou la courbe du solo.
+- Le serveur note, pour toujours, les questions que chaque compte a vues en salon (dès qu'il en
+  reçoit l'énoncé ou la correction). En solo, ces questions sont servies sans effet sur l'Elo
+  (§ 8.4) ; elles ne comptent pas comme « déjà servies » pour le tirage du solo.
+- Les réponses en salon ne bougent jamais la difficulté des questions (§ 8.6).
