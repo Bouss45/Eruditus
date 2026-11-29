@@ -702,6 +702,20 @@ marge + correction ; avant t0 : `annonce` ; sinon k = ⌊(t − t0) / pas⌋ + 1
 r < D → `question` k, r < D + marge → `marge` k, sinon `correction` k ; k > n → `fin`. En attente :
 `expire` si t ≥ `created` + 30 min. Aucune écriture pour passer d'une étape à l'autre.
 
+Précisions de l'étape et des routes (sujet 1) :
+
+- Salon jamais démarré (en attente, expiré ou fermé) : `etape` = `{ nom : attente, numero : null,
+  debut : created, fin : created + 30 min }`. Après la dernière correction : `{ nom : fin, numero :
+  null, debut : fin du salon, fin : null }`.
+- **L'app lit `etat` avant `etape`** : `ferme` et `expire` s'affichent comme tels (écrans § 18.2),
+  bien que leur `etape` soit `attente` ; `demarre` et `fini` passent ensuite par `etape`.
+- Réponse dans un salon jamais démarré (en attente, expiré ou fermé) : `numero_invalide`.
+- Un membre `parti` pendant l'attente revient par le code tant que le salon est en attente (il
+  redevient `membre`, dans la limite des places) ; après le démarrage, le code est mort.
+- Identifiant vide : seul `GET /salons/` répond `salon_introuvable` (route dédiée, comme
+  `/historique/`). Pour les routes POST, `/salons//…` est redirigé par le routeur de Go avant les
+  hooks : l'app ne construit jamais ce chemin.
+
 **Routes**, toutes dans une transaction, jeton de `eruditus_joueurs` exigé (§ 6.2). Ordre des
 vérifications : jeton, corps, champs, salon et appartenance (`salon_introuvable`), état, étape,
 numéro. Un membre `parti` lit encore l'état et les corrections (classement final compris) ; la

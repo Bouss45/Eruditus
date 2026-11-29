@@ -734,8 +734,10 @@ seulement.
 - Fermer ou retour système → `Boite` « Quitter le salon ? » : hôte, « Le salon sera fermé pour
   tous les joueurs. » ; invité, « Tu pourras le rejoindre avec le code tant qu'il n'a pas
   démarré. » ; « Rester » (à gauche) et « Quitter » (`POST /salons/{id}/quitter`) → Accueil.
-- Fermé par l'hôte → Accueil, « L'hôte a fermé le salon. » (info) ; expiré → Accueil, « Ce salon
-  a expiré. » (info) ; exclu (sujet 2) → Accueil, « Tu as été retiré du salon. » (info).
+- L'app lit `etat` du salon **avant** `etape` (serveur § 5.7) : un salon fermé ou expiré garde
+  `etape` = `attente`. `ferme` → Accueil, « L'hôte a fermé le salon. » (info) ; `expire` → Accueil,
+  « Ce salon a expiré. » (info) ; `demarre` ou `fini` → Salon en direct, qui suit `etape` ; exclu
+  (sujet 2) → Accueil, « Tu as été retiré du salon. » (info).
 
 ### 18.3 Salon en direct
 
