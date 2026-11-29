@@ -72,36 +72,36 @@ class ClientApiTest {
         transport.repondre(Route.SalonCorrection, 200, com.eruditus.android.salon.SalonsFactices.correction())
     }
 
-    private fun appelerTout() = runBlocking {
-        api.info()
-        api.creerCompte("Hibou_42", "nuit-blanche-42")
-        api.connexion("Hibou_42", "nuit-blanche-42")
-        api.renouveler()
-        api.recuperation("Hibou_42", "7K3MQ9XA2HDEF8RT", "lune-glacee-17")
-        api.deconnexion()
-        api.suppression("nuit-blanche-42")
-        api.changerPseudo("Chouette_7")
-        api.changerMotDePasse("nuit-blanche-42", "lune-glacee-17")
-        api.moi()
-        api.classement()
-        api.creerPartie()
-        api.question(ID_PARTIE)
-        api.repondre(ID_PARTIE, numero = 1, choix = 2)
-        api.envoyerAvis("Une idée :\ndes thèmes.", "1.0.6", "15")
-        api.signalerQuestion(ID_PARTIE, 3, "autre", "Date fausse")
-        api.historique(null)
-        api.detailPartie(ID_PARTIE)
-        api.courbe()
+    private fun appelerTout(client: ClientApi = api) = runBlocking {
+        client.info()
+        client.creerCompte("Hibou_42", "nuit-blanche-42")
+        client.connexion("Hibou_42", "nuit-blanche-42")
+        client.renouveler()
+        client.recuperation("Hibou_42", "7K3MQ9XA2HDEF8RT", "lune-glacee-17")
+        client.deconnexion()
+        client.suppression("nuit-blanche-42")
+        client.changerPseudo("Chouette_7")
+        client.changerMotDePasse("nuit-blanche-42", "lune-glacee-17")
+        client.moi()
+        client.classement()
+        client.creerPartie()
+        client.question(ID_PARTIE)
+        client.repondre(ID_PARTIE, numero = 1, choix = 2)
+        client.envoyerAvis("Une idée :\ndes thèmes.", "1.0.6", "15")
+        client.signalerQuestion(ID_PARTIE, 3, "autre", "Date fausse")
+        client.historique(null)
+        client.detailPartie(ID_PARTIE)
+        client.courbe()
         val salon = com.eruditus.android.salon.SalonsFactices.ID
-        api.creerSalon()
-        api.rejoindreSalon("K7M4QX")
-        api.salonActuel()
-        api.salon(salon)
-        api.demarrerSalon(salon)
-        api.quitterSalon(salon)
-        api.questionSalon(salon)
-        api.repondreSalon(salon, 1, 0)
-        api.correctionSalon(salon, 1)
+        client.creerSalon()
+        client.rejoindreSalon("K7M4QX")
+        client.salonActuel()
+        client.salon(salon)
+        client.demarrerSalon(salon)
+        client.quitterSalon(salon)
+        client.questionSalon(salon)
+        client.repondreSalon(salon, 1, 0)
+        client.correctionSalon(salon, 1)
     }
 
     @Test
@@ -178,7 +178,7 @@ class ClientApiTest {
     @Test
     fun `reponses lues`() = runBlocking {
         repondreATout()
-        assertEquals(Resultat.Ok(1000), api.info())
+        assertEquals(Resultat.Ok(InfoServeur(1000, 1000)), api.info())
         assertEquals(
             Resultat.Ok(SessionOuverte("jeton-cree", "id-hibou", "Hibou_42", "7K3M-Q9XA-2HDE-F8RT")),
             api.creerCompte("Hibou_42", "nuit-blanche-42"),
@@ -362,6 +362,44 @@ class ClientApiTest {
     }
 
     @Test
+    fun `info lit versionMinimale et versionMinimaleSalons`() = runBlocking {
+        transport.repondre(Route.Info, 200, """{"versionMinimale":1012,"versionMinimaleSalons":1015,"champFutur":1}""")
+        assertEquals(Resultat.Ok(InfoServeur(1012, 1015)), api.info())
+    }
+
+    @Test
+    fun `versionMinimaleSalons absent ou mal typee vaut 1000, sans rendre info illisible (D22)`() = runBlocking {
+        for (salons in listOf("", ""","versionMinimaleSalons":null""", ""","versionMinimaleSalons":"1015"""", ""","versionMinimaleSalons":1015.5""", ""","versionMinimaleSalons":true""", ""","versionMinimaleSalons":{}""")) {
+            transport.repondre(Route.Info, 200, "{\"versionMinimale\":1012$salons}")
+            assertEquals(salons, Resultat.Ok(InfoServeur(1012, 1000)), api.info())
+        }
+    }
+
+    @Test
+    fun `versionMinimale mal typee reste illisible`() = runBlocking {
+        transport.repondre(Route.Info, 200, """{"versionMinimale":"1012","versionMinimaleSalons":1015}""")
+        assertEquals(Resultat.Echec(Serveur), api.info())
+        transport.repondre(Route.Info, 200, """{"versionMinimaleSalons":1015}""")
+        assertEquals(Resultat.Echec(Serveur), api.info())
+    }
+
+    @Test
+    fun `l'en-tete de version part sur toutes les requetes vers le serveur (D162)`() {
+        val api = ClientApi(transport, versionApp = 1015) { jeton }
+        repondreATout()
+        appelerTout(api)
+        assertEquals(Route.entries.size, transport.requetes.size)
+        assertTrue(transport.requetes.all { it.version == 1015 })
+    }
+
+    @Test
+    fun `sans version donnee, le client declare celle d'un build local (D164)`() {
+        repondreATout()
+        runBlocking { api.info() }
+        assertEquals(999_999_999, transport.requetes.single().version)
+    }
+
+    @Test
     fun `reseau coupe ou serveur muet`() = runBlocking {
         transport.echouer(Route.Info, connexionEtablie = false)
         assertEquals(Resultat.Echec(Reseau), api.info())
@@ -371,7 +409,7 @@ class ClientApiTest {
 
     @Test
     fun `une requete ne montre ni jeton ni corps quand on l'affiche`() {
-        val requete = Requete("POST", "/api/eruditus/v1/comptes/suppression", """{"motDePasse":"secret-42"}""", "jeton-secret")
+        val requete = Requete("POST", "/api/eruditus/v1/comptes/suppression", """{"motDePasse":"secret-42"}""", "jeton-secret", 1015)
         val texte = requete.toString()
         assertFalse(texte, "secret" in texte)
         assertTrue(texte, "/api/eruditus/v1/comptes/suppression" in texte)

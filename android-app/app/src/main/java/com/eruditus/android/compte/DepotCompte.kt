@@ -11,6 +11,7 @@ import com.eruditus.android.donnees.api.Moi
 import com.eruditus.android.donnees.api.Resultat
 import com.eruditus.android.donnees.api.SessionOuverte
 import com.eruditus.android.donnees.api.Transport
+import com.eruditus.android.donnees.api.VersionDeclaree
 import com.eruditus.android.donnees.session.CoffreSession
 import com.eruditus.android.donnees.session.Session
 import kotlinx.coroutines.CoroutineDispatcher
@@ -34,6 +35,7 @@ class DepotCompte(
     transport: Transport,
     private val coffre: CoffreSession,
     private val disque: CoroutineDispatcher = Dispatchers.IO,
+    versionDeclaree: Int = VersionDeclaree.LOCALE,
 ) {
     /** La session en cours, en mémoire ; null hors connexion. */
     @Volatile
@@ -41,13 +43,21 @@ class DepotCompte(
         private set
 
     /** Le client de l'API, avec le jeton de la session en cours ; aussi pour la partie. */
-    val api = ClientApi(transport) { session?.jeton }
+    val api = ClientApi(transport, versionDeclaree) { session?.jeton }
+
+    /** `versionMinimaleSalons` lu par `/info` au démarrage, gardé en mémoire (D158, D163). */
+    @Volatile
+    var versionMinimaleSalons = 1000
+        private set
 
     /** `/info` sans jeton, puis la session locale et son renouvellement (D21, D30, D53). */
     suspend fun aiguiller(versionCode: Int): Aiguillage {
         when (val info = api.info()) {
             is Resultat.Echec -> return Aiguillage.PasDeConnexion(serveur = info.erreur != ErreurApi.Reseau)
-            is Resultat.Ok -> if (versionCode < info.valeur) return Aiguillage.MiseAJour
+            is Resultat.Ok -> {
+                versionMinimaleSalons = info.valeur.versionMinimaleSalons
+                if (versionCode < info.valeur.versionMinimale) return Aiguillage.MiseAJour
+            }
         }
         val locale = withContext(disque) { coffre.lire() } ?: run {
             session = null

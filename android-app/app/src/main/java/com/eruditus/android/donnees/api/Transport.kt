@@ -43,8 +43,19 @@ enum class Route(val methode: String, val chemin: String, val acces: Acces) {
     SalonCorrection("POST", "/api/eruditus/v1/salons/{id}/correction", Acces.Jeton),
 }
 
-/** Une requête : [corps] JSON facultatif, [jeton] seulement pour une route à jeton. */
-class Requete(val methode: String, val chemin: String, val corps: String?, val jeton: String?) {
+/**
+ * Version que l'app déclare au serveur, en-tête [ENTETE] (D162, D164) : le versionCode avec
+ * `-Pnumero` (Releases), sinon [LOCALE], pour qu'un build local ne soit jamais en retard.
+ */
+object VersionDeclaree {
+    const val ENTETE = "X-Eruditus-Version"
+    const val LOCALE = 999_999_999
+
+    fun de(versionCode: Int, numeroFourni: Boolean): Int = if (numeroFourni) versionCode else LOCALE
+}
+
+/** Une requête : [corps] JSON facultatif, [jeton] seulement pour une route à jeton, [version] la version déclarée. */
+class Requete(val methode: String, val chemin: String, val corps: String?, val jeton: String?, val version: Int) {
     /** Jamais le jeton ni le corps (mot de passe) : rien de sensible ne doit finir dans un log (D26). */
     override fun toString() = "Requete($methode $chemin)"
 }
