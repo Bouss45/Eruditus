@@ -259,6 +259,15 @@ rempli.
   générique : un serveur plus récent ne la casse pas.
 - Remonter `versionMinimale` est un dernier recours, quand un changement incompatible ne peut pas
   être évité. D22 demande d'abord de garder les routes `/v1` (`serveur.md` § 6.6).
+- **Salons** (D161 – D164) : `/info` porte aussi `versionMinimaleSalons` (1000 au départ). Elle ne
+  ferme que les salons, jamais le solo, le compte, le classement ni l'historique. L'app envoie son
+  versionCode dans l'en-tête `X-Eruditus-Version` (999 999 999 pour un build sans `-Pnumero`) ;
+  sans en-tête, le serveur compte 1000. Sous le minimum, toute route de salon répond
+  `version_trop_ancienne` sans rien écrire, et l'app affiche « Mets à jour Eruditus pour jouer à
+  plusieurs. » (`ecrans.md` § 18.1).
+- Le minimum des salons ne monte qu'à la main, quand le salon change de façon incompatible, jamais
+  à chaque Release, et hors des heures de jeu : un joueur sous le minimum est arrêté en plein
+  salon (D161).
 
 ---
 

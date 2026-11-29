@@ -348,7 +348,7 @@ envoyé à la connexion la ferait échouer. Le jeton n'accompagne que `auth-refr
 
 | méthode et chemin | accès | entrée | sortie |
 |---|---|---|---|
-| `GET /api/eruditus/v1/info` | public | — | `{ versionMinimale }` |
+| `GET /api/eruditus/v1/info` | public | — | `{ versionMinimale, versionMinimaleSalons }` (D161) |
 | `POST /api/eruditus/v1/comptes` | public | `{ pseudo, motDePasse }` | `{ token, joueur, codeRecuperation }` |
 | `POST /api/collections/eruditus_joueurs/auth-with-password` | public (API standard) | `{ identity: pseudo, password }` | `{ token, record }` |
 | `POST /api/collections/eruditus_joueurs/auth-refresh` | jeton (API standard) | — | `{ token, record }` |
@@ -394,7 +394,7 @@ enregistrement entier.
 | `correction` | `numero`, `choix` (0 – 3 ou `null`), `correcte`, `bonneReponse` (0 – 3), `horsDelai`, `point` (0 ou 1), `raison` (`gagne`, `fausse`, `sans_reponse`, `hors_delai`, `deja_reussie`), `score` (total après cette réponse), `explication` et `source` (texte, ou `null` quand la question n'en a pas, D97), `elo` : `{ niveau, variation }` (D128 : `niveau` 1 – 5 ou `null` ; `variation` entier signé, `elo_apres − elo_avant` de la ligne, `null` si la question n'est pas comptée) |
 | `bilan` | `null` avant la 5e réponse ; puis `bonnes` (0 – 5), `points` (0 – 5), `score`, `elo` : `{ valeur, variation, revision }` (Elo après la partie ; somme des écarts de ses réponses comptées, 0 si aucune ; `revision` vrai si ses 5 questions avaient toutes déjà été servies au joueur ; D105, D106, D109) |
 | `codeRecuperation` | 16 caractères en 4 groupes séparés par des tirets : `7K3M-Q9XA-2HDE-F8RT` (D35) |
-| `/info` | `versionMinimale` : versionCode, constante des hooks, 1000 au départ (D35) |
+| `/info` | `versionMinimale` : versionCode, constante des hooks, 1000 au départ (D35) ; `versionMinimaleSalons` : versionCode, constante `VERSION_MINIMALE_SALONS` de `config.js`, 1000 au départ, ne ferme que les salons (D161) |
 | ligne de classement | `rang`, `pseudo`, `score` |
 | `/moi` | `rang` et ligne `moi` à `null` tant que le score est 0 ; `classes` = nombre de joueurs classés, par points ; `elo` (D109) : `{ valeur, provisoire, restantes, rang, classes, revision }` : Elo, statut provisoire (moins de 30 réponses comptées), réponses comptées qui manquent pour être classé (0 ensuite), rang par Elo (`null` tant que provisoire), nombre de joueurs classés par Elo, banque épuisée (toutes les questions actives lui ont déjà été servies, D105) |
 | ligne du classement par Elo | `rang`, `pseudo`, `elo` |
@@ -456,6 +456,7 @@ ci-dessous, puis partie, état, numéro.
 | 409 | `etape_invalide` | question demandée hors de son étape ; correction demandée avant la fin de sa marge |
 | 409 | `reponse_fermee` | réponse reçue après la fin de la marge de sa question : rien n'est écrit |
 | 400 | `reglages_invalides` | nombre de questions ou durée hors des valeurs de D146 (sujet 2) |
+| 403 | `version_trop_ancienne` | route de salon, en-tête `X-Eruditus-Version` (absent ou vide = 1000) sous `versionMinimaleSalons` : rien n'est lu ni écrit, corps identique sur toutes les routes de salon (D162) ; en-tête illisible : `requete_invalide` |
 
 Une route ne répond jamais 500 à une entrée mal formée (T32).
 
@@ -719,9 +720,17 @@ Précisions de l'étape et des routes (sujet 1) :
   `/historique/`). Pour les routes POST, `/salons//…` est redirigé par le routeur de Go avant les
   hooks : l'app ne construit jamais ce chemin.
 
+**Version de l'app** (D161, D162) : `VERSION_MINIMALE_SALONS` (1000) dans `config.js`, lue aussi
+dans `ERUDITUS_VERSION_MINIMALE_SALONS` pour les tests seulement (§ 10), jamais définie sur le VPS.
+Chaque route de salon lit la première valeur de `X-Eruditus-Version` : absente ou vide → 1000 ;
+1 à 9 chiffres ASCII → cet entier ; autre chose → `requete_invalide`. Sous le minimum → 403
+`version_trop_ancienne`. Cette vérification passe juste après le jeton, avant le corps : rien
+n'est lu ni écrit (ni salon, ni membre, ni réponse, ni vue, ni `code_essais`). Les routes hors
+salon ignorent l'en-tête.
+
 **Routes**, toutes dans une transaction, jeton de `eruditus_joueurs` exigé (§ 6.2). Ordre des
-vérifications : jeton, corps, champs, salon et appartenance (`salon_introuvable`), état, étape,
-numéro. Un membre `parti` lit encore l'état et les corrections (classement final compris) ; la
+vérifications : jeton, version (D162), corps, champs, salon et appartenance (`salon_introuvable`),
+état, étape, numéro. Un membre `parti` lit encore l'état et les corrections (classement final compris) ; la
 question et la réponse lui répondent `salon_introuvable`.
 
 - `POST /salons` : quitte le salon vivant du compte (et le ferme s'il en est l'hôte en attente),
@@ -868,6 +877,9 @@ ou de toute autre collection est refusé (T14).
   depuis sa branche, avant le merge (D51, `publication.md` § 5).
 - Les tests de contrat de la v1 (forme de chaque réponse) ne sont jamais modifiés, seulement
   complétés.
+- `versionMinimaleSalons` (D161) ferme les salons à une app trop ancienne sans toucher au solo :
+  elle monte, à la main et hors des heures de jeu, quand le salon change de façon incompatible ;
+  `versionMinimale` reste réservée à ce qui casserait toute l'app.
 
 ### 6.7 Limites connues, acceptées en v1
 
@@ -959,6 +971,13 @@ ou de toute autre collection est refusé (T14).
 - **Salons : purge à 10 minutes près** : un salon peut vivre jusqu'à 24 h 10 min après sa fin.
 - **Salons : salle d'attente** : un arrivant apparaît jusqu'à 2 s plus tard chez les autres
   (interrogation, D140).
+- **Salons : version déclarée** (D162) : `X-Eruditus-Version` est écrit par l'app, qui peut
+  mentir ; un client modifié passe la barrière. Elle protège la compatibilité, pas la sécurité :
+  rien d'autre ne s'y fie, et chaque route valide tout comme avant.
+- **Salons : minimum remonté** (D161, D163) : dès le déploiement, un joueur sous le minimum est
+  arrêté en plein salon ; il reste membre, sans réponse aux questions suivantes, et un hôte en
+  attente laisse son salon jusqu'à l'expiration (30 min). Les v1.0.14 et v1.0.15 affichent leur
+  message générique, pas « Mets à jour ». Remonter hors des heures de jeu.
 
 ### 6.8 Webhook des avis et des signalements (D89, D92, D120)
 
@@ -1156,6 +1175,10 @@ Ici, « Elo inchangé » se lit par le superutilisateur : `elo` et `elo_reponses
 | T110 | Code dans une URL : le chercher dans le journal des requêtes du serveur et dans les réponses après le démarrage | jamais dans le journal ; `code` `null` dès le démarrage |
 | T111 | Contrat : forme de chaque réponse des routes de salon ; clés des routes du solo avant et après | conformes au § 5.7 ; celles du solo inchangées (T81) |
 | T112 | Correction k demandée par un membre qui a demandé la question k et par un membre qui ne l'a jamais demandée (absent), puis par les deux avant la fin de la marge | après la marge : `enonce` et `choixTextes` identiques à ceux de la question k servie, pour les deux ; avant : `etape_invalide`, sans énoncé ni choix |
+| T113 | App trop ancienne (minimum 1000) : en-tête `999` sur chaque route de salon, avec un jeton valide (créer, rejoindre avec un faux code, actuel, état, démarrer, quitter, question, réponse, correction) ; puis `999` sans jeton | 403 `version_trop_ancienne`, corps identique partout ; aucun salon ni membre créé, `code_essais` inchangé, aucune vue, aucune réponse, membre toujours membre, salon toujours en attente ; sans jeton : 401 |
+| T114 | En-tête illisible sur une route de salon : `abc`, `-1`, `+1001`, `1 001`, `1e3`, `1.5`, `0x3E8`, 10 chiffres | `requete_invalide`, rien d'écrit ; jamais 500 |
+| T115 | Minimum remonté : serveur à `ERUDITUS_VERSION_MINIMALE_SALONS` = 1001 ; créer un salon sans en-tête, avec `1000`, avec `1001` ; puis `/info`, création de compte, `/moi`, une partie solo entière, sans en-tête | sans en-tête et `1000` : 403 `version_trop_ancienne`, rien d'écrit ; `1001` : salon créé ; `/info` : `versionMinimaleSalons` 1001, `versionMinimale` 1000 ; le solo répond comme sur le serveur principal |
+| T116 | Solo jamais bloqué (minimum 1000) : `/info`, création de compte, `/moi`, `/parties` (question, réponse), `/classement/elo`, `/historique` avec `999`, `abc` et sans en-tête ; contrat de `/info` | réponses identiques dans les trois cas ; `/info` : `versionMinimale` inchangée, `versionMinimaleSalons` 1000 (ajout, D22) |
 
 ---
 
@@ -1300,14 +1323,16 @@ Déroulé (D38, D39) :
   sur un dossier de données temporaire vide avec `--migrationsDir server/pb_migrations` et
   `--hooksDir server/pb_hooks`, sur `127.0.0.1` et un port libre, puis importe
   `questions-exemple.json` avec la commande d'import.
-- Sept serveurs (le signalement joue sur celui des avis, avec son faux webhook), chacun sur sa base : le principal (délais par défaut, partagé par la plupart
+- Neuf serveurs (le signalement joue sur celui des avis, avec son faux webhook), chacun sur sa base : le principal (délais par défaut, partagé par la plupart
   des tests, sans `ERUDITUS_AVIS_WEBHOOK` : `avis_indisponible`) ; un « chrono court » (délai
   1 000 ms, marge 500 ms, inactivité 3 000 ms, délai du pseudo et des avis 1 000 ms, avis vers
   le faux webhook) pour le hors délai, l'inactivité, le pseudo et l'avis permis de nouveau après
   leur délai ; un pour le classement, dont les tests maîtrisent tous les scores ; un pour les
   avis, vers le faux webhook, avec le délai des avis par défaut (10 minutes) ; un dont le webhook
   est sur un port fermé (connexion refusée) ; deux sans questions, l'un pour les migrations, le
-  redémarrage et `banque_insuffisante`, l'autre pour l'import.
+  redémarrage et `banque_insuffisante`, l'autre pour l'import ; un « salon court » pour les étapes,
+  l'expiration et la purge des salons ; un « version salons », minimum des salons à 1001, pour T115
+  (les deux plus bas).
 - **Faux webhook** (D91) : petit serveur HTTP local lancé par les tests, sur `127.0.0.1`, jamais
   Discord. Son adresse porte un faux secret, cherché ensuite dans toutes les réponses et dans le
   journal du serveur (T44). Il garde chaque message reçu (corps et en-têtes) et répond selon le
@@ -1326,7 +1351,7 @@ Déroulé (D38, D39) :
   vérifier le hors délai, l'abandon et ces délais sans attendre. Sur le VPS, ces variables ne sont
   pas définies (D35). `ERUDITUS_AVIS_WEBHOOK` y est définie par le mainteneur (§ 1).
 - Ils couvrent : chaque route (cas nominal et chaque erreur du § 5.3), la forme de chaque réponse
-  (tests de contrat v1, D22), chaque tentative T1 – T112, la connexion avec un jeton expiré
+  (tests de contrat v1, D22), chaque tentative T1 – T116, la connexion avec un jeton expiré
   (réussie sans l'en-tête, 401 avec, D30), l'import des questions, et les migrations appliquées
   sur une base vide puis au redémarrage suivant (rien ne change).
 - Elo (D111, à l'étape serveur) : les constantes de `config.js` sont celles du VPS, sans
@@ -1353,7 +1378,10 @@ Déroulé (D38, D39) :
   la commande d'import (§ 8) : aucun test ne dépend de la tâche planifiée. Les autres tests de salon tournent sur le serveur
   principal. Les tests de T97 – T101 jouent des salons et des
   parties sur les mêmes comptes, et vérifient l'Elo, la difficulté et l'historique par le
-  superutilisateur. Le client de test cherche aussi `code_essais`, `code_essais_depuis`,
+  superutilisateur. Un serveur « version salons » (`ERUDITUS_VERSION_MINIMALE_SALONS` = 1001,
+  le reste par défaut) joue T115 : une requête sans en-tête compte exactement 1000, donc elle est refusée ; c'est le cas du
+  jour où le minimum monte. T113, T114 et T116 tournent sur le serveur principal (minimum 1000).
+  Le client de test cherche aussi `code_essais`, `code_essais_depuis`,
   `temps_ms`, `questions` et `points` du salon dans toute réponse (T88).
 - La tâche n'est jamais considérée « à jour » par Gradle : chaque lancement rejoue tout.
 - Le client HTTP des tests échoue de lui-même sur toute réponse 500 (T32) et sur tout champ
