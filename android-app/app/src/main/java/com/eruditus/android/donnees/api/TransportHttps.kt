@@ -27,6 +27,7 @@ class TransportHttps(private val base: String) : Transport {
             connexion.instanceFollowRedirects = false
             connexion.useCaches = false
             connexion.setRequestProperty("Accept", "application/json")
+            connexion.setRequestProperty(VersionDeclaree.ENTETE, requete.version.toString())
             requete.jeton?.let { connexion.setRequestProperty("Authorization", it) }
             val corps = requete.corps?.toByteArray(Charsets.UTF_8)
             if (requete.methode == "POST") {

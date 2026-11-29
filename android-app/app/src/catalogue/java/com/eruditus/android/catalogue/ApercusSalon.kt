@@ -38,49 +38,55 @@ private val ignore: (String) -> Unit = {}
 @ApercusGabarit
 @Composable
 fun ApercuSalonJouerRepos() = ApercuGabarit {
-    EcranJouerAPlusieurs(EtatJouer(ouverture = false), ignore, rien, rien, rien)
+    EcranJouerAPlusieurs(EtatJouer(ouverture = false), ignore, rien, rien, rien, rien)
 }
 
 @ApercusGabarit
 @Composable
 fun ApercuSalonJouerCreation() = ApercuGabarit {
-    EcranJouerAPlusieurs(EtatJouer(ouverture = false, creation = true), ignore, rien, rien, rien)
+    EcranJouerAPlusieurs(EtatJouer(ouverture = false, creation = true), ignore, rien, rien, rien, rien)
 }
 
 @ApercusGabarit
 @Composable
 fun ApercuSalonJouerCodeSaisi() = ApercuGabarit {
-    EcranJouerAPlusieurs(EtatJouer(code = "K7M4QX", ouverture = false), ignore, rien, rien, rien)
+    EcranJouerAPlusieurs(EtatJouer(code = "K7M4QX", ouverture = false), ignore, rien, rien, rien, rien)
 }
 
 @ApercusGabarit
 @Composable
 fun ApercuSalonJouerCodeInconnu() = ApercuGabarit {
-    EcranJouerAPlusieurs(EtatJouer(code = "K7M4QZ", ouverture = false, erreur = TexteErreur.CodeInvalide), ignore, rien, rien, rien)
+    EcranJouerAPlusieurs(EtatJouer(code = "K7M4QZ", ouverture = false, erreur = TexteErreur.CodeInvalide), ignore, rien, rien, rien, rien)
 }
 
 @ApercusGabarit
 @Composable
 fun ApercuSalonJouerSalonComplet() = ApercuGabarit {
-    EcranJouerAPlusieurs(EtatJouer(code = "K7M4QX", ouverture = false, erreur = TexteErreur.SalonComplet), ignore, rien, rien, rien)
+    EcranJouerAPlusieurs(EtatJouer(code = "K7M4QX", ouverture = false, erreur = TexteErreur.SalonComplet), ignore, rien, rien, rien, rien)
 }
 
 @ApercusGabarit
 @Composable
 fun ApercuSalonJouerTropDEssais() = ApercuGabarit {
-    EcranJouerAPlusieurs(EtatJouer(code = "W9PB3T", ouverture = false, erreur = TexteErreur.CodeEssais), ignore, rien, rien, rien)
+    EcranJouerAPlusieurs(EtatJouer(code = "W9PB3T", ouverture = false, erreur = TexteErreur.CodeEssais), ignore, rien, rien, rien, rien)
 }
 
 @ApercusGabarit
 @Composable
 fun ApercuSalonJouerTropDeTentatives() = ApercuGabarit {
-    EcranJouerAPlusieurs(EtatJouer(code = "K7M4QX", ouverture = false, message = TexteErreur.TropDeTentatives), ignore, rien, rien, rien)
+    EcranJouerAPlusieurs(EtatJouer(code = "K7M4QX", ouverture = false, message = TexteErreur.TropDeTentatives), ignore, rien, rien, rien, rien)
 }
 
 @ApercusGabarit
 @Composable
 fun ApercuSalonJouerOuverture() = ApercuGabarit {
-    EcranJouerAPlusieurs(EtatJouer(), ignore, rien, rien, rien)
+    EcranJouerAPlusieurs(EtatJouer(), ignore, rien, rien, rien, rien)
+}
+
+@ApercusGabarit
+@Composable
+fun ApercuSalonJouerMiseAJour() = ApercuGabarit {
+    EcranJouerAPlusieurs(EtatJouer(ouverture = false, misAJour = true), ignore, rien, rien, rien, rien)
 }
 
 // Accueil ----------------------------------------------------------------------------------------

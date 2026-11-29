@@ -31,6 +31,7 @@ const ERREURS = {
   joueurs_insuffisants: [409, "Il faut au moins 2 joueurs pour démarrer."],
   etape_invalide: [409, "Pas à cette étape du salon."],
   reponse_fermee: [409, "Le temps de répondre à cette question est passé."],
+  version_trop_ancienne: [403, "Mets à jour Eruditus pour jouer à plusieurs."],
   avis_indisponible: [503, "L'envoi d'avis ne marche pas pour le moment. Réessaie plus tard."],
 }
 

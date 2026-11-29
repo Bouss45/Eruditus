@@ -333,6 +333,14 @@ class Serveur(
             ).demarrer().also { it.importerListe(BanqueSalon.questions) }
         }
 
+        /**
+         * Version des salons (D161, T115) : minimum des salons à 1001, le reste par défaut. Une
+         * requête sans en-tête compte 1000 : c'est le jour où le minimum monte.
+         */
+        val versionSalons: Serveur by lazy {
+            Serveur("version", env = mapOf("ERUDITUS_VERSION_MINIMALE_SALONS" to "1001")).demarrer()
+        }
+
         /** Avis vers le faux webhook (D91), délai des avis par défaut (600 000 ms). */
         val avis: Serveur by lazy {
             Serveur("avis", env = mapOf("ERUDITUS_AVIS_WEBHOOK" to FauxWebhook.adresse)).demarrer()

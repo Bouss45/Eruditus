@@ -55,17 +55,21 @@ data class SalonEnCours(
     val erreur: TexteErreur? = null,
 )
 
-/** Jouer à plusieurs : [ouverture] cherche un salon vivant ; [erreur] sous le champ, [message] en haut. */
+/**
+ * Jouer à plusieurs : [ouverture] cherche un salon vivant ; [erreur] sous le champ, [message] en haut ;
+ * [misAJour] : l'app est sous le minimum des salons, état « Mets à jour » (D163).
+ */
 data class EtatJouer(
     val code: String = "",
     val ouverture: Boolean = true,
     val creation: Boolean = false,
     val rejoint: Boolean = false,
+    val misAJour: Boolean = false,
     val erreur: TexteErreur? = null,
     val message: TexteErreur? = null,
 ) {
     val envoi: Boolean get() = creation || rejoint
-    val rejoindreActif: Boolean get() = !ouverture && !envoi && code.length == ReglesSalon.CODE
+    val rejoindreActif: Boolean get() = !ouverture && !misAJour && !envoi && code.length == ReglesSalon.CODE
 
     /** Le code est secret : jamais dans `toString`. */
     override fun toString() = "EtatJouer(ouverture=$ouverture, creation=$creation, rejoint=$rejoint)"
@@ -86,6 +90,9 @@ sealed interface SortieSalon {
     data class Accueil(val message: TexteErreur?) : SortieSalon
     data class PasDeConnexion(val serveur: Boolean) : SortieSalon
     data object SessionExpiree : SortieSalon
+
+    /** `version_trop_ancienne` : Jouer à plusieurs, état « Mets à jour » (D163). */
+    data object MiseAJour : SortieSalon
 }
 
 /**
@@ -96,11 +103,16 @@ sealed interface SortieSalon {
  * que des choix. Rien n'est stocké (D158). Requête en échec : « Connexion perdue. Reconnexion… »,
  * nouvel essai toutes les 2 s, « Pas de connexion » après 30 s ; en arrière-plan : aucune requête.
  *
+ * Sous [versionMinimaleSalons], ou à la première route de salon qui répond `version_trop_ancienne`,
+ * plus aucune requête ne part : état « Mets à jour » (D163).
+ *
  * [horloge] : horloge monotone en ms (`elapsedRealtime`) ; [aleatoire] : le décalage des demandes ;
  * [portee] : celle du modèle de l'app ; [sortir] : la navigation. Vérifié par `DeroulementSalonTest`.
  */
 class DeroulementSalon(
     private val api: ClientApi,
+    private val versionApp: Int,
+    private val versionMinimaleSalons: () -> Int,
     private val effacerSession: suspend () -> Unit,
     private val horloge: () -> Long,
     private val portee: CoroutineScope,
@@ -127,6 +139,10 @@ class DeroulementSalon(
     /** L'ouverture de Jouer à plusieurs : un salon vivant ramène à sa salle d'attente ou à son direct (D158). */
     fun ouvrirJouer() {
         fermer()
+        if (versionApp < versionMinimaleSalons()) {
+            _jouer.value = EtatJouer(ouverture = false, misAJour = true)
+            return
+        }
         _jouer.value = EtatJouer()
         lancer {
             val envoi = horloge()
@@ -143,7 +159,7 @@ class DeroulementSalon(
     fun saisirCode(saisie: String) = _jouer.update { if (it.envoi) it else it.copy(code = ReglesSalon.normaliserCode(saisie), erreur = null) }
 
     fun creer() {
-        if (_jouer.value.ouverture || _jouer.value.envoi) return
+        if (_jouer.value.ouverture || _jouer.value.envoi || _jouer.value.misAJour) return
         _jouer.update { it.copy(creation = true, erreur = null, message = null) }
         lancer {
             val envoi = horloge()
@@ -180,6 +196,7 @@ class DeroulementSalon(
     }
 
     private suspend fun echecJouer(erreur: ErreurApi, apres: (EtatJouer) -> EtatJouer) {
+        if (versionTropAncienne(erreur)) return misAJour()
         when (val a = affichage(erreur, EcranErreur.Salon)) {
             Affichage.SessionExpiree -> {
                 effacerSession()
@@ -191,6 +208,15 @@ class DeroulementSalon(
             is Affichage.VersAccueilSalon -> _jouer.update { apres(it).copy(message = a.texte) }
             else -> _jouer.update { apres(it).copy(message = TexteErreur.Generique) }
         }
+    }
+
+    private fun versionTropAncienne(erreur: ErreurApi) = erreur is ErreurApi.Refus && erreur.code == "version_trop_ancienne"
+
+    /** D163 : le salon n'est plus interrogé, rien n'est envoyé (« Quitter » serait refusé). */
+    private fun misAJour() {
+        fermer()
+        _jouer.value = EtatJouer(ouverture = false, misAJour = true)
+        sortir(SortieSalon.MiseAJour)
     }
 
     // Salle d'attente et salon en direct ---------------------------------------------------------
@@ -459,7 +485,10 @@ class DeroulementSalon(
                     Issue.Arret
                 }
                 is ErreurApi.Refus ->
-                    if (erreur.code == "salon_introuvable") {
+                    if (versionTropAncienne(erreur)) {
+                        misAJour()
+                        Issue.Arret
+                    } else if (erreur.code == "salon_introuvable") {
                         fermer()
                         sortir(SortieSalon.Accueil(TexteErreur.SalonIntrouvable))
                         Issue.Arret

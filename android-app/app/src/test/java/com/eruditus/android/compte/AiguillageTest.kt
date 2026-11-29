@@ -81,6 +81,20 @@ class AiguillageTest {
     }
 
     @Test
+    fun `le minimum des salons ne bloque pas l'app, seul versionMinimale le fait (D161)`() {
+        transport.repondre(Route.Info, 200, """{"versionMinimale":1000,"versionMinimaleSalons":1015}""")
+        assertEquals(Aiguillage.Bienvenue(false), aiguiller(versionCode = 1000))
+        assertEquals(1015, depot.versionMinimaleSalons)
+    }
+
+    @Test
+    fun `sans versionMinimaleSalons, 1000`() {
+        transport.repondre(Route.Info, 200, """{"versionMinimale":1000}""")
+        aiguiller()
+        assertEquals(1000, depot.versionMinimaleSalons)
+    }
+
+    @Test
     fun `info sans jeton, meme avec une session`() {
         coffre.ecrire(ancienne)
         transport.repondre(Route.Info, 200, INFO)

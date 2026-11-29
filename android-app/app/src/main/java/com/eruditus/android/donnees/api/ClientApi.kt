@@ -198,14 +198,25 @@ data class QuestionRelue(val numero: Int, val statut: StatutQuestion?, val elo: 
 /** `GET /historique/{id}` (D132). */
 data class DetailPartie(val partie: PartieDetail, val elo: EloPartie, val questions: List<QuestionRelue>)
 
+/** `/info` (D21, D161) : [versionMinimale] bloque l'app, [versionMinimaleSalons] ferme les salons seulement. */
+data class InfoServeur(val versionMinimale: Int, val versionMinimaleSalons: Int)
+
 /**
  * Client de l'API Eruditus (D52), sans SDK. [jeton] donne le jeton de la session en cours ; il
  * n'est lu que pour une route à jeton, jamais pour une route publique (D30). Les champs inconnus
  * des réponses sont ignorés (D22).
  */
-class ClientApi(private val transport: Transport, private val jeton: () -> String?) {
+class ClientApi(
+    private val transport: Transport,
+    private val versionApp: Int = VersionDeclaree.LOCALE,
+    private val jeton: () -> String?,
+) {
 
-    suspend fun info(): Resultat<Int> = appeler(Route.Info) { entier(it, "versionMinimale") }
+    /** `versionMinimaleSalons` absent ou mal typé : 1000, `/info` reste lisible (D22). */
+    suspend fun info(): Resultat<InfoServeur> = appeler(Route.Info) {
+        val salons = (it?.get("versionMinimaleSalons") as? JsonPrimitive)?.takeUnless { p -> p.isString }?.intOrNull
+        InfoServeur(entier(it, "versionMinimale"), salons ?: 1000)
+    }
 
     suspend fun creerCompte(pseudo: String, motDePasse: String): Resultat<SessionOuverte> =
         appeler(Route.CreerCompte, buildJsonObject { put("pseudo", pseudo); put("motDePasse", motDePasse) }) {
@@ -449,6 +460,7 @@ class ClientApi(private val transport: Transport, private val jeton: () -> Strin
             if (requete == null) chemin else "$chemin?$requete",
             corps?.toString(),
             if (route.acces == Acces.Jeton) jeton() else null,
+            versionApp,
         )
         val reponse = try {
             transport.envoyer(envoyee)

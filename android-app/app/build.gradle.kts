@@ -11,6 +11,8 @@ val releaseKeystorePath = providers.environmentVariable("ANDROID_KEYSTORE_PATH")
 
 // Numéro de version (D45) : -Pnumero=<n> → versionCode 1000 + n, versionName 1.0.<n>.
 val numero = providers.gradleProperty("numero").map { it.trim().toInt() }.getOrElse(0)
+// Sans -Pnumero (build local), l'app déclare une version sans retard au serveur (D164).
+val numeroFourni = providers.gradleProperty("numero").isPresent
 
 // Adresse du serveur (D43, D24, D36) : variable ERUDITUS_URL (CI), sinon la ligne URL= de
 // server/deploy.env (local, non versionné). Lue seulement quand BuildConfig est généré : les
@@ -57,6 +59,7 @@ android {
         targetSdk = 37
         versionCode = 1000 + numero
         versionName = "1.0.$numero"
+        buildConfigField("boolean", "NUMERO_FOURNI", numeroFourni.toString())
     }
 
     signingConfigs {
