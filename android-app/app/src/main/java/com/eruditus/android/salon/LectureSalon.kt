@@ -2,6 +2,7 @@ package com.eruditus.android.salon
 
 import com.eruditus.android.donnees.api.CorrectionSalon
 import com.eruditus.android.donnees.api.NomEtape
+import com.eruditus.android.donnees.api.QuestionSalon
 import com.eruditus.android.partie.LectureCorrection
 import com.eruditus.android.partie.ReglesPartie
 import com.eruditus.android.partie.Verdict
@@ -24,6 +25,20 @@ object LectureSalon {
         }
         val lettre = ReglesPartie.LETTRES[c.bonneReponse].takeIf { verdict != Verdict.Bonne }
         return LectureCorrection(verdict, lettre, ReglesPartie.etats(c.choix, c.bonneReponse, c.correcte))
+    }
+
+    /** L'énoncé et les 4 choix à montrer. */
+    data class TexteQuestion(val enonce: String, val choix: List<String>)
+
+    /**
+     * À la correction, ceux de la correction (D149) ; un ancien serveur n'en envoie pas (D22) : on se
+     * rabat sur la [question] déjà reçue, sinon rien. Sans [correction], la question.
+     */
+    fun texte(correction: CorrectionSalon?, question: QuestionSalon?): TexteQuestion? {
+        val enonce = correction?.enonce
+        val choix = correction?.choixTextes
+        if (enonce != null && choix != null) return TexteQuestion(enonce, choix)
+        return question?.let { TexteQuestion(it.enonce, it.choix) }
     }
 
     /**

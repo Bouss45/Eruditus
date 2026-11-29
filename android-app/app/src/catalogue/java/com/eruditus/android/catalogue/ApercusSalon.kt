@@ -216,11 +216,12 @@ private fun direct(
     correction: CorrectionSalon? = null,
     classement: List<PlaceSalon> = emptyList(),
     perdue: Boolean = false,
+    avecQuestion: Boolean = true,
 ) = SalonEnCours(
     salon = salon(joueurs(12, 0, repondus), EtatSalon.Demarre, classement = classement),
     etape = EtapeSalon(nom, numero, null, null),
     finEtapeMs = finEtapeMs,
-    question = question(numero),
+    question = question(numero).takeIf { avecQuestion },
     finQuestionMs = finQuestionMs,
     reponse = reponse,
     correction = correction,
@@ -230,6 +231,7 @@ private fun direct(
 private fun correction(numero: Int, choix: Int?, avecExplication: Boolean = true) = CorrectionSalon(
     numero, choix, correcte = choix == 2, points = if (choix == 2) 3 else 0, bonneReponse = 2,
     explication = EXPLICATION.takeIf { avecExplication }, source = "MoMA, New York".takeIf { avecExplication },
+    enonce = ENONCE, choixTextes = CHOIX,
 )
 
 @Composable
@@ -282,6 +284,13 @@ fun ApercuSalonDirectCorrectionFausse() = ApercuGabarit {
 @Composable
 fun ApercuSalonDirectCorrectionSansReponse() = ApercuGabarit {
     Direct(direct(numero = 10, nom = NomEtape.Correction, finQuestionMs = 0, finEtapeMs = 8_000, correction = correction(10, null), classement = CLASSEMENT_FIN))
+}
+
+/** Retour en pleine correction, aucune question reçue : l'énoncé et les 4 choix viennent de la correction (D149). */
+@ApercusGabarit
+@Composable
+fun ApercuSalonDirectCorrectionAbsent() = ApercuGabarit {
+    Direct(direct(nom = NomEtape.Correction, finQuestionMs = 0, finEtapeMs = 8_000, correction = correction(3, null), classement = CLASSEMENT_DANS_LE_TOP, avecQuestion = false))
 }
 
 @ApercusGabarit
