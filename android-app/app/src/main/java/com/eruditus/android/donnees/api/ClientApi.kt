@@ -419,6 +419,8 @@ class ClientApi(private val transport: Transport, private val jeton: () -> Strin
                     bonneReponse = lettre(entier(c, "bonneReponse")),
                     explication = texteFacultatif(c, "explication"),
                     source = texteFacultatif(c, "source"),
+                    enonce = texteFacultatif(c, "enonce"),
+                    choixTextes = quatreTextes(c["choixTextes"]),
                 ),
                 salon(objet(reponse, "salon")),
             )
@@ -616,6 +618,12 @@ class ClientApi(private val transport: Transport, private val jeton: () -> Strin
             explication = texteFacultatif(q, "explication"),
             source = texteFacultatif(q, "source"),
         )
+    }
+
+    /** Quatre textes non vides, sinon nul : ce que `choixTextes` n'est pas est traité comme absent (D22). */
+    private fun quatreTextes(v: JsonElement?): List<String>? {
+        val textes = (v as? JsonArray)?.map { (it as? JsonPrimitive)?.takeIf { p -> p.isString && p.content.isNotEmpty() }?.content }
+        return textes?.takeIf { it.size == 4 && null !in it }?.filterNotNull()
     }
 
     /** Un indice de choix, de 0 à 3. */

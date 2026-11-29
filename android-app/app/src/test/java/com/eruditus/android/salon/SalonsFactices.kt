@@ -53,7 +53,10 @@ object SalonsFactices {
         """{"question":{"numero":$numero,"total":1,"enonce":"Qui a peint La Joconde ?","choix":["Léonard","Michel-Ange","Raphaël","Botticelli"],""" +
             """"points":3,"debut":$debut,"fin":${debut + QUESTION},"maintenant":$maintenant$extra}}"""
 
-    fun correction(numero: Int = 1, choix: Int? = 0, correcte: Boolean = true, points: Int = 3, bonne: Int = 0, salon: String = demarre(0, etape("correction", 1, 0, 0))) =
-        """{"correction":{"numero":$numero,"choix":$choix,"correcte":$correcte,"points":$points,"bonneReponse":$bonne,""" +
+    /** `enonce` et `choixTextes` d'une correction : ceux de [question] (D149) ; `""` pour un ancien serveur (D22). */
+    const val TEXTES = """"enonce":"Qui a peint La Joconde ?","choixTextes":["Léonard","Michel-Ange","Raphaël","Botticelli"],"""
+
+    fun correction(numero: Int = 1, choix: Int? = 0, correcte: Boolean = true, points: Int = 3, bonne: Int = 0, salon: String = demarre(0, etape("correction", 1, 0, 0)), textes: String = TEXTES) =
+        """{"correction":{"numero":$numero,$textes"choix":$choix,"correcte":$correcte,"points":$points,"bonneReponse":$bonne,""" +
             """"explication":"Léonard de Vinci, vers 1503.","source":null},"salon":$salon}"""
 }

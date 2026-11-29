@@ -225,6 +225,7 @@ fun EcranSalonDirect(
     }
     val ouverte = q != null && c == null && restant > 0 && e.etape.nom == NomEtape.Question && e.etape.numero == q.numero
     val lecture = c?.let(LectureSalon::correction)
+    val texte = LectureSalon.texte(c, q)
     val etats: List<EtatChoix> = when {
         lecture != null -> lecture.etats
         e.reponse is ReponseSalon.Envoi -> List(4) { if (it == e.reponse.choix) EtatChoix.Envoi else EtatChoix.Verrouille }
@@ -248,9 +249,9 @@ fun EcranSalonDirect(
         chronoEnCours = q != null && c == null && restant > 0,
         question = QuestionPartie(
             numero = numero,
-            enonce = q?.enonce.orEmpty(),
-            choix = q?.choix?.mapIndexed { i, texte -> ChoixPartie(ReglesPartie.LETTRES[i].toString(), texte, etats[i]) }.orEmpty(),
-            resultat = if (c != null && lecture != null) resultatSalon(t, c, lecture.verdict, lecture.lettreDetail, q, s.classement) else null,
+            enonce = texte?.enonce.orEmpty(),
+            choix = texte?.choix?.mapIndexed { i, libelle -> ChoixPartie(ReglesPartie.LETTRES[i].toString(), libelle, etats[i]) }.orEmpty(),
+            resultat = if (c != null && lecture != null) resultatSalon(t, c, lecture.verdict, lecture.lettreDetail, texte?.choix, s.classement) else null,
             resultatsPossibles = if (q != null) resultatsPossibles(t, q) else emptyList(),
             explication = c?.explication,
             source = c?.source?.let { stringResource(R.string.partie_source, it) },
@@ -302,7 +303,7 @@ private fun resultatSalon(
     c: CorrectionSalon,
     verdict: Verdict,
     lettre: Char?,
-    q: QuestionSalon?,
+    choix: List<String>?,
     classement: List<PlaceSalon>,
 ): Resultat {
     val texte = t.texte(
@@ -318,7 +319,7 @@ private fun resultatSalon(
         Verdict.TempsEcoule -> GenreResultat.TempsEcoule
     }
     val detail = if (lettre == null) TextesSalon.gain(t, c.points) else t.texte(R.string.partie_detail, lettre.toString())
-    val lue = if (lettre != null && q != null) t.texte(R.string.partie_annonce, texte, lettre.toString(), q.choix[c.bonneReponse]) else "$texte $detail"
+    val lue = if (lettre != null && choix != null) t.texte(R.string.partie_annonce, texte, lettre.toString(), choix[c.bonneReponse]) else "$texte $detail"
     val moi = classement.firstOrNull { it.moi }
     val rang = moi?.let { TextesSalon.monRang(t, it.rang, classement.size, it.points) }
     return Resultat(genre, texte, detail, annonce = listOfNotNull(lue, rang).joinToString(" "))

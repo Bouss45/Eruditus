@@ -32,8 +32,14 @@ class LectureSalonTest {
     }
     private val question = QuestionSalon(1, 1, "?", listOf("A", "B", "C", "D"), 3, d, d + 20_000, d)
 
-    private fun correction(choix: Int?, bonne: Int = 2, correcte: Boolean = choix == bonne) =
-        CorrectionSalon(1, choix, correcte, if (correcte) 3 else 0, bonne, null, null)
+    private fun correction(
+        choix: Int?,
+        bonne: Int = 2,
+        correcte: Boolean = choix == bonne,
+        enonce: String? = null,
+        choixTextes: List<String>? = null,
+    ) =
+        CorrectionSalon(1, choix, correcte, if (correcte) 3 else 0, bonne, null, null, enonce, choixTextes)
 
     private fun etat(
         nom: NomEtape,
@@ -69,6 +75,44 @@ class LectureSalonTest {
         assertEquals('C', l.lettreDetail)
         assertTrue(l.etats.none { it == EtatChoix.Mauvaise })
         assertTrue(l.etats[2] is EtatChoix.Bonne)
+    }
+
+    @Test
+    fun `joueur absent - aucune question recue, enonce et 4 choix lus dans la correction, etats a leur place`() {
+        val c = correction(choix = 0, enonce = "Dans la correction ?", choixTextes = listOf("a", "b", "c", "d"))
+        val t = LectureSalon.texte(c, question = null)!!
+        assertEquals("Dans la correction ?", t.enonce)
+        assertEquals(listOf("a", "b", "c", "d"), t.choix)
+        val l = LectureSalon.correction(c)
+        assertEquals(EtatChoix.Mauvaise, l.etats[0])
+        assertTrue(l.etats[2] is EtatChoix.Bonne)
+        assertEquals('C', l.lettreDetail)
+        assertEquals("c", t.choix[c.bonneReponse])
+    }
+
+    @Test
+    fun `joueur present - la correction redonne ceux de la question servie`() {
+        val c = correction(choix = 2, enonce = question.enonce, choixTextes = question.choix)
+        assertEquals(LectureSalon.TexteQuestion(question.enonce, question.choix), LectureSalon.texte(c, question))
+    }
+
+    @Test
+    fun `la correction prime sur la question gardee`() {
+        val c = correction(choix = 2, enonce = "Corrigée ?", choixTextes = listOf("w", "x", "y", "z"))
+        assertEquals(LectureSalon.TexteQuestion("Corrigée ?", listOf("w", "x", "y", "z")), LectureSalon.texte(c, question))
+    }
+
+    @Test
+    fun `ancien serveur - repli sur la question deja recue, sinon rien`() {
+        val ancien = correction(choix = 2)
+        assertEquals(LectureSalon.TexteQuestion(question.enonce, question.choix), LectureSalon.texte(ancien, question))
+        assertNull(LectureSalon.texte(ancien, question = null))
+    }
+
+    @Test
+    fun `sans correction - la question servie, sans correction ni question rien`() {
+        assertEquals(LectureSalon.TexteQuestion(question.enonce, question.choix), LectureSalon.texte(null, question))
+        assertNull(LectureSalon.texte(null, null))
     }
 
     @Test
