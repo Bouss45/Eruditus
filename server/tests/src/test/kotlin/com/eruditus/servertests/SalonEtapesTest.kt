@@ -194,6 +194,12 @@ class SalonEtapesTest {
 
     @Test
     fun `T103 classement, departage et pendant la question`() {
+        // Comptes prêts d'avance : le classement final se lit bien avant la purge (2 s).
+        val c = Compte.creer(serveur, Compte.pseudoUnique("zz"))
+        val d = Compte.creer(serveur, Compte.pseudoUnique("AA"))
+        val e = Compte.creer(serveur, Compte.pseudoUnique("mm"))
+        val f = Compte.creer(serveur, Compte.pseudoUnique("bb"))
+        val g = Compte.creer(serveur, Compte.pseudoUnique("aa"))
         val s = serveur.salonDeDeux()
         attendreJusqua(s.horaire.debut + 30)
         assertEquals(200, s.hote.repondreSalon(s.id, 1, s.bonne).status)
@@ -211,11 +217,6 @@ class SalonEtapesTest {
         serveur.lister("eruditus_salon_reponses", "salon = '${s.id}'").forEach {
             assertEquals(204, serveur.su.delete("/api/collections/eruditus_salon_reponses/records/${it.str("id")}").status)
         }
-        val c = Compte.creer(serveur, Compte.pseudoUnique("zz"))
-        val d = Compte.creer(serveur, Compte.pseudoUnique("AA"))
-        val e = Compte.creer(serveur, Compte.pseudoUnique("mm"))
-        val f = Compte.creer(serveur, Compte.pseudoUnique("bb"))
-        val g = Compte.creer(serveur, Compte.pseudoUnique("aa"))
         listOf(c, d, e, f, g).forEach { membre(s.id, it) }
         ligneReponse(s.id, s.hote, 3, true, 900) // 1
         ligneReponse(s.id, c, 2, true, 500) // 2
@@ -271,7 +272,6 @@ class SalonEtapesTest {
     fun `T105 expiration a l'heure du serveur, purge apres la conservation`() {
         val attente = serveur.salonDeDeux(demarrer = false)
         val ferme = serveur.salonDeDeux(demarrer = false)
-        assertEquals(204, ferme.hote.quitterSalon(ferme.id).status)
         val joue = serveur.salonDeDeux()
         attendreJusqua(joue.horaire.debut + 30)
         assertEquals(200, joue.hote.questionSalon(joue.id).status)
@@ -288,9 +288,12 @@ class SalonEtapesTest {
 
         // Moins de 24 h (ici 2 s) après la fin : rien de supprimé.
         attendreJusqua(joue.horaire.fin + 30)
+        // Fermé maintenant : sa conservation part de la fermeture.
+        assertEquals(204, ferme.hote.quitterSalon(ferme.id).status)
+        val fermeLe = System.currentTimeMillis()
         serveur.purger()
         for (s in listOf(attente, ferme, joue)) assertEquals(1, serveur.compter("eruditus_salons", "id = '${s.id}'"))
-        attendreJusqua(joue.horaire.fin + 2_100)
+        attendreJusqua(maxOf(joue.horaire.fin, fermeLe) + 2_100)
         serveur.purger()
         for (s in listOf(attente, ferme, joue)) {
             assertEquals(0, serveur.compter("eruditus_salons", "id = '${s.id}'"))

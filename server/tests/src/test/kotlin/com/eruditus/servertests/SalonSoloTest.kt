@@ -123,12 +123,12 @@ class SalonSoloTest {
         val b = Compte.creer(serveur)
         val (partie, _) = a.jouerPartie { BanqueSalon.bonne(it) }
         fun instantane() = listOf(
-            a.moi().corps,
-            serveur.api.get("$racine/classement", a.jeton).corps,
-            serveur.api.get("$racine/classement/elo", a.jeton).corps,
-            serveur.api.get("$racine/historique", a.jeton).corps,
-            serveur.api.get("$racine/historique/$partie", a.jeton).corps,
-            serveur.api.get("$racine/elo/courbe", a.jeton).corps,
+            a.moi().json,
+            serveur.api.get("$racine/classement", a.jeton).json,
+            serveur.api.get("$racine/classement/elo", a.jeton).json,
+            serveur.api.get("$racine/historique", a.jeton).json,
+            serveur.api.get("$racine/historique/$partie", a.jeton).json,
+            serveur.api.get("$racine/elo/courbe", a.jeton).json,
         )
         val avant = instantane()
         val s = serveur.salonDeDeux(a, b)
