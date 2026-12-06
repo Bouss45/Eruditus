@@ -103,6 +103,27 @@ class ReglesDrapeauxTest {
     }
 
     @Test
+    fun `aucun maitrise, la place reservee n'est pas perdue, 10 drapeaux sans maitrise`() {
+        val pays = continent(12) // E0–E1 ratés, E2–E4 non maîtrisés, E5–E11 jamais vus
+        val progression = (0..1).associate { "E$it" to rate(it.toLong()) } +
+            (2..4).associate { "E$it" to enCours() }
+        for (graine in 0 until 20) {
+            val tires = tirage(pays, progression, graine)
+            assertEquals(10, tires.toSet().size)
+            assertTrue(tires.none { progression[it]?.maitrise == true })
+        }
+    }
+
+    @Test
+    fun `un seul non maitrise, complete par des maitrises jusqu'a 10`() {
+        val pays = continent(14) // E0 raté, E1–E13 maîtrisés, E13 le plus ancien
+        val progression = mapOf("E0" to rate(5)) + (1..13).associate { "E$it" to maitrise(vuLe = 1000L - it) }
+        for (graine in 0 until 20) {
+            assertEquals((listOf(0) + (5..13)).map { "E$it" }.toSet(), tirage(pays, progression, graine).toSet())
+        }
+    }
+
+    @Test
     fun `il manque des non maitrises, des maitrises completent, vus il y a le plus longtemps d'abord`() {
         val pays = continent(15) // E0–E2 ratés, E3–E4 non maîtrisés, E5–E14 maîtrisés
         val progression = (0..2).associate { "E$it" to rate(it.toLong()) } +
@@ -135,6 +156,34 @@ class ReglesDrapeauxTest {
         val ordres = (0 until 20).map { tirage(pays, emptyMap(), it) }
         assertTrue(ordres.all { it.toSet() == pays.map { p -> p.code }.toSet() })
         assertTrue(ordres.toSet().size > 1)
+    }
+
+    // Fin de session (D174)
+
+    @Test
+    fun `nouveaux maitrises, aucun`() {
+        val session = continent(3)
+        val avant = mapOf("E0" to Progres(1, 1, 1), "E1" to maitrise(1))
+        val apres = mapOf("E0" to Progres(2, 2, 9), "E1" to Progres(4, 4, 9), "E2" to Progres(1, 1, 9))
+        assertEquals(emptyList<Pays>(), ReglesDrapeaux.nouveauxMaitrises(session, avant, apres))
+    }
+
+    @Test
+    fun `nouveaux maitrises, un ou plusieurs, dans l'ordre de la session`() {
+        val session = continent(4)
+        val avant = mapOf("E1" to Progres(2, 2, 1), "E3" to Progres(2, 5, 1))
+        val un = avant + ("E1" to Progres(3, 3, 9))
+        assertEquals(listOf(session[1]), ReglesDrapeaux.nouveauxMaitrises(session, avant, un))
+        val deux = un + ("E3" to Progres(3, 6, 9))
+        assertEquals(listOf(session[1], session[3]), ReglesDrapeaux.nouveauxMaitrises(session, avant, deux))
+    }
+
+    @Test
+    fun `maitrise puis rate dans la session, absent`() {
+        val session = continent(2)
+        val avant = mapOf("E0" to Progres(5, 5, 1), "E1" to Progres(2, 2, 1))
+        val apres = mapOf("E0" to Progres(0, 6, 9), "E1" to Progres(3, 3, 9))
+        assertEquals(listOf(session[1]), ReglesDrapeaux.nouveauxMaitrises(session, avant, apres))
     }
 
     // Session (D170)

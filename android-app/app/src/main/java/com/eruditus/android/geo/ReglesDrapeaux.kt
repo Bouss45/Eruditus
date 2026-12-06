@@ -58,6 +58,13 @@ object ReglesDrapeaux {
         return retenus.shuffled(hasard)
     }
 
+    /**
+     * Les drapeaux de [session] passés à « maîtrisé » (D174), dans l'ordre de [session] : non
+     * maîtrisés [avant], maîtrisés [apres]. Un maîtrisé raté pendant la session n'y est pas.
+     */
+    fun nouveauxMaitrises(session: List<Pays>, avant: Map<String, Progres>, apres: Map<String, Progres>): List<Pays> =
+        session.filter { avant[it.code]?.maitrise != true && apres[it.code]?.maitrise == true }
+
     /** Une session de [region] (D170) : 10 drapeaux, chacun avec 3 leurres du même continent. */
     fun session(pays: List<Pays>, region: String, progression: Map<String, Progres>, hasard: Random): List<QuestionDrapeau> {
         val continent = pays.filter { it.region == region }
