@@ -46,7 +46,7 @@ REGIONS = {"002": "afrique", "019": "ameriques", "142": "asie", "150": "europe",
 LARGEUR, HAUTEUR = 960, 640
 
 SPARQL = """
-SELECT ?code ?pays ?nom ?nomMul ?membre ?cap ?capNom ?capNomMul ?capRang ?capFin ?drapeau ?drRang ?drFin WHERE {
+SELECT ?code ?pays ?nom ?nomMul ?membre ?sc ?cap ?capNom ?capNomMul ?capRang ?capFin ?sd ?drapeau ?drRang ?drFin WHERE {
   VALUES ?code { %s }
   ?pays wdt:P297 ?code .
   OPTIONAL { ?pays rdfs:label ?nom FILTER(LANG(?nom) = "fr") }
@@ -131,12 +131,13 @@ def lire_wikidata(bindings):
         e = elements.setdefault(v("code"), {}).setdefault(
             qid, {"nom": v("nom") or v("nomMul"), "membre": False, "capitales": {}, "drapeaux": {}})
         e["membre"] |= v("membre") is not None
+        # Une clé par déclaration : une même valeur revient dans des déclarations anciennes, terminées.
         if v("cap"):
-            e["capitales"][v("cap")] = {"rang": v("capRang").rsplit("#", 1)[1], "fin": v("capFin"),
+            e["capitales"][v("sc")] = {"rang": v("capRang").rsplit("#", 1)[1], "fin": v("capFin"),
                                         "valeur": v("capNom") or v("capNomMul")}
         if v("drapeau"):
             fichier = urllib.parse.unquote(v("drapeau").rsplit("/", 1)[1])
-            e["drapeaux"][fichier] = {"rang": v("drRang").rsplit("#", 1)[1], "fin": v("drFin"), "valeur": fichier}
+            e["drapeaux"][v("sd")] = {"rang": v("drRang").rsplit("#", 1)[1], "fin": v("drFin"), "valeur": fichier}
     return elements
 
 

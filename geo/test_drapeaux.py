@@ -1,6 +1,6 @@
 """Tests du choix des valeurs Wikidata de geo/drapeaux.py (spec/regles.md § 12.1).
 
-Depuis la racine du dépôt : python3 -m unittest discover -s geo
+Depuis la racine du dépôt : python3 -B -m unittest discover -s geo
 """
 import itertools
 import unittest
