@@ -3,7 +3,8 @@
 
 Lit geo/onu.txt (les 195 codes), geo/m49.csv (régions), geo/corrections.json (noms, capitales,
 précisions écrits à la main ; « wikidata » choisit l'élément quand un code en désigne plusieurs ;
-« drapeau » force un fichier de Commons, dont la licence est vérifiée comme les autres),
+« drapeau » force un fichier de Commons, dont la licence est vérifiée comme les autres ;
+« precisionDrapeau » ajoute une ligne sous la capitale à la correction),
 Wikidata (nom, capitales, drapeau P41) et Commons (licence et fichier de chaque drapeau). Écrit,
 seulement si tout est bon :
   android-app/app/src/main/assets/geo/pays.json
@@ -243,7 +244,8 @@ def main():
         region = REGIONS.get(m49.get(code, ""))
         if not region:
             erreurs.append(f"{code} ({nom}) : pas de région M49 parmi les 5 (« {m49.get(code)} »)")
-        pays.append({"code": code, "nom": nom, "capitale": capitale, "precision": precision, "region": region})
+        pays.append({"code": code, "nom": nom, "capitale": capitale, "precision": precision, "region": region,
+                     **({"precisionDrapeau": corr["precisionDrapeau"]} if "precisionDrapeau" in corr else {})})
     if erreurs:
         raise Echec("\n".join(erreurs))
 
@@ -301,7 +303,8 @@ def main():
                    f"https://www.wikidata.org, extraits le {extrait_le} ; quelques noms et capitales corrigés à la main.",
                    "", "Continents : table M49 de la Division de statistique de l'ONU.",
                    *commentaires(GEO / "m49.csv"), ""]
-        lignes = [json.dumps({k: p[k] for k in ("code", "nom", "capitale", "precision", "region")}, ensure_ascii=False)
+        lignes = [json.dumps({k: p[k] for k in ("code", "nom", "capitale", "precision", "region", "precisionDrapeau") if k in p},
+                             ensure_ascii=False)
                   for p in sorted(pays, key=lambda p: p["code"])]
         contenu = (f'{{\n  "version": 1,\n  "extraitLe": "{extrait_le}",\n  "pays": [\n    '
                    + ",\n    ".join(lignes) + "\n  ]\n}\n")
@@ -331,6 +334,10 @@ def main():
             print(f"  {p['code']} {p['nom']} : Capitale : "
                   + (f"{p['capitale']} ({p['precision']})" if p["capitale"] and p["precision"]
                      else p["capitale"] or p["precision"]))
+    print("\nPrécisions de drapeau :")
+    for p in pays:
+        if "precisionDrapeau" in p:
+            print(f"  {p['code']} {p['nom']} : {p['precisionDrapeau']}")
     print("\nLicences autres que le domaine public :")
     for p in pays:
         if p["_licence"] != "domaine public":

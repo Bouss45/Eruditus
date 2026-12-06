@@ -100,6 +100,12 @@ class DonneesGeoTest {
     }
 
     @Test
+    fun `precision du drapeau, pour l'Afghanistan seul`() {
+        val avecPrecision = pays.filter { it.containsKey("precisionDrapeau") }.associate { texte(it, "code") to texte(it, "precisionDrapeau") }
+        assertEquals(mapOf("AF" to "Drapeau des talibans, au pouvoir depuis 2021"), avecPrecision)
+    }
+
+    @Test
     fun `un WebP sans perte par pays, inscrit dans 960 x 640, aucun en trop`() {
         val attendus = pays.map { "${texte(it, "code")!!.lowercase()}.webp" }.toSet()
         val presents = drapeaux.list()?.toSet() ?: emptySet()
