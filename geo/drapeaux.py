@@ -2,7 +2,8 @@
 """Génère les données du mode Géographie (SPEC D166 – D181, spec/regles.md § 12.1).
 
 Lit geo/onu.txt (les 195 codes), geo/m49.csv (régions), geo/corrections.json (noms, capitales,
-précisions écrits à la main ; « wikidata » choisit l'élément quand un code en désigne plusieurs),
+précisions écrits à la main ; « wikidata » choisit l'élément quand un code en désigne plusieurs ;
+« drapeau » force un fichier de Commons, dont la licence est vérifiée comme les autres),
 Wikidata (nom, capitales, drapeau P41) et Commons (licence et fichier de chaque drapeau). Écrit,
 seulement si tout est bon :
   android-app/app/src/main/assets/geo/pays.json
@@ -197,7 +198,7 @@ def main():
 
     elements = lire_wikidata(json.loads(corps)["results"]["bindings"])
 
-    pays, fichiers, wikidata_noms = [], {}, {}
+    pays, fichiers, wikidata_noms, wikidata_drapeaux = [], {}, {}, {}
     for code in onu:
         corr = corrections.get(code, {})
         candidats = elements.get(code, {})
@@ -232,7 +233,8 @@ def main():
         if capitale is None and precision is None:
             erreurs.append(f"{code} ({nom}) : ni capitale ni précision")
 
-        drapeaux = retenues(e["drapeaux"])
+        wikidata_drapeaux[code] = retenues(e["drapeaux"])
+        drapeaux = [corr["drapeau"]] if "drapeau" in corr else wikidata_drapeaux[code]
         if len(drapeaux) != 1:
             erreurs.append(f"{code} ({nom}) : {len(drapeaux)} drapeaux retenus ({', '.join(drapeaux)})")
             continue
@@ -319,6 +321,10 @@ def main():
     for p in pays:
         if "nom" in corrections.get(p["code"], {}):
             print(f"  {p['code']} : {wikidata_noms[p['code']]} → {p['nom']}")
+    print("\nDrapeaux corrigés (Wikidata → corrigé) :")
+    for p in pays:
+        if "drapeau" in corrections.get(p["code"], {}):
+            print(f"  {p['code']} : {', '.join(wikidata_drapeaux[p['code']]) or 'aucun'} → {fichiers[p['code']]}")
     print("\nCapitales et précisions :")
     for p in pays:
         if p["precision"] is not None or "capitale" in corrections.get(p["code"], {}):
