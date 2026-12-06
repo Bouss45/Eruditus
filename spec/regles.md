@@ -733,7 +733,9 @@ n'y touche l'Elo, l'historique ou la banque du solo. Partie 1 : les drapeaux.
 
   `code` : ISO 3166-1 alpha-2 ; `nom` : nom usuel en français ; `region` : `afrique`,
   `ameriques`, `asie`, `europe` ou `oceanie` ; `capitale` et `precision` : texte ou `null`, jamais
-  les deux `null`.
+  les deux `null` ; `precisionDrapeau` : facultatif, absent pour presque tous les pays, texte
+  montré sur une ligne à part sous la capitale à la correction (Afghanistan : « Drapeau des
+  talibans, au pouvoir depuis 2021 »).
 - **Drapeaux** : `assets/geo/drapeaux/<code en minuscules>.webp`, un par pays, WebP sans perte
   inscrit dans 960 × 640 px, venu de Wikimedia Commons ; notice des sources dans
   `assets/licences/drapeaux.txt`.
@@ -749,20 +751,29 @@ n'y touche l'Elo, l'historique ou la banque du solo. Partie 1 : les drapeaux.
 
 **Le script** `geo/drapeaux.py`, lancé par le mainteneur seul (jamais en CI), écrit ces trois
 sorties, qui sont commitées. Il lit Wikidata (code, nom, capitales P36, fichier du drapeau P41),
-`geo/m49.csv` (région), `geo/onu.txt` (liste de référence) et `geo/corrections.json` (une entrée
-remplace toujours Wikidata pour son pays : nom, capitale, précision, drapeau). Pour P36 et P41, il
-prend chaque **déclaration** à part (une même valeur revient souvent dans d'anciennes déclarations
-terminées) : il écarte le rang déprécié et les déclarations qui ont une date de fin, garde les
-préférées s'il y en a, sinon les normales, puis en attend une seule valeur. Quand un code ISO désigne plusieurs éléments Wikidata, le script garde le membre de
-l'ONU ; la clé `wikidata` d'une entrée (« Q229 ») choisit l'élément sans ambiguïté, et sert pour
-Chypre (l'État et l'île), les Pays-Bas (le royaume et le pays constitutif) et le Danemark (le
-royaume et le Danemark propre). La clé `drapeau` d'une entrée force un fichier de Commons
-(« Flag of Switzerland.svg »), dont la licence est vérifiée comme celle des autres. Règle de toute
-correction de drapeau : le drapeau national qu'on connaît, celui que présente l'article de
-Wikipédia en français « Drapeau de <pays> » ; le rang préféré de Wikidata ne suffit pas (pavillon
-civil, revers, proportions particulières). Si ce fichier a une licence refusée, la correction prend
-le même dessin, aux mêmes proportions, dans un fichier de Commons à licence acceptée (Oman :
-« Flag of Oman 2026.svg », CC0, au lieu de « Flag of Oman.svg », sous OGL-om 1.0). Il **échoue**, sans rien écrire, si :
+`geo/m49.csv` (région), `geo/onu.txt` (liste de référence) et `geo/corrections.json`.
+
+- **Choix dans Wikidata** : pour P36 et P41, chaque **déclaration** compte à part (une même valeur
+  revient souvent dans d'anciennes déclarations terminées) ; le script écarte le rang déprécié et
+  les déclarations qui ont une date de fin, garde les préférées s'il y en a, sinon les normales,
+  puis attend une seule valeur. Quand un code ISO désigne plusieurs éléments, il garde le membre
+  de l'ONU.
+- **Corrections** (`geo/corrections.json`, écrit à la main et relu par le mainteneur) : une entrée
+  remplace toujours Wikidata pour son pays. Clés : `nom` ; `capitale` et `precision` ; `wikidata`,
+  l'élément à prendre (« Q229 »), pour Chypre (l'État et l'île), les Pays-Bas (le royaume et le
+  pays constitutif) et le Danemark (le royaume et le Danemark propre) ; `drapeau`, un fichier de
+  Commons (« Flag of Switzerland (Pantone).svg »), dont la licence est vérifiée comme celle des
+  autres ; `precisionDrapeau`, recopiée dans `pays.json`.
+- **Règle des drapeaux** : le drapeau national qu'on connaît, celui que présente l'article de
+  Wikipédia en français « Drapeau de <pays> » ; le rang préféré de Wikidata ne suffit pas
+  (pavillon civil, revers, proportions particulières). Si ce fichier a une licence refusée, la
+  correction prend le même dessin, aux mêmes proportions, dans un fichier de Commons à licence
+  acceptée (Oman : « Flag of Oman 2026.svg », CC0, au lieu de « Flag of Oman.svg », sous
+  OGL-om 1.0). Une `precisionDrapeau` dit ce que montre un drapeau contesté ; son texte est
+  confirmé par l'article de Wikipédia (Afghanistan : le drapeau des talibans, utilisé depuis la
+  prise de Kaboul le 15 août 2021).
+
+Il **échoue**, sans rien écrire, si :
 
 - il n'a pas exactement 195 pays, ou si leurs codes diffèrent de `geo/onu.txt` ;
 - un pays n'a pas de région dans `geo/m49.csv`, ou une région hors des 5 ;
@@ -771,7 +782,8 @@ le même dessin, aux mêmes proportions, dans un fichier de Commons à licence a
   `wikidata` ;
 - un drapeau manque, ou sa licence n'est ni domaine public, ni CC0, ni CC BY, ni CC BY-SA.
 
-Il liste ensuite toutes les précisions, tous les noms et tous les drapeaux corrigés, pour relecture.
+Il liste ensuite tous les noms et tous les drapeaux corrigés, et toutes les précisions (capitales
+et drapeaux), pour relecture.
 
 ### 12.2 Maîtrise (D172)
 
