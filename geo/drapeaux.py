@@ -117,6 +117,29 @@ def meilleures(declarations):
     return preferees or vivantes
 
 
+def retenues(declarations):
+    """Valeurs distinctes retenues par `meilleures`, triées : un seul élément attendu."""
+    return sorted({d["valeur"] for d in meilleures(declarations).values()}, key=str)
+
+
+def lire_wikidata(bindings):
+    """Réponse SPARQL → code → qid → élément (nom, membre de l'ONU, déclarations P36 et P41)."""
+    elements = {}
+    for r in bindings:
+        v = lambda cle: r[cle]["value"] if cle in r else None
+        qid = v("pays").rsplit("/", 1)[1]
+        e = elements.setdefault(v("code"), {}).setdefault(
+            qid, {"nom": v("nom") or v("nomMul"), "membre": False, "capitales": {}, "drapeaux": {}})
+        e["membre"] |= v("membre") is not None
+        if v("cap"):
+            e["capitales"][v("cap")] = {"rang": v("capRang").rsplit("#", 1)[1], "fin": v("capFin"),
+                                        "valeur": v("capNom") or v("capNomMul")}
+        if v("drapeau"):
+            fichier = urllib.parse.unquote(v("drapeau").rsplit("/", 1)[1])
+            e["drapeaux"][fichier] = {"rang": v("drRang").rsplit("#", 1)[1], "fin": v("drFin"), "valeur": fichier}
+    return elements
+
+
 def licence(meta):
     """Nom de la licence affiché dans la notice, ou None si elle n'est pas acceptée (D177)."""
     cle = meta.get("License", {}).get("value", "").lower()
@@ -171,19 +194,7 @@ def main():
     corps = telecharger(*requete, accept="application/sparql-results+json")
     extrait_le = datetime.datetime.fromtimestamp(cache_de(*requete).stat().st_mtime, datetime.UTC).date().isoformat()
 
-    elements = {}  # code → qid → élément
-    for r in json.loads(corps)["results"]["bindings"]:
-        v = lambda cle: r[cle]["value"] if cle in r else None
-        qid = v("pays").rsplit("/", 1)[1]
-        e = elements.setdefault(v("code"), {}).setdefault(
-            qid, {"nom": v("nom") or v("nomMul"), "membre": False, "capitales": {}, "drapeaux": {}})
-        e["membre"] |= v("membre") is not None
-        if v("cap"):
-            e["capitales"][v("cap")] = {"rang": v("capRang").rsplit("#", 1)[1], "fin": v("capFin"),
-                                        "nom": v("capNom") or v("capNomMul")}
-        if v("drapeau"):
-            fichier = urllib.parse.unquote(v("drapeau").rsplit("/", 1)[1])
-            e["drapeaux"][fichier] = {"rang": v("drRang").rsplit("#", 1)[1], "fin": v("drFin")}
+    elements = lire_wikidata(json.loads(corps)["results"]["bindings"])
 
     pays, fichiers, wikidata_noms = [], {}, {}
     for code in onu:
@@ -209,7 +220,7 @@ def main():
             erreurs.append(f"{code} : « precision » sans « capitale » dans geo/corrections.json")
             continue
         else:
-            caps = [c["nom"] for c in meilleures(e["capitales"]).values()]
+            caps = retenues(e["capitales"])
             if len(caps) != 1:
                 erreurs.append(f"{code} ({nom}) : {len(caps)} capitales ({', '.join(map(str, caps))}), "
                                "sans entrée dans geo/corrections.json")
@@ -220,7 +231,7 @@ def main():
         if capitale is None and precision is None:
             erreurs.append(f"{code} ({nom}) : ni capitale ni précision")
 
-        drapeaux = list(meilleures(e["drapeaux"]))
+        drapeaux = retenues(e["drapeaux"])
         if len(drapeaux) != 1:
             erreurs.append(f"{code} ({nom}) : {len(drapeaux)} drapeaux retenus ({', '.join(drapeaux)})")
             continue
