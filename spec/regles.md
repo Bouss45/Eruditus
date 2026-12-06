@@ -760,7 +760,9 @@ royaume et le Danemark propre). La clé `drapeau` d'une entrée force un fichier
 (« Flag of Switzerland.svg »), dont la licence est vérifiée comme celle des autres. Règle de toute
 correction de drapeau : le drapeau national qu'on connaît, celui que présente l'article de
 Wikipédia en français « Drapeau de <pays> » ; le rang préféré de Wikidata ne suffit pas (pavillon
-civil, revers, proportions particulières). Il **échoue**, sans rien écrire, si :
+civil, revers, proportions particulières). Si ce fichier a une licence refusée, la correction prend
+le même dessin, aux mêmes proportions, dans un fichier de Commons à licence acceptée (Oman :
+« Flag of Oman 2026.svg », CC0, au lieu de « Flag of Oman.svg », sous OGL-om 1.0). Il **échoue**, sans rien écrire, si :
 
 - il n'a pas exactement 195 pays, ou si leurs codes diffèrent de `geo/onu.txt` ;
 - un pays n'a pas de région dans `geo/m49.csv`, ou une région hors des 5 ;
