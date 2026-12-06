@@ -751,11 +751,16 @@ n'y touche l'Elo, l'historique ou la banque du solo. Partie 1 : les drapeaux.
 sorties, qui sont commitées. Il lit Wikidata (code, nom, capitales, fichier du drapeau P41 à sa
 valeur préférée), `geo/m49.csv` (région), `geo/onu.txt` (liste de référence) et
 `geo/corrections.json` (une entrée remplace toujours Wikidata pour son pays : nom, capitale,
-précision). Il **échoue**, sans rien écrire, si :
+précision). Quand un code ISO désigne plusieurs éléments Wikidata, le script garde le membre de
+l'ONU ; la clé `wikidata` d'une entrée (« Q229 ») choisit l'élément sans ambiguïté, et sert pour
+Chypre (l'État et l'île), les Pays-Bas (le royaume et le pays constitutif) et le Danemark (le
+royaume et le Danemark propre). Il **échoue**, sans rien écrire, si :
 
 - il n'a pas exactement 195 pays, ou si leurs codes diffèrent de `geo/onu.txt` ;
 - un pays n'a pas de région dans `geo/m49.csv`, ou une région hors des 5 ;
 - un pays n'a aucune capitale, ou en a plusieurs, sans entrée dans `geo/corrections.json` ;
+- un code désigne plusieurs éléments Wikidata, dont aucun ou plusieurs membres de l'ONU, sans clé
+  `wikidata` ;
 - un drapeau manque, ou sa licence n'est ni domaine public, ni CC0, ni CC BY, ni CC BY-SA.
 
 Il liste ensuite toutes les précisions et tous les noms corrigés, pour relecture.

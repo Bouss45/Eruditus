@@ -38,8 +38,8 @@ GEO = Path(__file__).resolve().parent
 ASSETS = GEO.parent / "android-app/app/src/main/assets"
 CACHE = GEO / ".cache"
 
-# Identifie le projet, rien sur la personne qui lance le script (SPEC D36).
-UA = "Eruditus-geo/1.0 (script de données du projet Eruditus, une seule passe ; Python urllib)"
+# Politique de Wikimedia : le projet et un contact, ici le dépôt public ; rien d'autre (SPEC D36).
+UA = "Eruditus-geo/1.0 (https://github.com/Bouss45/Eruditus) Python-urllib"
 PAUSE = 1.0  # secondes entre deux requêtes
 ESSAIS = 6
 REGIONS = {"002": "afrique", "019": "ameriques", "142": "asie", "150": "europe", "009": "oceanie"}
