@@ -2,7 +2,8 @@
 
 > Partie de la spec (`SPEC.md` § 2). **Dn** renvoie aux Décisions de `SPEC.md` § 3. Tout ce qui
 > compte (comptes, parties, réponses, scores) vit sur le serveur ; le téléphone ne garde que de
-> quoi rester connecté, le thème choisi et, en release, de quoi annoncer les nouvelles versions.
+> quoi rester connecté, le thème choisi, la progression du mode Géographie (D175) et, en release,
+> de quoi annoncer les nouvelles versions.
 
 ---
 
@@ -15,6 +16,7 @@
 | pseudo | l'afficher dès le démarrage | même fichier |
 | dates de la dernière vérification réussie et du dernier échec, dernière Release vue (version, APK, page), version ignorée | annoncer une nouvelle version sans interroger GitHub plus d'une fois toutes les 6 h (1 h après un échec), sans revenir sur « Plus tard » (D61 – D64) | `mises-a-jour.json`, release seulement |
 | thème : Système, Sombre ou Clair | l'appliquer dès le lancement, écran de démarrage compris (D77, D78) | `preferences.json` ; à partir d'Android 12, aussi le mode nuit de l'app gardé par Android |
+| progression du mode Géographie : pour chaque drapeau déjà vu, sa série de bonnes réponses, son nombre de vues, sa dernière vue | maîtrise et tirage des drapeaux, sans serveur (D172 – D175) | `geo-drapeaux.json` |
 
 - Un seul fichier, `session`, dans le stockage privé de l'app hors sauvegarde
   (`noBackupFilesDir`) : le JSON `{ version: 1, jeton, idJoueur, pseudo }`, chiffré (§ 2), écrit
@@ -34,6 +36,17 @@
   preview a le sien. À partir d'Android 12, le même choix est confié à Android
   (`UiModeManager.setApplicationNightMode`), qui le garde pour l'app et l'applique à l'écran de
   démarrage ; il est redonné à chaque lancement d'après le fichier, qui fait foi (D77).
+- `geo-drapeaux.json` (D175), dans `noBackupFilesDir`, en clair : rien de secret ni rien sur le
+  joueur, seulement des codes de pays et des nombres. `{ version: 1, drapeaux: { "MX": { serie,
+  vues, vuLe } } }` : `serie` (bonnes réponses d'affilée), `vues` (réponses données), `vuLe`
+  (date de la dernière, en millisecondes depuis 1970), entiers ; un drapeau jamais vu n'a pas
+  d'entrée. Écrit de façon atomique après chaque réponse (`regles.md` § 12.3). Absent : rien de
+  vu. Entrée d'un code absent de `pays.json` ou mal typée : ignorée, oubliée à l'écriture
+  suivante. Illisible ou d'une autre version : effacé, la progression repart de zéro. Dans les
+  trois builds ; la preview a le sien. Ni envoyé au serveur, ni synchronisé : perdu à la
+  désinstallation, accepté (D175).
+- Les données des pays (`assets/geo/pays.json`) et les drapeaux sont dans l'APK, en lecture
+  seule : rien n'est téléchargé (D176, D177).
 - **Le jeton ne part que là où il sert** (D30) : `auth-refresh` et les routes protégées. Jamais
   sur une route publique (`/info`, `/comptes`, `/comptes/recuperation`, `auth-with-password`) :
   depuis PocketBase 0.42.0, un jeton expiré y donne 401, et une reconnexion échouerait à cause
@@ -96,8 +109,10 @@ La session locale (fichier et contenu en mémoire) est effacée :
 - à tout 401 : jeton expiré, invalidé ou refusé (`ecrans.md` § 1.2) ;
 - quand le fichier ou sa clé est illisible (§ 1, § 2).
 
-`mises-a-jour.json` et `preferences.json` ne sont pas liés au compte : ils restent à la
-déconnexion et à la suppression du compte, et ne sont effacés que s'ils sont illisibles (§ 1). Un
+`mises-a-jour.json`, `preferences.json` et `geo-drapeaux.json` ne sont pas liés au compte : ils
+restent à la déconnexion et à la suppression du compte, et ne sont effacés que s'ils sont
+illisibles (§ 1). Un autre compte connecté sur le même téléphone voit donc la même progression
+de Géographie (D175). Un
 changement de pseudo ou de mot de passe réécrit la session (pseudo, ou jeton neuf, D79, D81) sans
 rien effacer.
 

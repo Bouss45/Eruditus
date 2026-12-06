@@ -26,7 +26,8 @@
 
 Eruditus (« érudit » en latin) est une app Android native de culture générale **en ligne** : on
 joue avec un compte, le serveur pose les questions, vérifie les réponses et compte les points,
-et un classement compare les joueurs.
+et un classement compare les joueurs. Seule exception : le mode Géographie, pour apprendre, sans
+serveur (D166).
 
 ### 1.2 Périmètre de la v1 : un squelette
 
@@ -48,6 +49,11 @@ le contenu (D1) :
 **Mode en ligne** (D139 – D160, spécifié, à coder) : des salons privés en direct, rejoints par un
 code ; tous les joueurs du salon voient la même question en même temps, avec un chrono commun et
 un classement du salon ; les points de salon n'ont aucun effet sur le solo.
+
+**Mode Géographie** (D166 – D181, spécifié, à coder) : apprendre les drapeaux des 195 pays,
+continent par continent, en sessions de 10 drapeaux à 4 choix ; sans serveur, sans Elo, sans
+classement, sans chrono. La progression vit sur le téléphone. Partie 1 : les drapeaux ; la carte
+viendra en partie 2.
 
 **Hors périmètre** : e-mail, réseaux sociaux, amis, chat, salons publics (jamais, D139), badges,
 séries, notifications, IA, achats. L'app de culture générale complète (session du jour, thèmes, révision
@@ -79,7 +85,7 @@ serveur est installé, sécurisé et en service hors du dépôt ; son installati
 | fichier | contenu | à lire pour |
 |---|---|---|
 | [`spec/ecrans.md`](spec/ecrans.md) | navigation, aiguillage au démarrage, chaque écran, textes, messages d'erreur | toute interface |
-| [`spec/regles.md`](spec/regles.md) | compte, partie, score, classement, version minimale, nouvelles versions | toute logique de compte, de jeu ou de mise à jour |
+| [`spec/regles.md`](spec/regles.md) | compte, partie, score, classement, version minimale, nouvelles versions, Géographie | toute logique de compte, de jeu, de mise à jour ou de Géographie |
 | [`spec/serveur.md`](spec/serveur.md) | instance, collections, règles d'accès, réglages, routes, **sécurité de l'API**, tentatives de triche, banque de questions, mise à jour du serveur, tests serveur | tout ce qui touche `server/` ou un appel réseau |
 | [`spec/donnees.md`](spec/donnees.md) | ce que le téléphone garde, comment il le protège et l'efface | stockage local, session |
 | [`spec/publication.md`](spec/publication.md) | vérification des PR, Releases, notes de version, secrets, ordre serveur puis app | `.github/`, `release-notes`, déploiement |
@@ -99,11 +105,11 @@ du compte (20 novembre 2026) ; D61 – D64 : étape Mises à jour (20 novembre 2
 étape Partie (20 novembre 2026) ; D71 – D75 : étape Classement (21 novembre 2026) ; D76 – D84 :
 étape Paramètres (21 novembre 2026) ; D85 – D95 : étape Avis (21 novembre 2026) ; D96 – D101 :
 étape Contenu sourcé (22 novembre 2026) ; D102 – D113 : étape Elo du solo, spec seule
-(22 novembre 2026) ; D114 : déploiement direct (22 novembre 2026) ; D115 – D117 : étape Elo, écrans (22 novembre 2026) ; D118 – D124 : étape Signalement d'une question (22 novembre 2026) ; D125 – D138 : étape Enjeu et historique, spec seule (22 novembre 2026) ; D139 – D160 : étape Mode en ligne, spec seule (29 novembre 2026) ; D161 – D165 : étape Version des salons, spec seule (29 novembre 2026).
+(22 novembre 2026) ; D114 : déploiement direct (22 novembre 2026) ; D115 – D117 : étape Elo, écrans (22 novembre 2026) ; D118 – D124 : étape Signalement d'une question (22 novembre 2026) ; D125 – D138 : étape Enjeu et historique, spec seule (22 novembre 2026) ; D139 – D160 : étape Mode en ligne, spec seule (29 novembre 2026) ; D161 – D165 : étape Version des salons, spec seule (29 novembre 2026) ; D166 – D181 : étape Géographie, drapeaux, spec seule (6 décembre 2026).
 
 | n° | Sujet | Décision | Où |
 |---|---|---|---|
-| D1 | Périmètre v1 | Squelette en ligne : compte, partie test, classement. Hors périmètre : e-mail, réseaux sociaux, amis, chat, multijoueur en direct, badges, séries, notifications, IA, achats. L'app complète va dans Évolutions. | § 1.2, § 5 |
+| D1 | Périmètre v1 | Squelette en ligne : compte, partie test, classement. Hors périmètre : e-mail, réseaux sociaux, amis, chat, multijoueur en direct, badges, séries, notifications, IA, achats. L'app complète va dans Évolutions. Exception sans serveur : le mode Géographie (D166). | § 1.2, § 5 |
 | D2 | Identité | `com.eruditus.android`, « Eruditus », minSdk 26, compile/targetSdk 37, portrait, français seul ; Kotlin, Compose, Material 3 ; Releases GitHub `v1.0.<n>` (versionCode 1000 + n) suivies par Obtainium. | § 1.4 |
 | D3 | Serveur | PocketBase **0.42.3** (conteneur Docker derrière un proxy HTTPS) sur un VPS, dont l'adresse n'est pas écrite dans le dépôt (D36). Depuis le 26-10-2026, PocketBase publie sur ganigeorgiev.com (dépôt GitHub archivé à la v0.40.6, qui n'est pas la dernière version). Le dépôt épingle la même version (zip et SHA-256) pour les tests ; une montée de version est une nouvelle décision. | serveur § 1 |
 | D4 | Contenu de `server/` | Migrations, hooks, tests serveur, `deploy.sh`, `questions.sh` (et `commun.sh`, leur code commun). Installation (outil de gestion des conteneurs, proxy HTTPS), sauvegardes régulières et superutilisateurs : hors dépôt (`deploy.sh` n'archive qu'avant chaque déploiement, D38). | serveur § 1, § 2 |
@@ -268,6 +274,22 @@ du compte (20 novembre 2026) ; D61 – D64 : étape Mises à jour (20 novembre 2
 | D163 | App sous le minimum des salons | À l'ouverture de Jouer à plusieurs, avant `GET /salons/actuel`, l'app compare son versionCode (D164) à `versionMinimaleSalons`, lu par `/info` au démarrage et gardé en mémoire (D158 ; absent → 1000). Plus petit, ou `version_trop_ancienne` reçu sur n'importe quelle route de salon : Jouer à plusieurs montre « Mets à jour Eruditus pour jouer à plusieurs. » et « Mettre à jour » (D63) ; le retour mène à l'Accueil ; l'app cesse d'interroger le salon et n'envoie rien d'autre (« Quitter » serait refusé). Le compte reste membre jusqu'à la fin ou l'expiration du salon, ou jusqu'au prochain salon après la mise à jour (D144). Le solo reste jouable. Les v1.0.14 et v1.0.15 affichent leur message générique (« Une erreur est survenue. Réessaie. ») : limite connue, acceptée. | écrans § 15, § 18.1 |
 | D164 | Version déclarée par les builds locaux | Avec `-Pnumero` (Releases de la CI), l'en-tête et la comparaison de D163 utilisent le versionCode (D45). Sans numéro (debug, preview, build local, versionCode 1000), ils utilisent **999 999 999** : un build local sort du code courant, il n'est jamais en retard sur le serveur ; il reste donc utilisable avec le vrai serveur quand le minimum dépasse 1000. Le versionCode lui-même ne change pas (D45). Limite : un build local fait depuis un vieux checkout passe aussi ; seul le mainteneur en fait. Écartée : la valeur du dernier tag `v1.0.<n>` lue par git au build (dépend de git et des tags, casse dans un clone superficiel). | § 1.4 |
 | D165 | Compatibilité et découpage | Ajouts seulement (D22) : un champ de `/info`, un en-tête lu, un code d'erreur, une variable de test. À 1000, rien n'est bloqué au déploiement (D51) : l'ancienne app, sans en-tête, vaut 1000. T113 – T116 (serveur § 7). Un sujet `feat/version-salons`, à la suite des trois de D160 et avant le sujet 2 : une branche et une PR, en deux sessions, comme D160 : d'abord le serveur, déployé depuis la branche (D51) ; puis l'app, dans une nouvelle session, sur la même branche. | § 4.2, serveur § 6.6 |
+| D166 | Mode Géographie | But : apprendre. Mode à part, sans Elo, sans classement, sans chrono, sans serveur. Il ne touche ni à l'Elo, ni à l'historique, ni à la banque du solo : aucune route, aucune collection, aucune requête. **Amende D1** : seule exception au « tout en ligne ». D8 ne s'y applique pas : rien n'y est compté ni comparé entre joueurs, la réponse est vérifiée sur le téléphone. **Précise D7** : « jamais de bonne réponse dans le dépôt ni dans l'app » vaut pour la banque du solo et des salons ; les pays, leurs drapeaux et leurs capitales sont des données publiques, embarquées (D176). Partie 1 : les drapeaux ; partie 2 : la carte, plus tard. | § 1.2, règles § 12 |
+| D167 | Pays | 195 : les 193 membres de l'ONU et les 2 États observateurs (Saint-Siège, Palestine). Rien d'autre : ni territoire, ni État non membre. | règles § 12.1 |
+| D168 | Continents | Régions M49 de l'ONU : Afrique, Amériques, Asie, Europe, Océanie, dans cet ordre (clés `afrique`, `ameriques`, `asie`, `europe`, `oceanie`). Les cas limites suivent la source (Chypre, la Turquie et l'Arménie en Asie ; la Russie en Europe). Source : la table M49 de la Division de statistique de l'ONU, copiée dans le dépôt (`geo/m49.csv`), avec sa source et sa date dans la notice (D177) ; Wikidata n'a pas de rattachement fiable d'un pays à sa région M49. | règles § 12.1 |
+| D169 | Écran Géographie | Gabarit Liste. En tête, `Statistiques` « Drapeaux maîtrisés » : « 120/195 ». Puis une `ListeGroupee` « Drapeaux par continent » : une `LigneAction` avec valeur par continent (« Europe », « 32/48 »), qui lance une session de ce continent. Compteurs relus à chaque retour sur l'écran. | écrans § 19.1 |
+| D170 | Session | 10 drapeaux du continent choisi, QCM à 4 noms de pays, les 3 mauvaises réponses tirées au hasard parmi les autres pays du même continent. Un drapeau ne revient pas dans la même session ; l'ordre des 4 noms est tiré au hasard. Gabarit Partie sans `Chrono` ni ligne d'enjeu : `BarreHaut` partie « Drapeau 3/10 », sans secondes ; `Drapeau` ; « Quel est ce pays ? » ; 4 `ChoixReponse`. Mêmes mouvements et vibrations que la Partie (Confirm, Reject). Chaque réponse est gardée aussitôt (D175) : fermer ou le retour système ramène à Géographie, sans boîte. | règles § 12.3, écrans § 19.2 |
+| D171 | Correction | Verdict, nom du pays, capitale : `LigneResultat` « Bonne réponse ! » ou « Mauvaise réponse. », détail « Mexique · Capitale : Mexico ». Pays à plusieurs capitales : la capitale officielle selon la source, avec une courte précision. Capitale contestée (Israël, Palestine) : aucune capitale, « Capitale : statut contesté ». Pays sans capitale officielle (Nauru, Suisse…) : la précision le dit (« ville fédérale », « pas de capitale officielle »). Précisions et capitales corrigées écrites à la main dans `geo/corrections.json`, dont une entrée remplace toujours Wikidata pour ce pays ; le script échoue pour un pays à zéro capitale, ou à plusieurs capitales sans entrée, et liste toutes les précisions pour relecture (D176). | règles § 12.1, écrans § 19.2 |
+| D172 | Maîtrise | Maîtrisé = 3 bonnes réponses d'affilée ; une erreur remet le compte à 0. Un drapeau maîtrisé redevient donc non maîtrisé à sa première erreur, en révision comprise, et le compteur baisse. | règles § 12.2 |
+| D173 | Tirage | D'abord les drapeaux ratés récemment, puis les jamais vus, puis les non maîtrisés ; environ 1 sur 10 pris parmi les maîtrisés : exactement une place de la session, au maîtrisé vu il y a le plus longtemps, quand il y en a un ; s'il manque des drapeaux non maîtrisés, des maîtrisés complètent la session, dans le même ordre. Raté = déjà vu avec une série à 0 (sa dernière réponse est fausse), du plus récent au plus ancien. Si tout le continent est maîtrisé : session de révision, les moins revus d'abord (le moins de vues, puis vus il y a le plus longtemps). À égalité, au hasard (graine fixée dans les tests). Les 10 retenus sont ensuite montrés dans un ordre tiré au hasard. | règles § 12.3 |
+| D174 | Fin de session | Score sur 10, drapeaux nouvellement maîtrisés, compteur. Gabarit Information : « 7 bonnes réponses sur 10 » ; « Nouveaux drapeaux maîtrisés : Espagne, Mexique. » (absent s'il n'y en a pas) ; « Europe : 33/48 drapeaux maîtrisés. ». « Rejouer » (principal) : une nouvelle session du même continent, qui remplace la Fin de session ; « Continents » (secondaire) et le retour système : Géographie. | écrans § 19.3 |
+| D175 | Progression | Gardée sur le téléphone seulement, perdue à la désinstallation : accepté. `geo-drapeaux.json` dans `noBackupFilesDir`, en clair (rien de secret ni rien sur le joueur), écrit de façon atomique après chaque réponse, comme `preferences.json` (D78) : `{ version: 1, drapeaux: { "MX": { serie, vues, vuLe } } }`. Absent : rien de vu. Entrée d'un code inconnu ou mal typée : ignorée, oubliée à l'écriture suivante. Illisible ou d'une autre version : effacé, tout repart de zéro. Liée à aucun compte : elle reste à la déconnexion et à la suppression du compte, et un autre compte sur le même téléphone voit la même progression. Ni synchronisée ni sauvegardée (D26, sauvegarde Android exclue). | données § 1, § 5 |
+| D176 | Données | Fichier embarqué `assets/geo/pays.json`, généré par un script versionné, `geo/drapeaux.py` (Python 3, bibliothèque standard seule, avec `rsvg-convert` et ImageMagick), lancé par le mainteneur seul, jamais en CI ; ses sorties sont commitées. Depuis Wikidata (CC0) : code ISO 3166-1 alpha-2, nom usuel en français, capitale(s), fichier du drapeau (P41, valeur préférée) ; la région depuis `geo/m49.csv` (D168) ; la date d'extraction. `geo/onu.txt` : liste de référence des 195 codes, source et date en tête. `geo/corrections.json` : noms usuels, capitales et précisions écrits à la main (D171). Le script vérifie qu'il y a exactement 195 entrées, conformes à la liste de l'ONU, et échoue aussi pour : pays sans région M49, zéro capitale, plusieurs capitales sans correction, drapeau manquant, licence refusée (D177). Il liste toutes les précisions et tous les noms corrigés, pour relecture. Format : `{ version: 1, extraitLe, pays: [{ code, nom, capitale, precision, region }] }`, `capitale` et `precision` pouvant être `null` ; lu avec kotlinx-serialization, déjà dans l'app. | règles § 12.1 |
+| D177 | Drapeaux | Images embarquées venant de Wikimedia Commons : WebP sans perte, inscrites dans 960 × 640 px, `assets/geo/drapeaux/<code>.webp` (code en minuscules). Licence vérifiée fichier par fichier par le script (API de Commons) : domaine public, CC0, CC BY, CC BY-SA ; toute autre fait échouer le script. Notice des sources générée dans `assets/licences/drapeaux.txt`, embarquée avec celles des polices : pour chaque drapeau, fichier Commons, auteur, licence, adresse, « converti en WebP » ; puis Wikidata (CC0, date d'extraction) et la table M49 (source, date). Écarté : le vecteur Android. Essai sur 5 drapeaux complexes (Mexique, Espagne, Brésil, Sri Lanka, Bhoutan) : 3 faux après conversion (aigle du Mexique taché de noir, couronne espagnole noire, étoiles du Brésil disparues), jusqu'à 180 Ko de XML. Poids estimé : environ +2 Mo dans l'APK (2,1 Mo en v1.0.16). | règles § 12.1 |
+| D178 | Accessibilité | 48 dp, texte à 200 %, TalkBack lit « Drapeau à identifier », jamais le nom du pays avant la réponse ; après la réponse, « Drapeau : Mexique », sans préposition (elle varie selon le pays, et aucune donnée n'est saisie à la main pour ça). À 200 %, le drapeau rétrécit, 96 dp de haut au moins, pour que les 4 choix restent visibles pendant la question sans qu'il sorte de l'écran ; à la correction, défilement comme la Partie (D70). | écrans § 19.2 |
+| D179 | Entrée et composant | **Amende D136 et D157** (« rien d'autre sur l'Accueil ») : un `Lien` « Géographie » sous « Historique » (12), qui empile l'écran Géographie ; « Jouer » reste la seule action mise en avant. La Session s'empile sur Géographie, la Fin de session la remplace, « Rejouer » remplace la Fin de session par une Session. Nouveau composant `Drapeau` (aucun n'affiche d'image) : image ajustée sans déformation, sur `surface` avec un contour `separateur`, pour qu'un drapeau blanc reste visible en thème clair ; `@Preview` sombre et clair, dans `DESIGN.md`. Tout le reste est réutilisé. Aucun accès réseau ni permission de plus (D26 inchangée). Maquettes dans Claude Design avant les écrans. | écrans § 1, § 8, § 19, `DESIGN.md` § 7 |
+| D180 | Tests JVM | Écrits avant le code. Maîtrise (D172). Tirage (D173) : chaque catégorie dans l'ordre, la place du maîtrisé, le complément par des maîtrisés, la révision, aucun doublon, 3 leurres du même continent et distincts de la bonne réponse. Intégrité des données : 195 pays, codes uniques, un drapeau par pays et aucun en trop, 5 régions, au moins 4 pays par région, une capitale ou une précision pour chaque pays. Fichier de progression (D175) : absent, lu, écrit, illisible, autre version, code inconnu. Texte de la capitale dans chaque cas de D171. | règles § 12 |
+| D181 | Hors périmètre et découpage | Hors périmètre : la carte (partie 2), les questions sur les capitales, la synchronisation, les salons. Limite : l'Accueil demande le réseau (aiguillage, § 1.2 des écrans), donc pas de Géographie sans connexion. Un sujet `feat/geo-drapeaux`, une branche et une PR, en sous-étapes : 1 données (script, tests d'intégrité, relecture des noms et des précisions) ; 2 logique (maîtrise, tirage, progression) ; 3 Claude Design ; 4 écrans ; 5 test sur le téléphone. Serveur inchangé : rien à déployer avant le merge (D51). | § 4.2 |
 
 ---
 
@@ -302,6 +324,7 @@ du compte (20 novembre 2026) ; D61 – D64 : étape Mises à jour (20 novembre 2
 
 | Mode en ligne, spec | spec seule, ni code, ni test, ni migration : salons privés en direct par code, horaire fixé par le serveur au démarrage et interrogé par l'app (pas de temps réel), chrono commun calé sur l'heure du serveur, points 1 à 3 selon le niveau, correction commune et classement du salon, table durable des vues en salon ; une question vue en salon est sans effet sur l'Elo du solo, et les réponses en salon ne bougent jamais la difficulté ; T82 – T111 ; D139 – D160 ; trois sujets, `feat/salon-essai` d'abord (29 novembre 2026) | `SPEC.md`, `spec/` |
 | Version des salons, spec | spec seule, ni code, ni test : `versionMinimaleSalons` dans `/info` (1000 au départ), en-tête `X-Eruditus-Version` sur toutes les requêtes de l'app, lu par les seules routes de salon, refus `version_trop_ancienne` sans effet de bord, « Mets à jour Eruditus pour jouer à plusieurs. », builds locaux à 999 999 999 ; le solo n'est jamais bloqué ; T113 – T116 ; D161 – D165 (29 novembre 2026) | `SPEC.md`, `spec/` |
+| Géographie, drapeaux, spec | spec seule, ni code ni test : mode à part, sans serveur, pour apprendre les drapeaux des 195 pays (193 membres de l'ONU et 2 observateurs) par région M49, sessions de 10 à 4 choix, maîtrise à 3 bonnes réponses d'affilée, tirage des ratés d'abord, progression sur le téléphone ; données tirées de Wikidata et de la table M49 par un script versionné, drapeaux de Wikimedia Commons en WebP sans perte (essai vectoriel écarté : 3 drapeaux complexes sur 5 faux) ; `Lien` « Géographie » sur l'Accueil, composant `Drapeau` ; D166 – D181 (6 décembre 2026) | `SPEC.md`, `spec/`, `DESIGN.md`, `CLAUDE.md` |
 
 Le serveur est en ligne, avec la banque initiale ; l'app s'ouvre sur l'aiguillage et les écrans du
 compte, dans les trois builds, et l'on joue, consulte le classement, règle son compte et le thème et envoie un avis depuis l'Accueil ; la correction montre l'explication et la source des questions qui en ont ; le catalogue a sa propre icône en debug et preview ; la release
@@ -382,6 +405,24 @@ dans les Évolutions (§ 5).
     `exclure`, plusieurs questions, classement pendant la partie ; T107, T108.
 11. **Signaler en salon** (sujet 3, `feat/salon-signalement`, D153) : route et `Lien` sur la
     correction commune ; T109.
+12. **Géographie, drapeaux** (`feat/geo-drapeaux`, D166 – D181) : une branche et une PR, en
+    sous-étapes. **1 Données** : tests d'intégrité (D180), puis `geo/drapeaux.py`, `geo/onu.txt`,
+    `geo/m49.csv` et `geo/corrections.json` ; le mainteneur lance le script ; `pays.json`, les
+    195 WebP et la notice sont commités, après relecture des noms et des précisions de capitale
+    listés par le script. **2 Logique** : tests JVM d'abord ; lecture de `pays.json`, maîtrise,
+    tirage, `geo-drapeaux.json`. **3 Claude Design**, sombre, clair et 200 % pour chaque cadre,
+    textes de `spec/ecrans.md` § 19 :
+    - **Accueil** avec le `Lien` « Géographie » sous « Historique ».
+    - **Géographie** : au départ (0/195), en cours, tout maîtrisé.
+    - **Session** : question, bonne réponse, mauvaise réponse ; capitale simple, avec précision,
+      « statut contesté » ; drapeau carré (Suisse), très allongé (Qatar), non rectangulaire
+      (Népal), blanc en thème clair (Japon).
+    - **Fin de session** : avec des drapeaux nouvellement maîtrisés, sans, révision.
+    - **Neuf** : le composant `Drapeau` ; tout le reste est réutilisé (`DESIGN.md` § 7).
+
+    **4 Écrans** : `Drapeau` (aperçus, `DESIGN.md`), Géographie, Session, Fin de session, `Lien`
+    sur l'Accueil ; aperçus sombre, clair et 200 %. **5 Téléphone** : TalkBack, 200 %, vibrations,
+    puis la PR. Serveur inchangé.
 
 ### 4.3 Écarts connus
 
@@ -474,3 +515,11 @@ Après le squelette, chacune avec ses décisions (effet sur le score D17 et le c
 - **Salons : temps prolongé** (accessibilité) : 10 s de correction et 20 s de question sont courts
   avec TalkBack (§ 6.7 du serveur).
 - **Jamais** : salons publics, liste de salons, recherche de partenaires (D139).
+- **Géographie, partie 2 : la carte** (D166, D181).
+- **Géographie : questions sur les capitales** (D181) ; les données ont déjà la capitale.
+- **Géographie : progression synchronisée** avec le compte, gardée après une désinstallation
+  (D175).
+- **Géographie sans connexion** : y entrer depuis Pas de connexion, puisque le mode n'a pas
+  besoin du serveur (D181).
+- **Géographie : leurres proches**, des drapeaux qui se ressemblent (Australie et Nouvelle-Zélande,
+  Mali et Guinée) ; en v1, les leurres sont tirés au hasard dans le continent (D170).

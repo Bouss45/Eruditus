@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 Eruditus (« érudit » en latin) : app Android native de culture générale **en ligne** (comptes,
-parties, classement). La v1 est un squelette : compte, partie test, classement. Périmètre et
-décisions : `SPEC.md`.
+parties, classement). La v1 est un squelette : compte, partie test, classement. Seule exception
+au « tout en ligne » : le mode Géographie, sans serveur (D166). Périmètre et décisions : `SPEC.md`.
 
 ## Identité
 
@@ -26,6 +26,9 @@ décisions : `SPEC.md`.
   `main` qui touche l'app) ; `android-app/release-notes/` : leurs notes de version.
 - `server/deploy.sh`, `server/questions.sh` : déploiement et import de la banque de questions,
   lancés par le mainteneur seul.
+- `geo/` : script `drapeaux.py` et ses entrées (`onu.txt`, `m49.csv`, `corrections.json`), qui
+  génèrent les pays et les drapeaux du mode Géographie dans `android-app/app/src/main/assets/`
+  (D176, D177) ; lancé par le mainteneur seul, sorties commitées.
 - `SPEC.md`, `spec/` : la spec. `DESIGN.md` : l'apparence (direction B · Glacier) ;
   `design/claude-design/` : l'export Claude Design ; `design/icone/` : les SVG de l'icône.
 
@@ -44,7 +47,8 @@ dans ces deux builds, et tous les aperçus `@Preview` sont dans `app/src/catalog
 `DESIGN.md` § 12). Ces deux builds parlent au vrai serveur : leurs comptes sont de vrais comptes
 (D59).
 
-Ne jamais lancer `server/deploy.sh` ni `server/questions.sh` sans demande explicite.
+Ne jamais lancer `server/deploy.sh`, `server/questions.sh` ni `geo/drapeaux.py` sans demande
+explicite.
 
 ## Méthode
 
@@ -76,7 +80,8 @@ Détail et liste des tentatives de triche : `spec/serveur.md` § 6 et § 7.
   une route des hooks qui valide ses entrées ; champs sensibles `hidden`. Les routes acceptent
   seulement un jeton de `eruditus_joueurs`.
 - Dépôt public : jamais d'identifiant de superutilisateur, de secret ni de bonne réponse dans le
-  dépôt ou l'app ; la banque de questions vit hors dépôt.
+  dépôt ou l'app ; la banque de questions vit hors dépôt. Exception : les pays, drapeaux et
+  capitales du mode Géographie, données publiques embarquées dans l'app (D166).
 - Sur GitHub, dépôt privé compris : seulement ce qui sert au projet. Rien sur le mainteneur ni sur
   son installation (adresse du serveur, outils, chemins, comptes, prénom, exemples tirés de sa
   vie) ; ces détails restent dans `server/deploy.env`, local (D36).
@@ -92,7 +97,7 @@ Détail et liste des tentatives de triche : `spec/serveur.md` § 6 et § 7.
 Lire seulement le fichier du sujet :
 - `SPEC.md` : vue d'ensemble, Décisions, État d'avancement, Évolutions et pistes.
 - `spec/ecrans.md` : écrans, navigation, textes et messages d'erreur.
-- `spec/regles.md` : compte, partie, score, classement, version minimale.
+- `spec/regles.md` : compte, partie, score, classement, version minimale, Géographie.
 - `spec/serveur.md` : instance, collections, règles d'accès, routes, sécurité, triches,
   questions, mise à jour du serveur, tests serveur.
 - `spec/donnees.md` : ce que le téléphone garde, et comment il l'efface.

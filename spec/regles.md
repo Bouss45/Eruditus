@@ -1,4 +1,4 @@
-# Règles : compte, partie, score, classement, nouvelles versions, avis, Elo, historique, salons
+# Règles : compte, partie, score, classement, nouvelles versions, avis, Elo, historique, salons, géographie
 
 > Partie de la spec (`SPEC.md` § 2). **Dn** renvoie aux Décisions de `SPEC.md` § 3. Les routes
 > citées sont détaillées dans `serveur.md` § 5.
@@ -707,3 +707,98 @@ découle :
   reçoit l'énoncé ou la correction). En solo, ces questions sont servies sans effet sur l'Elo
   (§ 8.4) ; elles ne comptent pas comme « déjà servies » pour le tirage du solo.
 - Les réponses en salon ne bougent jamais la difficulté des questions (§ 8.6).
+
+---
+
+## 12. Géographie : drapeaux (D166 – D181)
+
+Mode à part, pour apprendre : sans serveur, sans Elo, sans classement, sans chrono (D166). Ces
+règles sont appliquées **par l'app**, sur le téléphone ; rien n'est envoyé au serveur, et rien
+n'y touche l'Elo, l'historique ou la banque du solo. Partie 1 : les drapeaux.
+
+### 12.1 Pays et données (D167, D168, D171, D176, D177)
+
+- **195 pays** : les 193 membres de l'ONU et les 2 États observateurs (Saint-Siège, Palestine).
+  Rien d'autre.
+- **5 continents** : les régions M49 de l'ONU, Afrique, Amériques, Asie, Europe, Océanie, dans cet
+  ordre. Les cas limites suivent la source, la table M49 de la Division de statistique de l'ONU
+  copiée dans le dépôt.
+- **Fichier embarqué** `assets/geo/pays.json`, jamais écrit par l'app :
+
+  ```json
+  { "version": 1, "extraitLe": "2026-12-06",
+    "pays": [ { "code": "MX", "nom": "Mexique", "capitale": "Mexico", "precision": null,
+                "region": "ameriques" } ] }
+  ```
+
+  `code` : ISO 3166-1 alpha-2 ; `nom` : nom usuel en français ; `region` : `afrique`,
+  `ameriques`, `asie`, `europe` ou `oceanie` ; `capitale` et `precision` : texte ou `null`, jamais
+  les deux `null`.
+- **Drapeaux** : `assets/geo/drapeaux/<code en minuscules>.webp`, un par pays, WebP sans perte
+  inscrit dans 960 × 640 px, venu de Wikimedia Commons ; notice des sources dans
+  `assets/licences/drapeaux.txt`.
+- **Capitale à la correction** (D171) :
+
+  | cas | `capitale` | `precision` | texte |
+  |---|---|---|---|
+  | une capitale | « Mexico » | `null` | « Capitale : Mexico » |
+  | plusieurs, ou sans capitale officielle | la capitale officielle selon la source | « ville fédérale », « pas de capitale officielle »… | « Capitale : Berne (ville fédérale) » |
+  | contestée (Israël, Palestine) | `null` | « statut contesté » | « Capitale : statut contesté » |
+
+  Les précisions viennent de `geo/corrections.json`, écrit à la main et relu par le mainteneur.
+
+**Le script** `geo/drapeaux.py`, lancé par le mainteneur seul (jamais en CI), écrit ces trois
+sorties, qui sont commitées. Il lit Wikidata (code, nom, capitales, fichier du drapeau P41 à sa
+valeur préférée), `geo/m49.csv` (région), `geo/onu.txt` (liste de référence) et
+`geo/corrections.json` (une entrée remplace toujours Wikidata pour son pays : nom, capitale,
+précision). Il **échoue**, sans rien écrire, si :
+
+- il n'a pas exactement 195 pays, ou si leurs codes diffèrent de `geo/onu.txt` ;
+- un pays n'a pas de région dans `geo/m49.csv`, ou une région hors des 5 ;
+- un pays n'a aucune capitale, ou en a plusieurs, sans entrée dans `geo/corrections.json` ;
+- un drapeau manque, ou sa licence n'est ni domaine public, ni CC0, ni CC BY, ni CC BY-SA.
+
+Il liste ensuite toutes les précisions et tous les noms corrigés, pour relecture.
+
+### 12.2 Maîtrise (D172)
+
+- Chaque drapeau a une **série** : le nombre de bonnes réponses d'affilée.
+- Bonne réponse : série + 1. Mauvaise réponse : série à 0.
+- **Maîtrisé** : série d'au moins 3. Un drapeau maîtrisé redevient non maîtrisé à sa première
+  erreur, en révision comprise, et le compteur du continent baisse.
+- Compteurs : maîtrisés du continent sur ses pays (« Europe 32/48 ») ; total sur 195.
+
+### 12.3 Session et tirage (D170, D173)
+
+Une session : 10 drapeaux du continent choisi (chaque continent en a au moins 10).
+
+**Catégories**, pour un continent :
+
+| catégorie | définition | ordre dans la catégorie |
+|---|---|---|
+| ratés | déjà vus, série à 0 (dernière réponse fausse) | vu le plus récemment d'abord |
+| jamais vus | aucune vue | au hasard |
+| non maîtrisés | déjà vus, série 1 ou 2 | au hasard |
+| maîtrisés | série d'au moins 3 | vu il y a le plus longtemps d'abord |
+
+**Tirage** :
+
+1. Si le continent a au moins un drapeau maîtrisé et au moins un non maîtrisé : une place est
+   réservée au premier maîtrisé.
+2. Les autres places se remplissent dans l'ordre : ratés, jamais vus, non maîtrisés.
+3. S'il en manque, les maîtrisés suivants complètent la session.
+4. **Révision** : si tout le continent est maîtrisé, les 10 moins revus (le moins de vues, puis vus
+   il y a le plus longtemps).
+5. Égalités : au hasard. Les 10 retenus sont ensuite montrés dans un ordre tiré au hasard.
+
+Le hasard passe par une graine, fixée dans les tests.
+
+**Choix** : le bon nom et 3 leurres, tirés au hasard parmi les autres pays du même continent ;
+les 4 noms dans un ordre tiré au hasard. Un drapeau ne revient pas dans la même session.
+
+**Réponse** : la série et le nombre de vues du drapeau changent, sa date de dernière vue devient
+l'heure de la réponse, et la progression est écrite aussitôt (`donnees.md` § 1). Une session
+quittée avant la fin garde donc ses réponses.
+
+**Fin de session** : le score sur 10, les drapeaux passés à « maîtrisé » pendant la session, et
+le compteur du continent après la session.

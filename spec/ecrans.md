@@ -26,6 +26,7 @@
 16. Historique (D131 – D136)
 17. Détail d'une partie (D132, D133)
 18. Jouer à plusieurs : salons en direct (D139 – D158)
+19. Géographie : drapeaux (D166 – D181)
 
 ---
 
@@ -42,7 +43,7 @@
   Mise à jour nécessaire remplacent la pile ; Créer un compte, Se connecter, Mot de passe oublié
   et Paramètres s'y empilent, comme le Classement (D71) et l'Historique (D136), qui mène au Détail d'une partie ; Changer de pseudo, Changer de mot de
   passe (D76) et Envoyer un avis (D85) s'empilent sur Paramètres. La Partie s'empile sur l'Accueil, le Résultat
-  la remplace, « Rejouer » remplace le Résultat par une Partie (D65). Jouer à plusieurs s'empile sur l'Accueil ; la Salle d'attente le remplace, le Salon en direct remplace la Salle d'attente, le Classement final remplace le Salon (D157). Rien n'est sauvegardé : si Android tue l'app, elle
+  la remplace, « Rejouer » remplace le Résultat par une Partie (D65). Jouer à plusieurs s'empile sur l'Accueil ; la Salle d'attente le remplace, le Salon en direct remplace la Salle d'attente, le Classement final remplace le Salon (D157). Géographie s'empile sur l'Accueil ; la Session de drapeaux s'empile sur Géographie, la Fin de session la remplace, « Rejouer » remplace la Fin de session par une Session (D179). Rien n'est sauvegardé : si Android tue l'app, elle
   repart de l'aiguillage (§ 1.2), et une partie en cours est perdue.
 - Données d'un écran (Accueil, Classement) : au premier chargement de l'écran (Accueil : à la
   première arrivée ; Classement : à chaque ouverture, D73), un indicateur centré remplace le
@@ -67,6 +68,7 @@ Démarrage ─┬─ Mise à jour nécessaire
                 ├─ Classement
                 ├─ Historique ── Détail d'une partie
                 ├─ Jouer à plusieurs ── Salle d'attente ── Salon en direct ── Classement final
+                ├─ Géographie ── Session de drapeaux ── Fin de session
                 └─ Paramètres ─┬─ Changer de pseudo
                                ├─ Changer de mot de passe
                                └─ Envoyer un avis
@@ -198,9 +200,12 @@ Données : `GET /moi`, rechargées à chaque retour sur l'écran (après une par
   avant elle, D51), `elo.rang` peut être `null` ; manquant ou de mauvais type → réponse illisible
   (D53).
 - Un `Lien` « Historique » (D136), sous les `Statistiques` et leurs phrases d'état (12) et avant l'`Annonce` : → Historique (§ 16).
+- Un `Lien` « Géographie » (D179, amende D136 et D157), sous « Historique » (12) et avant
+  l'`Annonce` : → Géographie (§ 19). Il ne dépend pas de `/moi` : il est là dès que le contenu
+  s'affiche.
 - « Jouer à plusieurs » (D157, amende D136) : `BoutonSecondaire` pleine largeur, juste au-dessus
   de « Jouer » → Jouer à plusieurs (§ 18). « Jouer » reste la seule action mise en avant. Rien
-  d'autre n'est ajouté à l'Accueil.
+  d'autre n'est ajouté à l'Accueil (les deux `Lien`s mis à part, D136, D179).
 - « Jouer » (action principale) → Partie.
 - « Classement » → Classement ; « Paramètres » → Paramètres (D76).
 - Retour système : quitte l'app.
@@ -804,3 +809,72 @@ Gabarit Liste. `BarreHaut` fermer, « Classement final ».
 - Pied : « 10 questions · 12 joueurs ».
 - `BoutonPrincipal` « Retour à l'Accueil » → Accueil (le salon n'est plus jamais rouvert).
 - TalkBack : chaque ligne d'un bloc (« 1er, Hypatie, 24 points »).
+
+---
+
+## 19. Géographie : drapeaux (D166 – D181)
+
+Mode à part, pour apprendre : aucun appel au serveur, aucun chrono, aucun effet sur l'Elo,
+l'historique ou le classement. Les règles (maîtrise, tirage) sont dans `regles.md` § 12 ; la
+progression est sur le téléphone (`donnees.md` § 1). Aucun message d'erreur réseau : rien ne
+passe par le réseau.
+
+### 19.1 Géographie (D169)
+
+Gabarit Liste. `BarreHaut` retour, « Géographie ».
+
+- En tête : `Statistiques`, libellé « Drapeaux maîtrisés », valeur « 120/195 ». TalkBack :
+  « Drapeaux maîtrisés : 120 sur 195 ».
+- `ListeGroupee` « Drapeaux par continent » : une `LigneAction` avec valeur par continent, dans
+  l'ordre Afrique, Amériques, Asie, Europe, Océanie : libellé « Europe », valeur « 32/48 ».
+  TalkBack : « Europe, 32 drapeaux maîtrisés sur 48 ». Toucher une ligne → Session de ce
+  continent.
+- Ni pied ni zone du bas.
+- Compteurs lus dans la progression à chaque arrivée sur l'écran (retour d'une session compris) ;
+  aucun indicateur de chargement : la lecture est locale.
+- Retour système : Accueil.
+
+### 19.2 Session de drapeaux (D170, D171, D178)
+
+Gabarit Partie, sans `Chrono` ni ligne d'enjeu.
+
+- `BarreHaut` partie : fermer, « Drapeau 3/10 », sans secondes.
+- Le drapeau (`Drapeau`), puis « Quel est ce pays ? » (texte de l'énoncé), puis 4 `ChoixReponse`
+  (A, B, C, D) : 4 noms de pays.
+- TalkBack sur le drapeau : « Drapeau à identifier », jamais le nom du pays avant la réponse.
+- Toucher un choix : réponse vérifiée sur le téléphone, les autres choix verrouillés, la
+  progression écrite (`regles.md` § 12.3). Un seul appui compte par drapeau. Pas d'état
+  « Envoi » : rien ne part.
+- **Correction** : la bonne réponse marquée ✓ en vert, « Bonne réponse » ; le choix du joueur,
+  s'il est faux, ✗ en rouge, « Ta réponse ». Mouvements et vibrations de la Partie (§ 9) :
+  `gagne` pour une bonne réponse, `fausse` pour une mauvaise. `LigneResultat` sous le choix D :
+
+  | cas | message | détail |
+  |---|---|---|
+  | bonne réponse | « Bonne réponse ! » | « Mexique · Capitale : Mexico » |
+  | mauvaise réponse | « Mauvaise réponse. » | « Mexique · Capitale : Mexico » |
+
+  La capitale suit `regles.md` § 12.1 : « Capitale : Berne (ville fédérale) », « Capitale :
+  statut contesté ». TalkBack annonce le message et le détail ; la description du drapeau devient
+  « Drapeau : Mexique ».
+- Puis « Drapeau suivant », ou après le 10e « Voir le bilan » → Fin de session, qui remplace la
+  Session.
+- Fermer ou retour système : Géographie, sans boîte ; les réponses déjà données sont gardées.
+- Texte à 200 % (D178) : pendant la question, le drapeau rétrécit (96 dp de haut au moins) pour
+  que les 4 choix restent visibles sans défiler, et il ne sort pas de l'écran ; à la correction,
+  défilement comme la Partie (§ 9, D70) : le verdict et son détail toujours visibles au-dessus du
+  bouton.
+- Arrière-plan : rien ne change (pas de chrono). App tuée : elle repart de l'aiguillage (§ 1) ; la
+  session est perdue, ses réponses déjà données restent.
+
+### 19.3 Fin de session (D174)
+
+Gabarit Information.
+
+- Titre : « 7 bonnes réponses sur 10 » (« 1 bonne réponse sur 10 », « 0 bonne réponse sur 10 »).
+- « Nouveaux drapeaux maîtrisés : Espagne, Mexique. » (« Nouveau drapeau maîtrisé : Espagne. »),
+  dans l'ordre de la session ; absent s'il n'y en a aucun.
+- « Europe : 33/48 drapeaux maîtrisés. » TalkBack : « Europe : 33 drapeaux maîtrisés sur 48 ».
+- Session de révision (tout le continent était maîtrisé) : les mêmes lignes.
+- « Rejouer » (action principale) → une nouvelle Session du même continent, qui remplace la Fin
+  de session ; « Continents » (secondaire) → Géographie. Retour système : Géographie.
