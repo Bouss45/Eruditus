@@ -1,0 +1,1180 @@
+Drapeaux embarqués dans Eruditus (assets/geo/drapeaux/), venus de Wikimedia Commons,
+convertis en WebP sans perte, inscrits dans 960 × 640 px :
+
+- Andorre (ad.webp) : File:Flag of Andorra.svg
+  auteur : Original: Napoleon III Vector: HansenBCN
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Andorra.svg
+  converti en WebP.
+
+- Émirats arabes unis (ae.webp) : File:Flag of the United Arab Emirates.svg
+  auteur : Abdulla Mohammed Al Maainah
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Arab_Emirates.svg
+  converti en WebP.
+
+- Afghanistan (af.webp) : File:Flag of the Taliban.svg
+  auteur : Original: Taliban Vector: Lexicon
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Taliban.svg
+  converti en WebP.
+
+- Antigua-et-Barbuda (ag.webp) : File:Flag of Antigua and Barbuda.svg
+  auteur : Original: Sir Reginald Samuel Vector: David Benbennick
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Antigua_and_Barbuda.svg
+  converti en WebP.
+
+- Albanie (al.webp) : File:Flag of Albania.svg
+  auteur : Sadik Kaceli
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Albania.svg
+  converti en WebP.
+
+- Arménie (am.webp) : File:Flag of Armenia.svg
+  auteur : Original: Stepan Malkhasyants Vector: SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Armenia.svg
+  converti en WebP.
+
+- Angola (ao.webp) : File:Flag of Angola.svg
+  auteur : Original: Henrique de Carvalho Santos Vector: SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Angola.svg
+  converti en WebP.
+
+- Argentine (ar.webp) : File:Flag of Argentina.svg
+  auteur : Manuel Belgrano
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Argentina.svg
+  converti en WebP.
+
+- Autriche (at.webp) : File:Flag of Austria.svg
+  auteur : Bundesministerium für Landesverteidigung
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Austria.svg
+  converti en WebP.
+
+- Australie (au.webp) : File:Flag of Australia (converted).svg
+  auteur : Unknown (Vector graphics image by Ian Fieggen ) (only minor code changes by uploader.)
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Australia_(converted).svg
+  converti en WebP.
+
+- Azerbaïdjan (az.webp) : File:Flag of Azerbaijan.svg
+  auteur : SKopp and others
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Azerbaijan.svg
+  converti en WebP.
+
+- Bosnie-Herzégovine (ba.webp) : File:Flag of Bosnia and Herzegovina.svg
+  auteur : Mladen Kolobarić
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Bosnia_and_Herzegovina.svg
+  converti en WebP.
+
+- Barbade (bb.webp) : File:Flag of Barbados.svg
+  auteur : User:Denelson83
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Barbados.svg
+  converti en WebP.
+
+- Bangladesh (bd.webp) : File:Flag of Bangladesh.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Bangladesh.svg
+  converti en WebP.
+
+- Belgique (be.webp) : File:Flag of Belgium (civil).svg
+  auteur : Dbenbenn
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Belgium_(civil).svg
+  converti en WebP.
+
+- Burkina Faso (bf.webp) : File:Flag of Burkina Faso.svg
+  auteur : Drawn by SKopp , rewritten by Gabbe and Андрей Перцев
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Burkina_Faso.svg
+  converti en WebP.
+
+- Bulgarie (bg.webp) : File:Flag of Bulgaria.svg
+  auteur : SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Bulgaria.svg
+  converti en WebP.
+
+- Bahreïn (bh.webp) : File:Flag of Bahrain.svg
+  auteur : Source: Drawn by SKopp , rewritten by Zscout370
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Bahrain.svg
+  converti en WebP.
+
+- Burundi (bi.webp) : File:Flag of Burundi.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Burundi.svg
+  converti en WebP.
+
+- Bénin (bj.webp) : File:Flag of Benin.svg
+  auteur : Drawn by User:SKopp , rewritten by User:Gabbe
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Benin.svg
+  converti en WebP.
+
+- Brunei (bn.webp) : File:Flag of Brunei.svg
+  auteur : Nightstallion
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Brunei.svg
+  converti en WebP.
+
+- Bolivie (bo.webp) : File:Bandera de Bolivia (Estado).svg
+  auteur : See File history , below, for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Bandera_de_Bolivia_(Estado).svg
+  converti en WebP.
+
+- Brésil (br.webp) : File:Flag of Brazil.svg
+  auteur : Raimundo Teixeira Mendes
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg
+  converti en WebP.
+
+- Bahamas (bs.webp) : File:Flag of the Bahamas.svg
+  auteur : Government of Bahamas
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Bahamas.svg
+  converti en WebP.
+
+- Bhoutan (bt.webp) : File:Flag of Bhutan.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Bhutan.svg
+  converti en WebP.
+
+- Botswana (bw.webp) : File:Flag of Botswana.svg
+  auteur : SKopp , Gabbe , Madden
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Botswana.svg
+  converti en WebP.
+
+- Biélorussie (by.webp) : File:Flag of Belarus.svg
+  auteur : Nikolai Gusev
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Belarus.svg
+  converti en WebP.
+
+- Belize (bz.webp) : File:Flag of Belize.svg
+  auteur : Caleb Moore
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Belize.svg
+  converti en WebP.
+
+- Canada (ca.webp) : File:Flag of Canada (Pantone).svg
+  auteur : Original: George F. G. Stanley Modified by: The original uploader was Illegitimate Barrister at Wikimedia Commons . The current SVG encoding is a rewrite performed by MapGrid .
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Canada_(Pantone).svg
+  converti en WebP.
+
+- République démocratique du Congo (cd.webp) : File:Flag of the Democratic Republic of the Congo.svg
+  auteur : Nightstallion
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Democratic_Republic_of_the_Congo.svg
+  converti en WebP.
+
+- République centrafricaine (cf.webp) : File:Flag of the Central African Republic.svg
+  auteur : Barthélemy Boganda
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Central_African_Republic.svg
+  converti en WebP.
+
+- République du Congo (cg.webp) : File:Flag of the Republic of the Congo.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Republic_of_the_Congo.svg
+  converti en WebP.
+
+- Suisse (ch.webp) : File:Flag of Switzerland (Pantone).svg
+  auteur : Unknown Vector graphics: Flag_of_Switzerland.svg : User:Marc Mongenet Credits: User:-xfi- User:Zscout370 derivative work: User:Zscout370 (Return fire)
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Switzerland_(Pantone).svg
+  converti en WebP.
+
+- Côte d'Ivoire (ci.webp) : File:Flag of Côte d'Ivoire.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_C%C3%B4te_d%27Ivoire.svg
+  converti en WebP.
+
+- Chili (cl.webp) : File:Flag of Chile.svg
+  auteur : See file history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Chile.svg
+  converti en WebP.
+
+- Cameroun (cm.webp) : File:Flag of Cameroon.svg
+  auteur : (of code) -xfi-
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Cameroon.svg
+  converti en WebP.
+
+- Chine (cn.webp) : File:Flag of the People's Republic of China.svg
+  auteur : Zeng Liansong
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_People%27s_Republic_of_China.svg
+  converti en WebP.
+
+- Colombie (co.webp) : File:Flag of Colombia.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Colombia.svg
+  converti en WebP.
+
+- Costa Rica (cr.webp) : File:Flag of Costa Rica.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Costa_Rica.svg
+  converti en WebP.
+
+- Cuba (cu.webp) : File:Flag of Cuba.svg
+  auteur : Miguel Teurbe Tolón and Narciso López
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Cuba.svg
+  converti en WebP.
+
+- Cap-Vert (cv.webp) : File:Flag of Cape Verde (3-2).svg
+  auteur : Original: Pedro Gregório Vector: SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Cape_Verde_(3-2).svg
+  converti en WebP.
+
+- Chypre (cy.webp) : File:Flag of Cyprus.svg
+  auteur : İsmet Güney , SVG by User:Vzb83~commonswiki
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Cyprus.svg
+  converti en WebP.
+
+- Tchéquie (cz.webp) : File:Flag of the Czech Republic.svg
+  auteur : Jaroslav Kursa
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Czech_Republic.svg
+  converti en WebP.
+
+- Allemagne (de.webp) : File:Flag of Germany.svg
+  auteur : User:SKopp , User:Madden , and other users
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Germany.svg
+  converti en WebP.
+
+- Djibouti (dj.webp) : File:Flag of Djibouti.svg
+  auteur : Unknown author Unknown author
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Djibouti.svg
+  converti en WebP.
+
+- Danemark (dk.webp) : File:Flag of Denmark.svg
+  auteur : Madden and others
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Denmark.svg
+  converti en WebP.
+
+- Dominique (dm.webp) : File:Flag of Dominica.svg
+  auteur : Alwin Bully
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Dominica.svg
+  converti en WebP.
+
+- République dominicaine (do.webp) : File:Flag of the Dominican Republic.svg
+  auteur : Juan Pablo Duarte
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Dominican_Republic.svg
+  converti en WebP.
+
+- Algérie (dz.webp) : File:Flag of Algeria.svg
+  auteur : Original: National Liberation Front of Algeria Vector: SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Algeria.svg
+  converti en WebP.
+
+- Équateur (ec.webp) : File:Flag of Ecuador.svg
+  auteur : President of the Republic of Ecuador, first uploaded by Denelson83 as Flag of Ecuador.svg, modifications by Husunqu, Zscout370
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Ecuador.svg
+  converti en WebP.
+
+- Estonie (ee.webp) : File:Flag of Estonia.svg
+  auteur : Original: Unknown author Vector: SKopp , PeepP and ‍others
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Estonia.svg
+  converti en WebP.
+
+- Égypte (eg.webp) : File:Flag of Egypt (darker shade of gold).svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Egypt_(darker_shade_of_gold).svg
+  converti en WebP.
+
+- Érythrée (er.webp) : File:Flag of Eritrea.svg
+  auteur : Unknown author Unknown author
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Eritrea.svg
+  converti en WebP.
+
+- Espagne (es.webp) : File:Flag of the Kingdom of Spain.svg
+  auteur : Antonio Valdés y Fernández Bazán
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Kingdom_of_Spain.svg
+  converti en WebP.
+
+- Éthiopie (et.webp) : File:Flag of Ethiopia.svg
+  auteur : Drawn by User:SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Ethiopia.svg
+  converti en WebP.
+
+- Finlande (fi.webp) : File:Flag of Finland.svg
+  auteur : Unknown
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Finland.svg
+  converti en WebP.
+
+- Fidji (fj.webp) : File:Flag of Fiji.svg
+  auteur : Tessa Mackenzie
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Fiji.svg
+  converti en WebP.
+
+- Micronésie (fm.webp) : File:Flag of the Federated States of Micronesia.svg
+  auteur : non indiqué
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Federated_States_of_Micronesia.svg
+  converti en WebP.
+
+- France (fr.webp) : File:Flag of France.svg
+  auteur : Original: Unknown Vector: SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_France.svg
+  converti en WebP.
+
+- Gabon (ga.webp) : File:Flag of Gabon.svg
+  auteur : Léon Augé and Pierre Claver Eyeghe
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Gabon.svg
+  converti en WebP.
+
+- Royaume-Uni (gb.webp) : File:Flag of the United Kingdom (3-5).svg
+  auteur : Original: Acts of Union 1800 Vector: Yaddah
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom_(3-5).svg
+  converti en WebP.
+
+- Grenade (gd.webp) : File:Flag of Grenada.svg
+  auteur : See file history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Grenada.svg
+  converti en WebP.
+
+- Géorgie (ge.webp) : File:Flag of Georgia.svg
+  auteur : Last update by MapGrid SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Georgia.svg
+  converti en WebP.
+
+- Ghana (gh.webp) : File:Flag of Ghana.svg
+  auteur : Theodosia Okoh
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Ghana.svg
+  converti en WebP.
+
+- Gambie (gm.webp) : File:Flag of The Gambia.svg
+  auteur : Vzb83 i The source code of the previous SVG was invalid due to 39 errors.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_The_Gambia.svg
+  converti en WebP.
+
+- Guinée (gn.webp) : File:Flag of Guinea.svg
+  auteur : non indiqué
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Guinea.svg
+  converti en WebP.
+
+- Guinée équatoriale (gq.webp) : File:Flag of Equatorial Guinea.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Equatorial_Guinea.svg
+  converti en WebP.
+
+- Grèce (gr.webp) : File:Flag of Greece.svg
+  auteur : Unknown author Unknown author
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Greece.svg
+  converti en WebP.
+
+- Guatemala (gt.webp) : File:Flag of Guatemala.svg
+  auteur : K21edgo
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Guatemala.svg
+  converti en WebP.
+
+- Guinée-Bissau (gw.webp) : File:Flag of Guinea-Bissau.svg
+  auteur : non indiqué
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Guinea-Bissau.svg
+  converti en WebP.
+
+- Guyana (gy.webp) : File:Flag of Guyana.svg
+  auteur : Whitney Smith
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Guyana.svg
+  converti en WebP.
+
+- Honduras (hn.webp) : File:Flag of Honduras (1949–2022, 2026–present).svg
+  auteur : Kes47
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Honduras_(1949%E2%80%932022,_2026%E2%80%93present).svg
+  converti en WebP.
+
+- Croatie (hr.webp) : File:Flag of Croatia.svg
+  auteur : Nightstallion, Elephantus, Neoneo13, Denelson83, Rainman, R-41, Minestrone, Lupo, Zscout370, Ma Ga (based on Decision of the Parliament )
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Croatia.svg
+  converti en WebP.
+
+- Haïti (ht.webp) : File:Flag of Haiti.svg
+  auteur : (colours and size changes of the now deleted versions) Madden , Vzb83 , Denelson83 , Chanheigeorge , Zscout370 and Nightstallion Coat of arms : Lokal_Profil and Myriam Thyes
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Haiti.svg
+  converti en WebP.
+
+- Hongrie (hu.webp) : File:Flag of Hungary.svg
+  auteur : SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Hungary.svg
+  converti en WebP.
+
+- Indonésie (id.webp) : File:Flag of Indonesia.svg
+  auteur : Jayakatwang
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Indonesia.svg
+  converti en WebP.
+
+- Irlande (ie.webp) : File:Flag of Ireland.svg
+  auteur : Éire
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Ireland.svg
+  converti en WebP.
+
+- Israël (il.webp) : File:Flag of Israel.svg
+  auteur : Israel Belkind and Fanny Abramovitch (original) “The Provisional Council of State Proclamation of the Flag of the State of Israel” of 25 Tishrei 5709 (28 October 1948) provides the official specification for the design of the Israeli flag. The color of the Magen David and the stripes of the Israeli flag is not precisely specified by the above legislation. The color depicted in the current version of the image is typical of flags used in Israel today, although individual flags can and do vary. The flag legislation officially specifies dimensions of 220 cm × 160 cm. However, the sizes of actual flags vary (although the aspect ratio is usually retained).
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Israel.svg
+  converti en WebP.
+
+- Inde (in.webp) : File:Flag of India.svg
+  auteur : Government of India
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_India.svg
+  converti en WebP.
+
+- Irak (iq.webp) : File:Flag of Iraq.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Iraq.svg
+  converti en WebP.
+
+- Iran (ir.webp) : File:Flag of Iran.svg
+  auteur : SVG file: SiBr 4 Designer: Hamid Nadimi Construction: ISIRI
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Iran.svg
+  converti en WebP.
+
+- Islande (is.webp) : File:Flag of Iceland.svg
+  auteur : Original: Matthías Þórðarson Vector: Árni Dagur and Magasjukur2
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Iceland.svg
+  converti en WebP.
+
+- Italie (it.webp) : File:Flag of Italy.svg
+  auteur : See below.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Italy.svg
+  converti en WebP.
+
+- Jamaïque (jm.webp) : File:Flag of Jamaica.svg
+  auteur : The SVG code is valid . This vector image was created with Inkscape by SKopp , and then manually edited by Zscout370 , Madden and others.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Jamaica.svg
+  converti en WebP.
+
+- Jordanie (jo.webp) : File:Flag of Jordan.svg
+  auteur : Unknown
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Jordan.svg
+  converti en WebP.
+
+- Japon (jp.webp) : File:Flag of Japan.svg
+  auteur : Various
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Japan.svg
+  converti en WebP.
+
+- Kenya (ke.webp) : File:Flag of Kenya.svg
+  auteur : User:Pumbaa80
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Kenya.svg
+  converti en WebP.
+
+- Kirghizistan (kg.webp) : File:Flag of Kyrgyzstan.svg
+  auteur : Shakiev N.T., Primov U.B.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Kyrgyzstan.svg
+  converti en WebP.
+
+- Cambodge (kh.webp) : File:Flag of Cambodia.svg
+  auteur : Unknown author Unknown author
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Cambodia.svg
+  converti en WebP.
+
+- Kiribati (ki.webp) : File:Flag of Kiribati.svg
+  auteur : User:Hanzlan
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Kiribati.svg
+  converti en WebP.
+
+- Comores (km.webp) : File:Flag of the Comoros.svg
+  auteur : Original : Comoros ; Vector : see file history
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Comoros.svg
+  converti en WebP.
+
+- Saint-Christophe-et-Niévès (kn.webp) : File:Flag of Saint Kitts and Nevis.svg
+  auteur : Edrice Lewis
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Saint_Kitts_and_Nevis.svg
+  converti en WebP.
+
+- Corée du Nord (kp.webp) : File:National Flag of the DPRK.svg
+  auteur : Original: Unknown author Vector: 铁桶
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:National_Flag_of_the_DPRK.svg
+  converti en WebP.
+
+- Corée du Sud (kr.webp) : File:Flag of South Korea.svg
+  auteur : Original: Government of the Republic of Korea Vector: Great Brightstar and others
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_South_Korea.svg
+  converti en WebP.
+
+- Koweït (kw.webp) : File:Flag of Kuwait.svg
+  auteur : non indiqué
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Kuwait.svg
+  converti en WebP.
+
+- Kazakhstan (kz.webp) : File:Flag of Kazakhstan.svg
+  auteur : Shaken Niyazbekop
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Kazakhstan.svg
+  converti en WebP.
+
+- Laos (la.webp) : File:Flag of Laos.svg
+  auteur : SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Laos.svg
+  converti en WebP.
+
+- Liban (lb.webp) : File:Flag of Lebanon.svg
+  auteur : Henri Pharaon
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Lebanon.svg
+  converti en WebP.
+
+- Sainte-Lucie (lc.webp) : File:Flag of Saint Lucia.svg
+  auteur : Dunstan St Omer
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Saint_Lucia.svg
+  converti en WebP.
+
+- Liechtenstein (li.webp) : File:Flag of Liechtenstein.svg
+  auteur : Mnmazur and others
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Liechtenstein.svg
+  converti en WebP.
+
+- Sri Lanka (lk.webp) : File:Flag of Sri Lanka.svg
+  auteur : Original: Sri Lanka Vectorization: Zscout370, Mike Rohsopht
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Sri_Lanka.svg
+  converti en WebP.
+
+- Liberia (lr.webp) : File:Flag of Liberia.svg
+  auteur : Government of Liberia
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Liberia.svg
+  converti en WebP.
+
+- Lesotho (ls.webp) : File:Flag of Lesotho.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Lesotho.svg
+  converti en WebP.
+
+- Lituanie (lt.webp) : File:Flag of Lithuania.svg
+  auteur : Original: Jonas Basanavičius, Tadas Daugirdas and Antanas Žmuidzinavičius Vector: SKopp The SVG code is valid . This flag was created with a text editor . Previous version had been created with Inkscape (1930 bytes) f now 14.15% of previous size Please do not replace the simplified code of this file with a version created with Inkscape or any other graphical vector graphics editor
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Lithuania.svg
+  converti en WebP.
+
+- Luxembourg (lu.webp) : File:Flag of Luxembourg.svg
+  auteur : Drawn by User:SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Luxembourg.svg
+  converti en WebP.
+
+- Lettonie (lv.webp) : File:Flag of Latvia.svg
+  auteur : Original: Ansis Cīrulis Vector: SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Latvia.svg
+  converti en WebP.
+
+- Libye (ly.webp) : File:Flag of Libya.svg
+  auteur : Various The SVG code is valid . This vector image was created with a text editor .
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Libya.svg
+  converti en WebP.
+
+- Maroc (ma.webp) : File:Flag of Morocco.svg
+  auteur : Denelson83 , Zscout370
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Morocco.svg
+  converti en WebP.
+
+- Monaco (mc.webp) : File:Flag of Monaco.svg
+  auteur : Drawn by User:SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Monaco.svg
+  converti en WebP.
+
+- Moldavie (md.webp) : File:Flag of Moldova.svg
+  auteur : Gheorghe Vrabie
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Moldova.svg
+  converti en WebP.
+
+- Monténégro (me.webp) : File:Flag of Montenegro.svg
+  auteur : B1mbo , Froztbyte , Great Brightstar
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Montenegro.svg
+  converti en WebP.
+
+- Madagascar (mg.webp) : File:Flag of Madagascar.svg
+  auteur : non indiqué
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Madagascar.svg
+  converti en WebP.
+
+- Îles Marshall (mh.webp) : File:Flag of the Marshall Islands.svg
+  auteur : No machine-readable author provided. SKopp assumed (based on copyright claims).
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Marshall_Islands.svg
+  converti en WebP.
+
+- Macédoine du Nord (mk.webp) : File:Flag of North Macedonia.svg
+  auteur : User:SKopp , redrawn by User:Gabbe
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_North_Macedonia.svg
+  converti en WebP.
+
+- Mali (ml.webp) : File:Flag of Mali.svg
+  auteur : SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Mali.svg
+  converti en WebP.
+
+- Birmanie (mm.webp) : File:Flag of Myanmar.svg
+  auteur : Unknown author Unknown author
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Myanmar.svg
+  converti en WebP.
+
+- Mongolie (mn.webp) : File:Flag of Mongolia.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Mongolia.svg
+  converti en WebP.
+
+- Mauritanie (mr.webp) : File:Flag of Mauritania.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Mauritania.svg
+  converti en WebP.
+
+- Malte (mt.webp) : File:Flag of Malta (variant).svg
+  auteur : Flag_of_Malta.svg : Nightstallion , Denelson83 , Zscout370 , Yaddah derivative work: Xfigpower ( pssst )
+  licence : CC0
+  https://commons.wikimedia.org/wiki/File:Flag_of_Malta_(variant).svg
+  converti en WebP.
+
+- Maurice (mu.webp) : File:Flag of Mauritius.svg
+  auteur : Zscout370
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Mauritius.svg
+  converti en WebP.
+
+- Maldives (mv.webp) : File:Flag of Maldives.svg
+  auteur : See File history , below, for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Maldives.svg
+  converti en WebP.
+
+- Malawi (mw.webp) : File:Flag of Malawi.svg
+  auteur : Original: Unknown author Vector: Achim1999
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Malawi.svg
+  converti en WebP.
+
+- Mexique (mx.webp) : File:Flag of Mexico.svg
+  auteur : Omar Alejandro Covarrubias Neri , 9 April 2006. Based on the 1968 arms by Francisco Eppens Helguera and Juan Manuel Gabino Villascán.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Mexico.svg
+  converti en WebP.
+
+- Malaisie (my.webp) : File:Flag of Malaysia.svg
+  auteur : MapGrid (old version SKopp , Zscout370 and Ranking Update )
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Malaysia.svg
+  converti en WebP.
+
+- Mozambique (mz.webp) : File:Flag of Mozambique.svg
+  auteur : FRELIMO
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Mozambique.svg
+  converti en WebP.
+
+- Namibie (na.webp) : File:Flag of Namibia.svg
+  auteur : SVG by Vzb83~commonswiki et al.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Namibia.svg
+  converti en WebP.
+
+- Niger (ne.webp) : File:Flag of Niger.svg
+  auteur : Made by: Philippe Verdy User:verdy_p , see also fr:Utilisateur:verdy_p .
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Niger.svg
+  converti en WebP.
+
+- Nigeria (ng.webp) : File:Flag of Nigeria.svg
+  auteur : Jon Harald Søby .
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Nigeria.svg
+  converti en WebP.
+
+- Nicaragua (ni.webp) : File:Flag of Nicaragua.svg
+  auteur : C records
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Nicaragua.svg
+  converti en WebP.
+
+- Pays-Bas (nl.webp) : File:Flag of the Netherlands.svg
+  auteur : Zscout370
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Netherlands.svg
+  converti en WebP.
+
+- Norvège (no.webp) : File:Flag of Norway.svg
+  auteur : Original: Fredrik Meltzer Vector: Gutten på Hemsen
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Norway.svg
+  converti en WebP.
+
+- Népal (np.webp) : File:Flag of Nepal.svg
+  auteur : Drawn by Pumbaa80 , Achim1999
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Nepal.svg
+  converti en WebP.
+
+- Nauru (nr.webp) : File:Flag of Nauru.svg
+  auteur : User:Skimel
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Nauru.svg
+  converti en WebP.
+
+- Nouvelle-Zélande (nz.webp) : File:Flag of New Zealand.svg
+  auteur : Original: Albert Hastings Markham Vector: Zscout370 , Hugh Jass , s. File history
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_New_Zealand.svg
+  converti en WebP.
+
+- Oman (om.webp) : File:Flag of Oman 2026.svg
+  auteur : حكومة سلطنة عمان
+  licence : CC0
+  https://commons.wikimedia.org/wiki/File:Flag_of_Oman_2026.svg
+  converti en WebP.
+
+- Panama (pa.webp) : File:Flag of Panama.svg
+  auteur : Zscout370 et al.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Panama.svg
+  converti en WebP.
+
+- Pérou (pe.webp) : File:Flag of Peru.svg
+  auteur : David Benbennick
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Peru.svg
+  converti en WebP.
+
+- Papouasie-Nouvelle-Guinée (pg.webp) : File:Flag of Papua New Guinea.svg
+  auteur : User:Nightstallion
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Papua_New_Guinea.svg
+  converti en WebP.
+
+- Philippines (ph.webp) : File:Flag of the Philippines.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Philippines.svg
+  converti en WebP.
+
+- Pakistan (pk.webp) : File:Flag of Pakistan.svg
+  auteur : User:Zscout370
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Pakistan.svg
+  converti en WebP.
+
+- Pologne (pl.webp) : File:Flag of Poland.svg
+  auteur : See below.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Poland.svg
+  converti en WebP.
+
+- Palestine (ps.webp) : File:Flag of Palestine.svg
+  auteur : Orionist , previous versions by Makaristos , Mysid , etc.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Palestine.svg
+  converti en WebP.
+
+- Portugal (pt.webp) : File:Flag of Portugal (official).svg
+  auteur : Original: Columbano Bordalo Pinheiro Vector: Vítor Luís Rodrigues, António Martins-Tuválkin
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Portugal_(official).svg
+  converti en WebP.
+
+- Palaos (pw.webp) : File:Flag of Palau.svg
+  auteur : Original: John Blau Skebong Vector: Nightstallion
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Palau.svg
+  converti en WebP.
+
+- Paraguay (py.webp) : File:Flag of Paraguay.svg
+  auteur : Republica del Paraguay
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Paraguay.svg
+  converti en WebP.
+
+- Qatar (qa.webp) : File:Flag of Qatar.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Qatar.svg
+  converti en WebP.
+
+- Roumanie (ro.webp) : File:Flag of Romania.svg
+  auteur : AdiJapan
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Romania.svg
+  converti en WebP.
+
+- Serbie (rs.webp) : File:Flag of Serbia.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Serbia.svg
+  converti en WebP.
+
+- Russie (ru.webp) : File:Flag of Russia.svg
+  auteur : Peter the Great
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Russia.svg
+  converti en WebP.
+
+- Rwanda (rw.webp) : File:Flag of Rwanda.svg
+  auteur : Original: Unknown Vector: Zscout370
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Rwanda.svg
+  converti en WebP.
+
+- Arabie saoudite (sa.webp) : File:Flag of Saudi Arabia.svg
+  auteur : The Shura Council
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Saudi_Arabia.svg
+  converti en WebP.
+
+- Îles Salomon (sb.webp) : File:Flag of the Solomon Islands.svg
+  auteur : User:SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_Solomon_Islands.svg
+  converti en WebP.
+
+- Seychelles (sc.webp) : File:Flag of Seychelles.svg
+  auteur : User:Vxb83
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Seychelles.svg
+  converti en WebP.
+
+- Soudan (sd.webp) : File:Flag of Sudan.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Sudan.svg
+  converti en WebP.
+
+- Suède (se.webp) : File:Flag of Sweden.svg
+  auteur : Jon Harald Søby and others.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Sweden.svg
+  converti en WebP.
+
+- Singapour (sg.webp) : File:Flag of Singapore.svg
+  auteur : Original: Government of Singapore Vector: Zscout370
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Singapore.svg
+  converti en WebP.
+
+- Slovénie (si.webp) : File:Flag of Slovenia.svg
+  auteur : Original: Marko Pogačnik Vector: Achim1999
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Slovenia.svg
+  converti en WebP.
+
+- Slovaquie (sk.webp) : File:Flag of Slovakia.svg
+  auteur : Original: Ladislav Čisárik and Ladislav Vrtel Vector: SKopp
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Slovakia.svg
+  converti en WebP.
+
+- Sierra Leone (sl.webp) : File:Flag of Sierra Leone.svg
+  auteur : Zscout370
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Sierra_Leone.svg
+  converti en WebP.
+
+- Saint-Marin (sm.webp) : File:Flag of San Marino.svg
+  auteur : Zscout370
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_San_Marino.svg
+  converti en WebP.
+
+- Sénégal (sn.webp) : File:Flag of Senegal.svg
+  auteur : Original upload by Nightstallion
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Senegal.svg
+  converti en WebP.
+
+- Somalie (so.webp) : File:Flag of Somalia.svg
+  auteur : see upload history
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Somalia.svg
+  converti en WebP.
+
+- Suriname (sr.webp) : File:Flag of Suriname.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Suriname.svg
+  converti en WebP.
+
+- Soudan du Sud (ss.webp) : File:Flag of South Sudan.svg
+  auteur : Achim1999
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_South_Sudan.svg
+  converti en WebP.
+
+- Sao Tomé-et-Principe (st.webp) : File:Flag of São Tomé and Príncipe.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe.svg
+  converti en WebP.
+
+- Salvador (sv.webp) : File:Flag of El Salvador.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_El_Salvador.svg
+  converti en WebP.
+
+- Syrie (sy.webp) : File:Flag of Syria (2025-).svg
+  auteur : Modification by AnonMoos of PD image File:Flag of Syria (1930–1958, 1961–1963).svg (previous non-vector versions were by Coup de crayon 2011)
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Syria_(2025-).svg
+  converti en WebP.
+
+- Eswatini (sz.webp) : File:Flag of Eswatini.svg
+  auteur : Sobhuza II
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Eswatini.svg
+  converti en WebP.
+
+- Tchad (td.webp) : File:Flag of Chad.svg
+  auteur : SKopp & others (see upload log)
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Chad.svg
+  converti en WebP.
+
+- Togo (tg.webp) : File:Flag of Togo.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Togo.svg
+  converti en WebP.
+
+- Thaïlande (th.webp) : File:Flag of Thailand.svg
+  auteur : Zscout370
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Thailand.svg
+  converti en WebP.
+
+- Tadjikistan (tj.webp) : File:Flag of Tajikistan.svg
+  auteur : Unknown author Unknown author
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Tajikistan.svg
+  converti en WebP.
+
+- Timor oriental (tl.webp) : File:Flag of East Timor.svg
+  auteur : See File history , below, for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_East_Timor.svg
+  converti en WebP.
+
+- Turkménistan (tm.webp) : File:Flag of Turkmenistan.svg
+  auteur : non indiqué
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Turkmenistan.svg
+  converti en WebP.
+
+- Tunisie (tn.webp) : File:Flag of Tunisia.svg
+  auteur : Various Wikimedia Commons' contributors
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Tunisia.svg
+  converti en WebP.
+
+- Tonga (to.webp) : File:Flag of Tonga.svg
+  auteur : Uelingatoni Ngu Tupoumalohi
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Tonga.svg
+  converti en WebP.
+
+- Turquie (tr.webp) : File:Flag of Turkey.svg
+  auteur : David Benbennick (original author)
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Turkey.svg
+  converti en WebP.
+
+- Trinité-et-Tobago (tt.webp) : File:Flag of Trinidad and Tobago.svg
+  auteur : See File history , below, for details .
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Trinidad_and_Tobago.svg
+  converti en WebP.
+
+- Tuvalu (tv.webp) : File:Flag of Tuvalu.svg
+  auteur : Unknown author Unknown author
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Tuvalu.svg
+  converti en WebP.
+
+- Tanzanie (tz.webp) : File:Flag of Tanzania.svg
+  auteur : non indiqué
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Tanzania.svg
+  converti en WebP.
+
+- Ukraine (ua.webp) : File:Flag of Ukraine.svg
+  auteur : Government of Ukraine
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Ukraine.svg
+  converti en WebP.
+
+- Ouganda (ug.webp) : File:Flag of Uganda.svg
+  auteur : tobias
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Uganda.svg
+  converti en WebP.
+
+- États-Unis (us.webp) : File:Flag of the United States (DDD-F-416E specifications).svg
+  auteur : Vector file created by Dbenbenn , Zscout370 , Jacobolus , Indolences , and Technion .
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States_(DDD-F-416E_specifications).svg
+  converti en WebP.
+
+- Uruguay (uy.webp) : File:Flag of Uruguay.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Uruguay.svg
+  converti en WebP.
+
+- Ouzbékistan (uz.webp) : File:Flag of Uzbekistan.svg
+  auteur : Farhod Yoʻldoshev
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Uzbekistan.svg
+  converti en WebP.
+
+- Vatican (va.webp) : File:Flag of Vatican City (2023–present).svg
+  auteur : Goran_tek-en
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Vatican_City_(2023%E2%80%93present).svg
+  converti en WebP.
+
+- Saint-Vincent-et-les-Grenadines (vc.webp) : File:Flag of Saint Vincent and the Grenadines.svg
+  auteur : No machine-readable author provided. SKopp assumed (based on copyright claims).
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Saint_Vincent_and_the_Grenadines.svg
+  converti en WebP.
+
+- Venezuela (ve.webp) : File:Flag of Venezuela.svg
+  auteur : Various, see File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Venezuela.svg
+  converti en WebP.
+
+- Vietnam (vn.webp) : File:Flag of Vietnam.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Vietnam.svg
+  converti en WebP.
+
+- Vanuatu (vu.webp) : File:Flag of Vanuatu (official).svg
+  auteur : Kalontas Mahlon
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Vanuatu_(official).svg
+  converti en WebP.
+
+- Samoa (ws.webp) : File:Flag of Samoa.svg
+  auteur : Original: Malietoa Tanumafili II and Tupua Tamasese Meaʻole Vector: See the file history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Samoa.svg
+  converti en WebP.
+
+- Yémen (ye.webp) : File:Flag of Yemen.svg
+  auteur : Nightstallion et al., see File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Yemen.svg
+  converti en WebP.
+
+- Afrique du Sud (za.webp) : File:Flag of South Africa.svg
+  auteur : Flag design by Frederick Brownell , image by Wikimedia Commons users
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_South_Africa.svg
+  converti en WebP.
+
+- Zambie (zm.webp) : File:Flag of Zambia.svg
+  auteur : Gabriel Ellison
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Zambia.svg
+  converti en WebP.
+
+- Zimbabwe (zw.webp) : File:Flag of Zimbabwe.svg
+  auteur : See File history below for details.
+  licence : domaine public
+  https://commons.wikimedia.org/wiki/File:Flag_of_Zimbabwe.svg
+  converti en WebP.
+
+Pays, noms usuels, capitales et fichiers des drapeaux : Wikidata (CC0),
+https://www.wikidata.org, extraits le 2026-12-06 ; quelques noms et capitales corrigés à la main.
+
+Continents : table M49 de la Division de statistique de l'ONU.
+Source : Division de statistique de l'ONU (UNSD), « Standard country or area codes for statistical
+use (M49) », tableau Overview en anglais, https://unstats.un.org/unsd/methodology/m49/overview/
+Consultée le 2026-12-06 ; tableau recopié tel quel, séparateur « ; ».

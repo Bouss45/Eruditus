@@ -13,6 +13,7 @@
   "EG": { "drapeau": "Flag of Egypt (darker shade of gold).svg" },
   "ES": { "drapeau": "Flag of the Kingdom of Spain.svg" },
   "FM": { "nom": "Micronésie" },
+  "GQ": { "capitale": "Ciudad de la Paz", "precision": "ancienne capitale : Malabo" },
   "IL": { "capitale": null, "precision": "statut contesté" },
   "KP": { "drapeau": "National Flag of the DPRK.svg" },
   "LK": { "capitale": "Sri Jayawardenapura Kotte", "precision": "capitale économique : Colombo" },
@@ -20,7 +21,7 @@
   "MT": { "drapeau": "Flag of Malta (variant).svg" },
   "MY": { "capitale": "Kuala Lumpur", "precision": "siège du gouvernement : Putrajaya" },
   "NL": { "wikidata": "Q29999", "nom": "Pays-Bas", "capitale": "Amsterdam", "precision": "siège du gouvernement : La Haye" },
-  "NR": { "capitale": "Yaren", "precision": "pas de capitale officielle" },
+  "NR": { "capitale": null, "precision": "aucune officielle (siège du gouvernement : Yaren)" },
   "OM": { "drapeau": "Flag of Oman 2026.svg" },
   "PS": { "nom": "Palestine", "capitale": null, "precision": "statut contesté" },
   "SG": { "capitale": "Singapour", "precision": "cité-État" },
@@ -30,5 +31,5 @@
   "VA": { "capitale": "Cité du Vatican", "precision": "cité-État" },
   "VU": { "drapeau": "Flag of Vanuatu (official).svg" },
   "YE": { "capitale": "Sanaa", "precision": "siège provisoire du gouvernement : Aden" },
-  "ZA": { "capitale": "Pretoria", "precision": "avec Le Cap et Bloemfontein" }
+  "ZA": { "capitale": "Pretoria", "precision": "administrative ; législative : Le Cap ; judiciaire : Bloemfontein" }
 }
