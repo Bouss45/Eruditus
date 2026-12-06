@@ -744,8 +744,11 @@ n'y touche l'Elo, l'historique ou la banque du solo. Partie 1 : les drapeaux.
   | cas | `capitale` | `precision` | texte |
   |---|---|---|---|
   | une capitale | « Mexico » | `null` | « Capitale : Mexico » |
-  | plusieurs, ou sans capitale officielle | la capitale officielle selon la source | « ville fédérale », « pas de capitale officielle »… | « Capitale : Berne (ville fédérale) » |
+  | plusieurs, ou une capitale à préciser | la capitale officielle selon la source | « ville fédérale », « ancienne capitale : Malabo »… | « Capitale : Berne (ville fédérale) » |
+  | aucune capitale officielle (Nauru) | `null` | « aucune officielle (siège du gouvernement : Yaren) » | « Capitale : aucune officielle (siège du gouvernement : Yaren) » |
   | contestée (Israël, Palestine) | `null` | « statut contesté » | « Capitale : statut contesté » |
+
+  Sans capitale, le texte est « Capitale : » suivi de la précision, telle quelle.
 
   Les précisions viennent de `geo/corrections.json`, écrit à la main et relu par le mainteneur.
 

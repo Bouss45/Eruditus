@@ -856,7 +856,7 @@ Gabarit Partie, sans `Chrono` ni ligne d'enjeu.
   | pays avec une précision de drapeau | « Bonne réponse ! » ou « Mauvaise réponse. » | « Afghanistan · Capitale : Kaboul », puis sur une ligne à part « Drapeau des talibans, au pouvoir depuis 2021 » |
 
   La capitale suit `regles.md` § 12.1 : « Capitale : Berne (ville fédérale) », « Capitale :
-  statut contesté ». La précision du drapeau (`precisionDrapeau`, rare) suit le détail, sur sa
+  aucune officielle (siège du gouvernement : Yaren) », « Capitale : statut contesté ». La précision du drapeau (`precisionDrapeau`, rare) suit le détail, sur sa
   propre ligne, dans le même `LigneResultat` ; sans elle, rien de plus. TalkBack annonce le
   message, le détail et la précision du drapeau s'il y en a une ; la description du drapeau
   devient « Drapeau : Mexique ».

@@ -80,8 +80,10 @@ class DonneesGeoTest {
             val precision = texte(p, "precision")
             assertTrue("$code : ni capitale ni précision", capitale != null || precision != null)
             for (t in listOfNotNull(capitale, precision)) assertTrue("$code : « $t »", t.isNotBlank() && t == t.trim())
-            // Sans capitale, seul le statut contesté est prévu (§ 12.1).
-            if (capitale == null) assertEquals("$code sans capitale", "statut contesté", precision)
+            // Sans capitale : statut contesté, ou aucune capitale officielle (§ 12.1).
+            if (capitale == null) {
+                assertTrue("$code sans capitale : « $precision »", precision == "statut contesté" || precision!!.startsWith("aucune officielle"))
+            }
         }
     }
 
@@ -96,7 +98,9 @@ class DonneesGeoTest {
         cas("CH", "Berne", "ville fédérale")
         cas("IL", null, "statut contesté")
         cas("PS", null, "statut contesté")
-        assertEquals("pas de capitale officielle", texte(parCode.getValue("NR"), "precision"))
+        cas("NR", null, "aucune officielle (siège du gouvernement : Yaren)")
+        cas("ZA", "Pretoria", "administrative ; législative : Le Cap ; judiciaire : Bloemfontein")
+        cas("GQ", "Ciudad de la Paz", "ancienne capitale : Malabo")
     }
 
     @Test
