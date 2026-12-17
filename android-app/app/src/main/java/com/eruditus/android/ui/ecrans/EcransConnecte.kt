@@ -32,7 +32,7 @@ import com.eruditus.android.ui.designsystem.templates.Tirage
  * § 8 Accueil (D57, D65, D71, D76, D117) : le pseudo, l'Elo en grand, le rang par Elo (ou la phrase
  * provisoire) et les bonnes réponses, la phrase de la banque épuisée, les petits boutons
  * « Classement » et « Paramètres », et « Jouer » ; le `Lien` « Historique » (D136) sous les
- * statistiques et leurs phrases, avant l'annonce. [pseudo] : celui de la session, remplacé par celui de `/moi` dès sa
+ * statistiques et leurs phrases, avant l'annonce, puis le `Lien` « Géographie » (D179), 12 dessous. [pseudo] : celui de la session, remplacé par celui de `/moi` dès sa
  * réponse. [version] : celle de l'app installée, pour l'annonce d'une nouvelle version (D62).
  * [creation] : « Jouer » attend le serveur, « Classement », « Paramètres » et « Jouer à plusieurs » sont
  * désactivés. « Jouer à plusieurs » (D157) : pleine largeur, juste au-dessus de « Jouer ».
@@ -50,6 +50,7 @@ fun EcranAccueil(
     creation: Boolean = false,
     onPlusTard: () -> Unit = {},
     onTelecharger: () -> Unit = {},
+    onGeographie: () -> Unit = {},
 ) {
     val moi: Moi? = etat.moi
     val t = textes()
@@ -79,7 +80,10 @@ fun EcranAccueil(
         },
         plusieurs = { BoutonSecondaire(stringResource(R.string.accueil_jouer_a_plusieurs), onJouerAPlusieurs, actif = !creation) },
         jouer = { BoutonPrincipal(stringResource(R.string.accueil_jouer), onJouer, grand = true, chargement = creation) },
-        lien = { Lien(stringResource(R.string.historique_titre), onHistorique, actif = !creation) },
+        lien = {
+            Lien(stringResource(R.string.historique_titre), onHistorique, actif = !creation)
+            Lien(stringResource(R.string.geo_titre), onGeographie, actif = !creation)
+        },
         annonce = etat.annonce?.let { release -> { AnnonceMiseAJour(release, version, onPlusTard, onTelecharger) } },
     )
 }

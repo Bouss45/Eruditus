@@ -81,6 +81,7 @@ fun BarreHautPartie(
     onFermer: () -> Unit,
     modifier: Modifier = Modifier,
     interactionSource: MutableInteractionSource? = null,
+    secondes: Boolean = true,
 ) {
     val c = Eruditus.couleurs
     val couleurSecondes by animateColorAsState(
@@ -91,12 +92,14 @@ fun BarreHautPartie(
     LigneBarre(modifier) {
         BoutonIcone(Icones.Fermer, 22.dp, c.texteSecondaire, stringResource(R.string.ds_fermer), onFermer, interactionSource)
         Text(compteur, Modifier.weight(1f), style = Eruditus.typo.libelle, color = c.texte)
-        Text(
-            stringResource(R.string.ds_secondes, ReglesChrono.secondesAffichees(restantMs)),
-            modifier = Modifier.clearAndSetSemantics { },
-            style = Eruditus.typo.libelle,
-            color = couleurSecondes,
-        )
+        if (secondes) {
+            Text(
+                stringResource(R.string.ds_secondes, ReglesChrono.secondesAffichees(restantMs)),
+                modifier = Modifier.clearAndSetSemantics { },
+                style = Eruditus.typo.libelle,
+                color = couleurSecondes,
+            )
+        }
     }
 }
 
