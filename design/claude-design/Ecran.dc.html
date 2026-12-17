@@ -31,7 +31,7 @@ body{margin:0}
       </sc-if>
       <sc-if value="{{B.hasCounter}}" hint-placeholder-val="{{ false }}">
         <div style="flex: 1; min-width: 0; font-size: {{z.label}}px; line-height: 1.3; font-weight: 600">{{B.counter}}</div>
-        <div style="flex: none; font-size: {{z.label}}px; line-height: 1.3; font-weight: 600; font-variant-numeric: tabular-nums; color: {{B.secsFg}}">{{B.secs}}</div>
+        <sc-if value="{{B.hasSecs}}" hint-placeholder-val="{{ true }}"><div style="flex: none; font-size: {{z.label}}px; line-height: 1.3; font-weight: 600; font-variant-numeric: tabular-nums; color: {{B.secsFg}}">{{B.secs}}</div></sc-if>
       </sc-if>
     </div>
     <sc-if value="{{B.hasChrono}}" hint-placeholder-val="{{ false }}">
@@ -100,6 +100,11 @@ body{margin:0}
         <sc-if value="{{b.is.enonce}}" hint-placeholder-val="{{ false }}">
           <p style="margin: 0; font-family: 'Newsreader', Georgia, serif; font-size: {{b.z.enonce}}px; line-height: 1.28; font-weight: 400; text-wrap: pretty">{{b.text}}</p>
         </sc-if>
+        <sc-if value="{{b.is.drapeau}}" hint-placeholder-val="{{ false }}">
+          <div role="img" aria-label="{{b.aria}}" style="height: {{b.dh}}px; box-sizing: border-box; display: flex; padding: 16px; border-radius: 20px; background: {{b.t.surface}}; border: 1px solid {{b.t.outlineSoft}}">
+            <img src="{{b.src}}" alt="" aria-hidden="true" style="display: block; flex: 1 1 auto; min-width: 0; width: 100%; height: 100%; object-fit: contain; object-position: center">
+          </div>
+        </sc-if>
         <sc-if value="{{b.is.choice}}" hint-placeholder-val="{{ false }}">
           <button disabled="{{b.c.disabled}}" aria-label="{{b.c.aria}}" style="width: 100%; min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 11px 14px 11px 12px; border-radius: 16px; border: 1px solid {{b.c.border}}; background: {{b.c.bg}}; color: {{b.c.fg}}; box-shadow: {{b.c.ring}}; text-align: left; font-family: 'Inter', system-ui, sans-serif">
             <span style="flex: none; width: {{b.z.badgeBox}}px; height: {{b.z.badgeBox}}px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: {{b.z.badge}}px; font-weight: 700; background: {{b.c.badgeBg}}; color: {{b.c.badgeFg}}">{{b.letter}}</span>
@@ -145,6 +150,7 @@ body{margin:0}
               <span style="flex: 1; min-width: 0; font-size: {{b.z.verdict}}px; line-height: 1.35; font-weight: 700">{{b.verdict}}</span>
             </div>
             <sc-if value="{{b.r.hasDetail}}" hint-placeholder-val="{{ false }}"><span style="font-size: {{b.z.verdict}}px; line-height: 1.35; color: {{b.t.muted}}">{{b.detail}}</span></sc-if>
+            <sc-if value="{{b.r.hasPrecision}}" hint-placeholder-val="{{ false }}"><span style="font-size: {{b.z.verdict}}px; line-height: 1.35; color: {{b.t.muted}}">{{b.precision}}</span></sc-if>
           </div>
         </sc-if>
         <sc-if value="{{b.is.field}}" hint-placeholder-val="{{ false }}">
@@ -306,6 +312,9 @@ body{margin:0}
           <span>{{FB.label}}</span>
         </button>
       </sc-if>
+      <sc-for list="{{FB.items}}" as="x" hint-placeholder-count="0">
+        <button disabled="{{x.disabled}}" style="min-height: {{x.h}}px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 24px; border-radius: 999px; border: 1px solid {{x.border}}; background: {{x.bg}}; color: {{x.fg}}; font-family: 'Inter', system-ui, sans-serif; font-size: {{x.fs}}px; line-height: 1.3; font-weight: {{x.w}}"><span>{{x.label}}</span></button>
+      </sc-for>
       <sc-if value="{{FB.hasText}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; min-height: 56px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: {{z.body}}px; line-height: 1.5; color: {{T.muted}}">{{FB.text}}</p></sc-if>
       <sc-if value="{{FB.hasWait}}" hint-placeholder-val="{{ false }}">
         <div role="status" style="min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 12px; color: {{T.muted}}">
@@ -445,7 +454,7 @@ class Component extends DCLogic {
       if (st === 'mauvaise') { c.bg = T.errorCont; c.border = T.error; c.fg = T.onErrorCont; c.badgeBg = T.error; c.badgeFg = T.onError; c.hasTag = true; c.tag = 'Ta réponse'; c.tagFg = T.error; c.ko = true; c.iconFg = T.error; c.disabled = true; c.aria += ', ta réponse, mauvaise réponse'; }
       return c;
     };
-    var types = ['caption', 'wordmark', 'logo', 'icon', 'title', 'text', 'error', 'enonce', 'choice', 'chrono', 'result', 'field', 'buttons', 'link', 'code', 'stats', 'list', 'sep', 'notice', 'annonce', 'kv', 'zone', 'spacer', 'choiceRo', 'courbe', 'actions', 'chargement'];
+    var types = ['drapeau', 'caption', 'wordmark', 'logo', 'icon', 'title', 'text', 'error', 'enonce', 'choice', 'chrono', 'result', 'field', 'buttons', 'link', 'code', 'stats', 'list', 'sep', 'notice', 'annonce', 'kv', 'zone', 'spacer', 'choiceRo', 'courbe', 'actions', 'chargement'];
     var blocks = (s.blocks || []).map(function (src) {
       var b = Object.assign({}, src);
       b.t = T; b.z = z; b.is = {};
@@ -463,7 +472,8 @@ class Component extends DCLogic {
       if (src.type === 'icon') b.ic = { reseau: src.name === 'reseau', serveur: src.name === 'serveur', maj: src.name === 'maj' };
       if (src.type === 'choice') b.c = choiceC(src);
       if (src.type === 'chrono') { var run = src.state !== 'arret'; b.ch = { secs: src.secs + NB + 's', n: src.secs, w: (src.secs / 20 * 100) + '%', fg: run ? T.accent : T.faint, secsFg: run ? T.text : T.muted }; }
-      if (src.type === 'result') { var k = src.kind; b.r = { ok: k === 'gagne' || k === 'deja', ko: k === 'fausse', time: k === 'temps', fg: (k === 'gagne' || k === 'deja') ? T.success : (k === 'fausse' ? T.error : T.text), hasDetail: !!src.detail, lh: Math.round(z.verdict * 1.35), iconDisp: k === 'non' ? 'none' : 'flex' }; }
+      if (src.type === 'result') { var k = src.kind; b.r = { ok: k === 'gagne' || k === 'deja', ko: k === 'fausse', time: k === 'temps', fg: (k === 'gagne' || k === 'deja') ? T.success : (k === 'fausse' ? T.error : T.text), hasDetail: !!src.detail, hasPrecision: !!src.precision, lh: Math.round(z.verdict * 1.35), iconDisp: k === 'non' ? 'none' : 'flex' }; }
+      if (src.type === 'drapeau') { b.dh = src.h || 192; b.aria = src.aria || 'Drapeau à identifier'; }
       if (src.type === 'field') b.f = fieldC(src);
       if (src.type === 'buttons') { var row = src.dir === 'row'; b.dir = row ? 'row' : 'column'; b.items = (src.items || []).map(function (x) { return btnC(x, row); }); }
       if (src.type === 'link') { b.align = src.align || 'flex-start'; b.loading = !!src.loading; }
@@ -514,11 +524,12 @@ class Component extends DCLogic {
     });
     var bar = s.bar;
     var B = { back: !!bar && bar.nav === 'retour', close: !!bar && bar.nav === 'fermer', hasTitle: !!(bar && bar.title), title: (bar && bar.title) || '', hasCounter: !!(bar && bar.counter), counter: (bar && bar.counter) || '',
-      secs: bar && bar.counter ? bar.secs + NB + 's' : '', secsNum: (bar && bar.secs) || 0, secsFg: bar && bar.stopped ? T.muted : T.text, hasChrono: !!(bar && bar.counter), w: bar && bar.counter ? (bar.secs / 20 * 100) + '%' : '0%', fg: bar && bar.stopped ? T.faint : T.accent,
+      secs: bar && bar.counter ? bar.secs + NB + 's' : '', secsNum: (bar && bar.secs) || 0, secsFg: bar && bar.stopped ? T.muted : T.text, hasChrono: !!(bar && bar.counter && !bar.nochrono), hasSecs: !(bar && bar.nochrono), w: bar && bar.counter ? (bar.secs / 20 * 100) + '%' : '0%', fg: bar && bar.stopped ? T.faint : T.accent,
       hasEnjeu: !!(bar && bar.enjeu), enjeu: (bar && bar.enjeu) || '', enjeuRef: (bar && (bar.enjeuRef || bar.enjeu)) || '', enjeuAria: (bar && (bar.enjeuAria || bar.enjeu)) || '' };
     var fb = s.fixedBtn;
     var FB = fb ? Object.assign(btnC({ kind: fb.kind || 'secondaire', label: fb.label || '', state: fb.state }, false), { vis: fb.hidden ? 'hidden' : 'visible', hidden: !!fb.hidden,
-      hasBtn: !!fb.label, hasNote: !!fb.note, note: fb.note || '', hasText: !!fb.text, text: fb.text || '', hasWait: !!fb.wait, wait: fb.wait || '' }) : {};
+      hasBtn: !!fb.label, hasNote: !!fb.note, note: fb.note || '', hasText: !!fb.text, text: fb.text || '', hasWait: !!fb.wait, wait: fb.wait || '',
+      items: (fb.items || []).map(function (x) { return btnC(x, false); }) }) : { items: [] };
     return {
       T: T, z: z, B: B, hasBar: !!bar, FB: FB, hasFixed: !!fb, bodyRef: this._bodyRef,
       rootW: frame ? 390 : (s.width || 382),

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Géographie · Session de drapeaux</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..700&amp;family=Inter:opsz,wght@14..32,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1364B0}a:hover{color:#0D4A85}
+</style>
+</helmet>
+<div style="width: 4360px; height: 4150px; display: flex; flex-direction: column; background: #E6E5E2; font-family: 'Inter', system-ui, sans-serif">
+  <header style="display: flex; flex-direction: column; gap: 10px; padding: 48px 48px 0; background: #1B1B1C; color: #F2F2F2">
+    <h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Geo-Session</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #A3A3A3; max-width: 1500px">Session de drapeaux, gabarit Partie sans Chrono ni ligne d’enjeu. BarreHaut partie : fermer, « Drapeau n/10 », sans secondes ; le Drapeau, à la place de l’énoncé ; « Quel est ce pays ? » en texte de l’énoncé ; 4 ChoixReponse ; LigneResultat juste sous le choix D ; le bouton de la Partie, « Drapeau suivant » ou « Voir le bilan » au 10e drapeau. Le verdict et le bouton ont leur place réservée dès la question.</p>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; max-width: 4260px; padding-top: 8px">
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #D6D6D6"><strong style="color: #F2F2F2">Correction.</strong> La bonne réponse en état Bonne (✓ vert, « Bonne réponse ») ; le choix du joueur, s’il est faux, en état Mauvaise (✗ rouge, « Ta réponse ») ; les autres choix verrouillés. Le LigneResultat porte le verdict, le détail dessous, puis la précision du drapeau sur sa propre ligne. Pas d’état Envoi : la réponse est vérifiée sur le téléphone. La place réservée au verdict est celle du résultat le plus long de ce drapeau (verdict, détail, précision), connu sur le téléphone avant la réponse.</p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #D6D6D6"><strong style="color: #F2F2F2">Texte à 200 %.</strong> Pendant la question, le Drapeau prend 124 (108 quand « Émirats arabes unis » passe sur deux lignes) : la question et les 4 choix tiennent sans défiler, le drapeau reste en haut. À la correction, la zone qui défile se cale sur le bas du verdict, comme dans la Partie : le verdict, son détail et la précision restent visibles au-dessus du bouton fixé en bas ; ce qui ne tient pas sort par le haut.</p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #D6D6D6"><strong style="color: #F2F2F2">Navigation, non dessinée.</strong> Une ligne de continent → Session (empilée). Fermer ou retour système → Géographie, sans boîte. « Voir le bilan » → Fin de session, qui remplace la Session. <strong style="color: #F2F2F2">Note</strong> : en clair, le bord du drapeau du Japon ne se lit pas sur surface (voir Geo-Drapeau).</p>
+    </div>
+  </header>
+  <sc-for list="{{bands}}" as="band" hint-placeholder-count="3">
+    <section style="display: flex; flex-direction: column; gap: 24px; padding: {{band.pad}}; background: {{band.bg}}; flex-grow: {{band.grow}}">
+      <div style="display: flex; align-items: baseline; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: {{band.fg}}">{{band.label}}</h2>
+        <span style="font-size: 15px; color: {{band.muted}}">{{band.sub}}</span>
+      </div>
+      <div style="display: flex; gap: 40px; align-items: flex-start">
+        <sc-for list="{{band.items}}" as="it" hint-placeholder-count="10">
+          <figure style="margin: 0; width: 390px; flex: none; display: flex; flex-direction: column; gap: 12px">
+            <figcaption style="min-height: 38px; font-size: 14px; line-height: 1.35; font-weight: 600; color: {{it.cap}}">{{it.caption}}</figcaption>
+            <dc-import name="Ecran" screen="{{it.s}}" hint-size="390px,844px"></dc-import>
+            <div style="display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.4; color: {{it.cap}}">
+              <span style="font-weight: 700">TalkBack</span>
+              <sc-for list="{{it.tb}}" as="l" hint-placeholder-count="5"><span style="color: {{l.c}}">{{l.t}}</span></sc-for>
+            </div>
+          </figure>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":4360,"height":4150}}'>
+var NB = ' ', FN = ' ';
+class Component extends DCLogic {
+  renderVals() {
+    var f = function (sc, n) { if (sc <= 1) return n; var k = n <= 12 ? 2 : (n >= 40 ? 1.25 : 2 - 0.75 * (n - 12) / 28); return Math.round(n * k); };
+    var lh = function (sc) { return Math.round(f(sc, 16) * 1.35); };
+    var IMG = { af: '/_blob/367d3fb600ab5636d26b49434987c52a', ch: '/_blob/8b1ee9d3d127c5a406fa5b3dff2ed555', jp: '/_blob/22c8863be8d1ae30f3ffc65595f8bba6', mx: '/_blob/3bb31a9409b084fcff107f32c11842a1', np: '/_blob/d69ed863ee8303ab1f154cf012dd61dc', ps: '/_blob/ce9564879c28be27d2bca3f10a9f5795', qa: '/_blob/a0a59dae61b5552e2197eec410804ec0', za: '/_blob/509c365772407977f6675552ba0a05bb' };
+    var QUEL = 'Quel est ce pays' + FN + '?';
+    var CAP = 'Capitale' + NB + ': ';
+    var V = 'verrouille';
+    var BON = { kind: 'gagne', verdict: 'Bonne réponse' + FN + '!' };
+    var FAUX = { kind: 'fausse', verdict: 'Mauvaise réponse.' };
+    var MX = ['Guatemala', 'Mexique', 'Pérou', 'Équateur'];
+    var DMX = 'Mexique · ' + CAP + 'Mexico';
+    var F = [
+      { cap: '1 · Question · Mexique', n: 3, src: IMG.mx, pays: 'Mexique', c: MX },
+      { cap: '2 · Bonne réponse · Mexique (B choisi)', n: 3, src: IMG.mx, pays: 'Mexique', c: MX, st: [V, 'bonne', V, V], res: BON, detail: DMX },
+      { cap: '3 · Mauvaise réponse · Mexique (C choisi, B révélé)', n: 3, src: IMG.mx, pays: 'Mexique', c: MX, st: [V, 'revelee', 'mauvaise', V], res: FAUX, detail: DMX },
+      { cap: '4 · Capitale avec précision · Afrique du Sud (C choisi)', n: 5, src: IMG.za, pays: 'Afrique du Sud', c: ['Namibie', 'Botswana', 'Afrique du Sud', 'Zimbabwe'], st: [V, V, 'bonne', V], res: BON,
+        detail: 'Afrique du Sud · ' + CAP + 'Pretoria (administrative' + FN + '; législative' + NB + ': Le Cap' + FN + '; judiciaire' + NB + ': Bloemfontein)' },
+      { cap: '5 · Précision de drapeau · Afghanistan (A choisi)', n: 7, src: IMG.af, pays: 'Afghanistan', c: ['Pakistan', 'Afghanistan', 'Iran', 'Ouzbékistan'], st: ['mauvaise', 'revelee', V, V], res: FAUX,
+        detail: 'Afghanistan · ' + CAP + 'Kaboul', precision: 'Drapeau des talibans, au pouvoir depuis 2021' },
+      { cap: '6 · Capitale contestée · Palestine, dernier drapeau (C choisi)', n: 10, src: IMG.ps, pays: 'Palestine', c: ['Jordanie', 'Koweït', 'Palestine', 'Émirats arabes unis'], st: [V, V, 'bonne', V], res: BON,
+        detail: 'Palestine · ' + CAP + 'statut contesté', last: true, h2: 108 },
+      { cap: '7 · Drapeau carré · Suisse', n: 2, src: IMG.ch, pays: 'Suisse', c: ['Autriche', 'Suisse', 'Belgique', 'Luxembourg'] },
+      { cap: '8 · Drapeau très allongé · Qatar', n: 4, src: IMG.qa, pays: 'Qatar', c: ['Bahreïn', 'Oman', 'Qatar', 'Émirats arabes unis'], h2: 108 },
+      { cap: '9 · Drapeau non rectangulaire · Népal', n: 6, src: IMG.np, pays: 'Népal', c: ['Bhoutan', 'Bangladesh', 'Sri Lanka', 'Népal'] },
+      { cap: '10 · Drapeau blanc · Japon', n: 8, src: IMG.jp, pays: 'Japon', c: ['Corée du Sud', 'Japon', 'Chine', 'Arabie saoudite'], japon: true }
+    ];
+    var session = function (d, sc, th) {
+      var q = !d.res;
+      var bl = [{ type: 'drapeau', src: d.src, h: sc > 1 ? (d.h2 || 124) : 192, aria: q ? 'Drapeau à identifier' : 'Drapeau' + NB + ': ' + d.pays, mt: 8 }];
+      if (q) bl[0].anchor = 'haut';
+      bl.push({ type: 'enonce', text: QUEL });
+      bl.push({ type: 'spacer' });
+      var ch = d.c.map(function (t, i) { return { type: 'choice', letter: 'ABCD'[i], text: t, state: d.st ? d.st[i] : 'neutre' }; });
+      bl = bl.concat(ch);
+      if (q) { ch[3].anchor = 'bas'; bl.push({ type: 'spacer', h: 8 + 2 * lh(sc) + 2 }); }
+      else bl.push({ type: 'result', kind: d.res.kind, verdict: d.res.verdict, detail: d.detail, precision: d.precision, mt: 8, anchor: 'bas' });
+      return { theme: th, scale: sc, scroll: 'ancre', bar: { nav: 'fermer', counter: 'Drapeau ' + d.n + '/10', nochrono: true }, fixedBtn: { label: d.last ? 'Voir le bilan' : 'Drapeau suivant', hidden: q }, blocks: bl };
+    };
+    var etat = { bonne: 'Bonne réponse', revelee: 'Bonne réponse', mauvaise: 'Ta réponse' };
+    var tb = function (d, c) {
+      var q = !d.res;
+      var lines = ['Barre' + NB + ': lue comme celle de la Partie, « Drapeau ' + d.n + '/10 »', q ? '« Drapeau à identifier »' : '« Drapeau' + NB + ': ' + d.pays + ' »'];
+      lines.push(d.c.map(function (t, i) { var s = d.st && etat[d.st[i]]; return '« ' + 'ABCD'[i] + ', ' + t + (s ? ', ' + s : '') + ' »'; }).join(' · '));
+      if (!q) {
+        lines.push('Zone du verdict' + NB + ': « ' + d.res.verdict + ' ' + d.detail + (d.precision ? '. ' + d.precision : '') + ' »');
+        lines.push('« ' + (d.last ? 'Voir le bilan' : 'Drapeau suivant') + ' », bouton');
+      }
+      return lines.map(function (t) { return { t: t, c: c }; });
+    };
+    var item = function (d, b, th, sc, extra) { return { caption: d.cap + (extra || ''), cap: b.muted, s: session(d, sc, th), tb: tb(d, b.muted) }; };
+    var bS = { label: 'Sombre', sub: 'thème par défaut ; le cadre Japon y est en clair d’abord', bg: '#1B1B1C', fg: '#F2F2F2', muted: '#A3A3A3', pad: '32px 48px 48px', grow: '0' };
+    var bC = { label: 'Clair', sub: 'Paramètres › Apparence, ou le téléphone ; le cadre Japon y est en sombre', bg: '#E6E5E2', fg: '#1B1B1C', muted: '#57575A', pad: '32px 48px 48px', grow: '0' };
+    var b2 = { label: 'Texte à 200 %', sub: 'sombre, le cadre Japon en clair ; le drapeau rétrécit pendant la question, la correction se cale sur le bas du verdict', bg: '#2A2A2C', fg: '#F2F2F2', muted: '#B0B0B0', pad: '32px 48px 48px', grow: '1' };
+    bS.items = F.map(function (d) { return d.japon ? item(d, bS, 'clair', 1, ' · thème clair') : item(d, bS, 'sombre', 1); });
+    bC.items = F.map(function (d) { return d.japon ? item(d, bC, 'sombre', 1, ' · thème sombre') : item(d, bC, 'clair', 1); });
+    b2.items = F.map(function (d) { return item(d, b2, d.japon ? 'clair' : 'sombre', 2, ' · drapeau ' + (d.h2 || 124) + (d.japon ? ', clair' : '')); });
+    return { bands: [bS, bC, b2] };
+  }
+}
+</script>
+</body>
+</html>

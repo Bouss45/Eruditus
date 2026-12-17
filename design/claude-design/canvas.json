@@ -14,7 +14,8 @@
     {"id": "salon-jouer", "name": "Salon-Jouer"},
     {"id": "salon-attente", "name": "Salon-Attente"},
     {"id": "salon-direct", "name": "Salon-Direct"},
-    {"id": "salon-final", "name": "Salon-Final"}
+    {"id": "salon-final", "name": "Salon-Final"},
+    {"id": "geo", "name": "Géographie"}
   ],
   "boards": {
     "Main.dc.html": {"x": 0, "y": 0, "w": 1800, "h": 2240, "title": "A · Projecteur (ambre)"},
@@ -44,9 +45,14 @@
     "Salon-Jouer.dc.html": {"x": 0, "y": 0, "w": 3500, "h": 3250, "title": "Salon-Jouer", "page": "salon-jouer"},
     "Salon-Attente.dc.html": {"x": 0, "y": 0, "w": 3940, "h": 3250, "title": "Salon-Attente", "page": "salon-attente"},
     "Salon-Direct.dc.html": {"x": 0, "y": 0, "w": 5220, "h": 3250, "title": "Salon-Direct", "page": "salon-direct"},
-    "Salon-Final.dc.html": {"x": 0, "y": 0, "w": 1780, "h": 3250, "title": "Salon-Final", "page": "salon-final"}
+    "Salon-Final.dc.html": {"x": 0, "y": 0, "w": 1780, "h": 3250, "title": "Salon-Final", "page": "salon-final"},
+    "Geo-Drapeau.dc.html": {"x": 0, "y": 0, "w": 3020, "h": 1750, "title": "Geo-Drapeau", "page": "geo"},
+    "Geo-Accueil.dc.html": {"x": 0, "y": 1870, "w": 1460, "h": 1450, "title": "Geo-Accueil", "page": "geo"},
+    "Geo-Continents.dc.html": {"x": 1540, "y": 1870, "w": 1360, "h": 4000, "title": "Geo-Continents", "page": "geo"},
+    "Geo-Session.dc.html": {"x": 0, "y": 5990, "w": 4360, "h": 4150, "title": "Geo-Session", "page": "geo"},
+    "Geo-Fin.dc.html": {"x": 4440, "y": 5990, "w": 1360, "h": 3800, "title": "Geo-Fin", "page": "geo"}
   },
-  "order": ["Main.dc.html", "Variante-B.dc.html", "Variante-C.dc.html", "Prototype.dc.html", "Mouvement.dc.html", "Ecran.dc.html", "Tokens.dc.html", "Gabarits.dc.html", "Composants.dc.html", "Ecrans-Acces.dc.html", "Ecrans-Jeu.dc.html", "Ecrans-Classement-Compte.dc.html", "Ecrans-Systeme.dc.html", "Icone.dc.html", "Elo-Accueil.dc.html", "Elo-Resultat.dc.html", "Elo-Classement.dc.html", "Elo-Correction.dc.html", "Enjeu-Partie.dc.html", "Accueil-Historique.dc.html", "Historique.dc.html", "Historique-Detail.dc.html", "Historique-Courbe.dc.html", "Salon-Accueil.dc.html", "Salon-Jouer.dc.html", "Salon-Attente.dc.html", "Salon-Direct.dc.html", "Salon-Final.dc.html"],
+  "order": ["Main.dc.html", "Variante-B.dc.html", "Variante-C.dc.html", "Prototype.dc.html", "Mouvement.dc.html", "Ecran.dc.html", "Tokens.dc.html", "Gabarits.dc.html", "Composants.dc.html", "Ecrans-Acces.dc.html", "Ecrans-Jeu.dc.html", "Ecrans-Classement-Compte.dc.html", "Ecrans-Systeme.dc.html", "Icone.dc.html", "Elo-Accueil.dc.html", "Elo-Resultat.dc.html", "Elo-Classement.dc.html", "Elo-Correction.dc.html", "Enjeu-Partie.dc.html", "Accueil-Historique.dc.html", "Historique.dc.html", "Historique-Detail.dc.html", "Historique-Courbe.dc.html", "Salon-Accueil.dc.html", "Salon-Jouer.dc.html", "Salon-Attente.dc.html", "Salon-Direct.dc.html", "Salon-Final.dc.html", "Geo-Drapeau.dc.html", "Geo-Accueil.dc.html", "Geo-Continents.dc.html", "Geo-Session.dc.html", "Geo-Fin.dc.html"],
   "notes": {
     "t1": {"x": 0, "y": -300, "text": "Tour 1 — Direction Nuit, 3 variantes", "kind": "title1", "maxW": 5560},
     "t2": {"x": 0, "y": 2340, "text": "Mouvement — prototype et spécification", "kind": "title1", "maxW": 2840},
@@ -59,7 +65,8 @@
     "t9": {"x": 0, "y": -300, "text": "Mode en ligne — Jouer à plusieurs", "kind": "title1", "maxW": 3500, "page": "salon-jouer"},
     "t10": {"x": 0, "y": -300, "text": "Mode en ligne — Salle d’attente", "kind": "title1", "maxW": 3940, "page": "salon-attente"},
     "t11": {"x": 0, "y": -300, "text": "Mode en ligne — Salon en direct", "kind": "title1", "maxW": 5220, "page": "salon-direct"},
-    "t12": {"x": 0, "y": -300, "text": "Mode en ligne — Classement final", "kind": "title1", "maxW": 1780, "page": "salon-final"}
+    "t12": {"x": 0, "y": -300, "text": "Mode en ligne — Classement final", "kind": "title1", "maxW": 1780, "page": "salon-final"},
+    "t13": {"x": 0, "y": -300, "text": "Géographie — drapeaux", "kind": "title1", "maxW": 5800, "page": "geo"}
   },
   "designSystems": []
 }
