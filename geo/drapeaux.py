@@ -46,6 +46,8 @@ PAUSE = 1.0  # secondes entre deux requêtes
 ESSAIS = 6
 REGIONS = {"002": "afrique", "019": "ameriques", "142": "asie", "150": "europe", "009": "oceanie"}
 LARGEUR, HAUTEUR = 960, 640
+# Part de pixels transparents au-delà de laquelle un drapeau est non rectangulaire (D182).
+SEUIL_TRANSPARENCE = 0.05
 
 SPARQL = """
 SELECT ?code ?pays ?nom ?nomMul ?membre ?sc ?cap ?capNom ?capNomMul ?capRang ?capFin ?sd ?drapeau ?drRang ?drFin WHERE {
@@ -175,6 +177,13 @@ def convertir(source, nom_fichier, sortie, dossier):
         raise Echec(f"{sortie.name} : pas un WebP sans perte simple")
 
 
+def non_rectangulaire(webp):
+    """Vrai si plus de 5 % des pixels sont transparents (Népal) : les bords adoucis des drapeaux
+    rectangulaires en ont moins de 1 % (D182)."""
+    commande = ["magick", str(webp), "-alpha", "extract", "-threshold", "50%", "-format", "%[fx:1-mean]", "info:"]
+    return float(subprocess.run(commande, check=True, capture_output=True, text=True).stdout) > SEUIL_TRANSPARENCE
+
+
 def main():
     for outil in ("rsvg-convert", "magick"):
         if not shutil.which(outil):
@@ -287,6 +296,8 @@ def main():
             source.write_bytes(telecharger(p["_info"]["url"]))
             try:
                 convertir(source, fichiers[p["code"]], sortie / f"{p['code'].lower()}.webp", provisoire)
+                if non_rectangulaire(sortie / f"{p['code'].lower()}.webp"):
+                    p["nonRectangulaire"] = True
             except subprocess.CalledProcessError as e:
                 raise Echec(f"{p['code']} : conversion refusée : {e.stderr.decode(errors='replace')}") from e
         print()
@@ -303,7 +314,7 @@ def main():
                    f"https://www.wikidata.org, extraits le {extrait_le} ; quelques noms et capitales corrigés à la main.",
                    "", "Continents : table M49 de la Division de statistique de l'ONU.",
                    *commentaires(GEO / "m49.csv"), ""]
-        lignes = [json.dumps({k: p[k] for k in ("code", "nom", "capitale", "precision", "region", "precisionDrapeau") if k in p},
+        lignes = [json.dumps({k: p[k] for k in ("code", "nom", "capitale", "precision", "region", "precisionDrapeau", "nonRectangulaire") if k in p},
                              ensure_ascii=False)
                   for p in sorted(pays, key=lambda p: p["code"])]
         contenu = (f'{{\n  "version": 1,\n  "extraitLe": "{extrait_le}",\n  "pays": [\n    '
@@ -338,6 +349,10 @@ def main():
     for p in pays:
         if "precisionDrapeau" in p:
             print(f"  {p['code']} {p['nom']} : {p['precisionDrapeau']}")
+    print("\nDrapeaux non rectangulaires, sans contour :")
+    for p in pays:
+        if p.get("nonRectangulaire"):
+            print(f"  {p['code']} {p['nom']}")
     print("\nLicences autres que le domaine public :")
     for p in pays:
         if p["_licence"] != "domaine public":

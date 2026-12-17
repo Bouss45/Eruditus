@@ -110,6 +110,12 @@ class DonneesGeoTest {
     }
 
     @Test
+    fun `drapeau non rectangulaire, pour le Nepal seul, repere par le script`() {
+        val nonRectangulaires = pays.filter { it.containsKey("nonRectangulaire") }.associate { texte(it, "code") to it.getValue("nonRectangulaire").jsonPrimitive.content }
+        assertEquals(mapOf("NP" to "true"), nonRectangulaires)
+    }
+
+    @Test
     fun `un WebP sans perte par pays, inscrit dans 960 x 640, aucun en trop`() {
         val attendus = pays.map { "${texte(it, "code")!!.lowercase()}.webp" }.toSet()
         val presents = drapeaux.list()?.toSet() ?: emptySet()

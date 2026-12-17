@@ -133,7 +133,7 @@
     {"code": "NI", "nom": "Nicaragua", "capitale": "Managua", "precision": null, "region": "ameriques"},
     {"code": "NL", "nom": "Pays-Bas", "capitale": "Amsterdam", "precision": "siège du gouvernement : La Haye", "region": "europe"},
     {"code": "NO", "nom": "Norvège", "capitale": "Oslo", "precision": null, "region": "europe"},
-    {"code": "NP", "nom": "Népal", "capitale": "Katmandou", "precision": null, "region": "asie"},
+    {"code": "NP", "nom": "Népal", "capitale": "Katmandou", "precision": null, "region": "asie", "nonRectangulaire": true},
     {"code": "NR", "nom": "Nauru", "capitale": null, "precision": "aucune officielle (siège du gouvernement : Yaren)", "region": "oceanie"},
     {"code": "NZ", "nom": "Nouvelle-Zélande", "capitale": "Wellington", "precision": null, "region": "oceanie"},
     {"code": "OM", "nom": "Oman", "capitale": "Mascate", "precision": null, "region": "asie"},
