@@ -735,7 +735,9 @@ n'y touche l'Elo, l'historique ou la banque du solo. Partie 1 : les drapeaux.
   `ameriques`, `asie`, `europe` ou `oceanie` ; `capitale` et `precision` : texte ou `null`, jamais
   les deux `null` ; `precisionDrapeau` : facultatif, absent pour presque tous les pays, texte
   montré sur une ligne à part sous la capitale à la correction (Afghanistan : « Drapeau des
-  talibans, au pouvoir depuis 2021 »).
+  talibans, au pouvoir depuis 2021 ») ; `nonRectangulaire` : facultatif, `true` pour un drapeau
+  qui n'est pas un rectangle (Népal seul), absent sinon, écrit par le script d'après la
+  transparence de l'image (D182) : ce drapeau n'a pas de contour.
 - **Drapeaux** : `assets/geo/drapeaux/<code en minuscules>.webp`, un par pays, WebP sans perte
   inscrit dans 960 × 640 px, venu de Wikimedia Commons ; notice des sources dans
   `assets/licences/drapeaux.txt`.
@@ -794,7 +796,7 @@ et drapeaux), pour relecture.
 - Bonne réponse : série + 1. Mauvaise réponse : série à 0.
 - **Maîtrisé** : série d'au moins 3. Un drapeau maîtrisé redevient non maîtrisé à sa première
   erreur, en révision comprise, et le compteur du continent baisse.
-- Compteurs : maîtrisés du continent sur ses pays (« Europe 32/48 ») ; total sur 195.
+- Compteurs : maîtrisés du continent sur ses pays (« Europe 32/44 ») ; total sur 195.
 
 ### 12.3 Session et tirage (D170, D173)
 

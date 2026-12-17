@@ -826,8 +826,9 @@ Gabarit Liste. `BarreHaut` retour, « Géographie ».
 - En tête : `Statistiques`, libellé « Drapeaux maîtrisés », valeur « 120/195 ». TalkBack :
   « Drapeaux maîtrisés : 120 sur 195 ».
 - `ListeGroupee` « Drapeaux par continent » : une `LigneAction` avec valeur par continent, dans
-  l'ordre Afrique, Amériques, Asie, Europe, Océanie : libellé « Europe », valeur « 32/48 ».
-  TalkBack : « Europe, 32 drapeaux maîtrisés sur 48 ». Toucher une ligne → Session de ce
+  l'ordre Afrique, Amériques, Asie, Europe, Océanie : libellé « Europe », valeur « 32/44 ».
+  TalkBack : « Europe, 32 drapeaux maîtrisés sur 44 » ; au singulier à 0 et à 1 : « Afrique,
+  0 drapeau maîtrisé sur 54 ». Toucher une ligne → Session de ce
   continent.
 - Ni pied ni zone du bas.
 - Compteurs lus dans la progression à chaque arrivée sur l'écran (retour d'une session compris) ;
@@ -863,10 +864,15 @@ Gabarit Partie, sans `Chrono` ni ligne d'enjeu.
 - Puis « Drapeau suivant », ou après le 10e « Voir le bilan » → Fin de session, qui remplace la
   Session.
 - Fermer ou retour système : Géographie, sans boîte ; les réponses déjà données sont gardées.
-- Texte à 200 % (D178) : pendant la question, le drapeau rétrécit (96 dp de haut au moins) pour
-  que les 4 choix restent visibles sans défiler, et il ne sort pas de l'écran ; à la correction,
-  défilement comme la Partie (§ 9, D70) : le verdict et son détail toujours visibles au-dessus du
-  bouton.
+- Drapeau (D179, D182) : la boîte `surface`, sans contour ; le contour 1 dp `separateur` suit le
+  bord de l'image, pour qu'un drapeau blanc se voie en thème clair (Japon) ; aucun contour pour un
+  drapeau non rectangulaire (Népal).
+- Texte à 200 % (D178, D183) : le drapeau reste fixe en haut, hors de la zone qui défile, et ne
+  sort jamais de l'écran pendant la question ; il rétrécit (96 dp de haut au moins, 192 au repos)
+  pour que la question et les 4 choix restent visibles. Si les 4 choix ne tiennent pas même avec
+  96, c'est la zone de la question et des choix qui défile, calée sur le choix D. À la correction,
+  cette zone défile comme la Partie (§ 9, D70) : le verdict et son détail toujours visibles
+  au-dessus du bouton ; le drapeau garde sa place et sa hauteur.
 - Arrière-plan : rien ne change (pas de chrono). App tuée : elle repart de l'aiguillage (§ 1) ; la
   session est perdue, ses réponses déjà données restent.
 
@@ -875,9 +881,10 @@ Gabarit Partie, sans `Chrono` ni ligne d'enjeu.
 Gabarit Information.
 
 - Titre : « 7 bonnes réponses sur 10 » (« 1 bonne réponse sur 10 », « 0 bonne réponse sur 10 »).
-- « Nouveaux drapeaux maîtrisés : Espagne, Mexique. » (« Nouveau drapeau maîtrisé : Espagne. »),
+- « Nouveaux drapeaux maîtrisés : Espagne, Portugal. » (« Nouveau drapeau maîtrisé : Espagne. »),
   dans l'ordre de la session ; absent s'il n'y en a aucun.
-- « Europe : 33/48 drapeaux maîtrisés. » TalkBack : « Europe : 33 drapeaux maîtrisés sur 48 ».
+- « Europe : 33/44 drapeaux maîtrisés. » TalkBack : « Europe : 33 drapeaux maîtrisés sur 44 » ; au
+  singulier à 0 et à 1 : « Europe : 1 drapeau maîtrisé sur 44 ».
 - Session de révision (tout le continent était maîtrisé) : les mêmes lignes.
 - « Rejouer » (action principale) → une nouvelle Session du même continent, qui remplace la Fin
   de session ; « Continents » (secondaire) → Géographie. Retour système : Géographie.
