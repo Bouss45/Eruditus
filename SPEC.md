@@ -327,7 +327,7 @@ du compte (20 novembre 2026) ; D61 – D64 : étape Mises à jour (20 novembre 2
 | Mode en ligne, spec | spec seule, ni code, ni test, ni migration : salons privés en direct par code, horaire fixé par le serveur au démarrage et interrogé par l'app (pas de temps réel), chrono commun calé sur l'heure du serveur, points 1 à 3 selon le niveau, correction commune et classement du salon, table durable des vues en salon ; une question vue en salon est sans effet sur l'Elo du solo, et les réponses en salon ne bougent jamais la difficulté ; T82 – T111 ; D139 – D160 ; trois sujets, `feat/salon-essai` d'abord (29 novembre 2026) | `SPEC.md`, `spec/` |
 | Version des salons, spec | spec seule, ni code, ni test : `versionMinimaleSalons` dans `/info` (1000 au départ), en-tête `X-Eruditus-Version` sur toutes les requêtes de l'app, lu par les seules routes de salon, refus `version_trop_ancienne` sans effet de bord, « Mets à jour Eruditus pour jouer à plusieurs. », builds locaux à 999 999 999 ; le solo n'est jamais bloqué ; T113 – T116 ; D161 – D165 (29 novembre 2026) | `SPEC.md`, `spec/` |
 | Géographie, drapeaux, spec | spec seule, ni code ni test : mode à part, sans serveur, pour apprendre les drapeaux des 195 pays (193 membres de l'ONU et 2 observateurs) par région M49, sessions de 10 à 4 choix, maîtrise à 3 bonnes réponses d'affilée, tirage des ratés d'abord, progression sur le téléphone ; données tirées de Wikidata et de la table M49 par un script versionné, drapeaux de Wikimedia Commons en WebP sans perte (essai vectoriel écarté : 3 drapeaux complexes sur 5 faux) ; `Lien` « Géographie » sur l'Accueil, composant `Drapeau` ; D166 – D181 (6 décembre 2026) | `SPEC.md`, `spec/`, `DESIGN.md`, `CLAUDE.md` |
-| Géographie, drapeaux, app | sur `feat/geo-drapeaux`, serveur inchangé, test sur le téléphone à faire : 195 pays et drapeaux générés par `geo/drapeaux.py` ; maîtrise, tirage et progression (`geo-drapeaux.json`) ; écrans Géographie, Session et Fin de session, `Lien` « Géographie » sur l'Accueil ; composant neuf `Drapeau`, contour sur le bord de l'image sauf pour le Népal, fixe en haut et rétréci à 200 % ; aucun accès réseau ni permission de plus ; D182, D183 (17 décembre 2026) | `android-app/`, `geo/` |
+| Géographie, drapeaux, app | sur `feat/geo-drapeaux`, serveur inchangé, test sur le téléphone non fait (§ 4.2, point 12) : 195 pays et drapeaux générés par `geo/drapeaux.py` ; maîtrise, tirage et progression (`geo-drapeaux.json`) ; écrans Géographie, Session et Fin de session, `Lien` « Géographie » sur l'Accueil ; composant neuf `Drapeau`, contour sur le bord de l'image sauf pour le Népal, fixe en haut et rétréci à 200 % ; aucun accès réseau ni permission de plus ; D182, D183 (17 décembre 2026) | `android-app/`, `geo/` |
 
 Le serveur est en ligne, avec la banque initiale ; l'app s'ouvre sur l'aiguillage et les écrans du
 compte, dans les trois builds, et l'on joue, consulte le classement, règle son compte et le thème et envoie un avis depuis l'Accueil ; la correction montre l'explication et la source des questions qui en ont ; le catalogue a sa propre icône en debug et preview ; la release
@@ -424,8 +424,9 @@ dans les Évolutions (§ 5).
     - **Neuf** : le composant `Drapeau` ; tout le reste est réutilisé (`DESIGN.md` § 7).
 
     **4 Écrans** : `Drapeau` (aperçus, `DESIGN.md`), Géographie, Session, Fin de session, `Lien`
-    sur l'Accueil ; aperçus sombre, clair et 200 %. **5 Téléphone** : TalkBack, 200 %, vibrations,
-    puis la PR. Serveur inchangé.
+    sur l'Accueil ; aperçus sombre, clair et 200 %. **5 Téléphone** : la PR est
+    ouverte (26 décembre 2026), mais le test sur téléphone n'a PAS été fait. Restent à vérifier
+    sur un vrai appareil : retour système, TalkBack, vibrations, texte à 200 %. Serveur inchangé.
 
 ### 4.3 Écarts connus
 
