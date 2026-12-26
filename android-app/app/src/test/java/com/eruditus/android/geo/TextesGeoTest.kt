@@ -53,7 +53,7 @@ class TextesGeoTest {
     @Test
     fun `barre, question, drapeau lu et bouton`() {
         assertEquals("Drapeau 3/10", TextesGeo.compteur(t, 3, 10))
-        assertEquals("Quel est ce pays$fn?", TextesGeo.question(t))
+        assertEquals("Quel est ce pays${nb}?", TextesGeo.question(t)) // Newsreader n'a pas U+202F
         assertEquals("Drapeau à identifier", TextesGeo.drapeauLu(t, mexique, corrige = false))
         assertEquals("Drapeau${nb}: Mexique", TextesGeo.drapeauLu(t, mexique, corrige = true))
         assertEquals("Drapeau suivant", TextesGeo.bouton(t, derniere = false))

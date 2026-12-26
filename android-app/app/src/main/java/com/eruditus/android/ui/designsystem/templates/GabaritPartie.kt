@@ -283,9 +283,9 @@ private fun ContenuQuestion(q: QuestionPartie, onChoix: (Int) -> Unit, onSignale
     val e = Eruditus.espacements
     BoxWithConstraints(Modifier.fillMaxSize()) {
         var besoin by remember { mutableStateOf(0.dp) }
-        val hauteur = (maxHeight - e.blocs - besoin).coerceIn(HAUTEUR_DRAPEAU_MIN, HAUTEUR_DRAPEAU)
+        val hauteur = (maxHeight - e.blocs - e.icone - besoin).coerceIn(HAUTEUR_DRAPEAU_MIN, HAUTEUR_DRAPEAU)
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.padding(start = e.ecran, end = e.ecran, top = e.blocs)) { drapeau(hauteur) }
+            Box(Modifier.padding(start = e.ecran, end = e.ecran, top = e.blocs + e.icone)) { drapeau(hauteur) }
             ZoneQuestion(
                 q,
                 onChoix,
@@ -367,7 +367,7 @@ private fun ZoneQuestion(
                     q.enonce,
                     modifier = Modifier
                         .onSizeChanged { hauteurEnonce = it.height }
-                        .padding(top = e.icone)
+                        .padding(top = if (q.drapeau == null) e.icone else 0.dp) // la marge de 8 est au-dessus du drapeau
                         .semantics { heading() },
                     style = Eruditus.typo.enonce,
                     color = Eruditus.couleurs.texte,

@@ -363,7 +363,8 @@
     <string name="geo_europe">Europe</string>
     <string name="geo_oceanie">Océanie</string>
     <string name="geo_compteur">Drapeau %1$d/%2$d</string>
-    <string name="geo_question">Quel est ce pays&#8239;?</string>
+    <!-- Insécable normale : Newsreader (énoncé) n'a pas U+202F, le « ? » changerait de police. -->
+    <string name="geo_question">Quel est ce pays&#160;?</string>
     <string name="geo_drapeau_question">Drapeau à identifier</string>
     <string name="geo_drapeau_corrige">Drapeau&#160;: %1$s</string>
     <string name="geo_capitale">Capitale&#160;: %1$s</string>

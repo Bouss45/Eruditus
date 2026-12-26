@@ -31,6 +31,10 @@ private val AFGHANISTAN = pays("AF", "Afghanistan", "asie", "Kaboul", precisionD
 private val PALESTINE = pays("PS", "Palestine", "asie", precision = "statut contesté")
 private val AFRIQUE_DU_SUD = pays("ZA", "Afrique du Sud", "afrique", "Pretoria", "administrative ; législative : Le Cap ; judiciaire : Bloemfontein")
 private val JAPON = pays("JP", "Japon", "asie", "Tokyo")
+private val SUISSE = pays("CH", "Suisse", "europe", "Berne", "ville fédérale")
+private val QATAR = pays("QA", "Qatar", "asie", "Doha")
+private val NEPAL = pays("NP", "Népal", "asie", "Katmandou", nonRectangulaire = true)
+private val CONGO = pays("CD", "République démocratique du Congo", "afrique", "Kinshasa")
 
 /**
  * La question [numero] d'une session, [bon] parmi les [noms] (à sa place dans l'ordre montré) ;
@@ -138,6 +142,25 @@ fun ApercuEcranSessionPrecisionDrapeau() = Session(session(AFGHANISTAN, listOf("
 @Composable
 fun ApercuEcranSessionDernier() = Session(session(PALESTINE, listOf("Jordanie", "Koweït", "Palestine", "Émirats arabes unis"), 10, choix = 2))
 
+@ApercusGabarit
+@Composable
+fun ApercuEcranSessionCarre() = Session(session(SUISSE, listOf("Autriche", "Suisse", "Belgique", "Luxembourg"), 2))
+
+@ApercusGabarit
+@Composable
+fun ApercuEcranSessionAllonge() = Session(session(QATAR, listOf("Bahreïn", "Oman", "Qatar", "Émirats arabes unis"), 4))
+
+@ApercusGabarit
+@Composable
+fun ApercuEcranSessionNonRectangulaire() = Session(session(NEPAL, listOf("Bhoutan", "Bangladesh", "Sri Lanka", "Népal"), 6))
+
+/** Les noms les plus longs : à 200 %, le drapeau à 96 et la zone des choix qui défile (D183). */
+@ApercusGabarit
+@Composable
+fun ApercuEcranSessionNomsLongs() = Session(
+    session(CONGO, listOf("République centrafricaine", "Sao Tomé-et-Principe", "République démocratique du Congo", "République du Congo"), 9),
+)
+
 /** Le Japon en clair : le contour sur le bord de l'image (D182), à 100 % et à 200 %. */
 @Preview(name = "Clair", group = "Gabarits", locale = "fr", widthDp = 390, heightDp = HAUTEUR_ECRAN, uiMode = Configuration.UI_MODE_NIGHT_NO or Configuration.UI_MODE_TYPE_NORMAL)
 @ApercusGabaritClair200
@@ -159,4 +182,11 @@ fun ApercuEcranFinSessionNouveaux() = ApercuGabarit {
 @Composable
 fun ApercuEcranFinSessionSansNouveau() = ApercuGabarit {
     EcranFinSessionDrapeaux(FinSessionDrapeaux("europe", 1, 10, emptyList(), 32, 44), rien, rien)
+}
+
+/** Révision : l'Europe était maîtrisée, un drapeau raté ne l'est plus. */
+@ApercusGabarit
+@Composable
+fun ApercuEcranFinSessionRevision() = ApercuGabarit {
+    EcranFinSessionDrapeaux(FinSessionDrapeaux("europe", 9, 10, emptyList(), 43, 44), rien, rien)
 }
