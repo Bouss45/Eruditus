@@ -26,7 +26,7 @@
 16. Historique (D131 – D136)
 17. Détail d'une partie (D132, D133)
 18. Jouer à plusieurs : salons en direct (D139 – D158)
-19. Géographie : drapeaux (D166 – D181)
+19. Géographie : drapeaux (D166 – D183)
 
 ---
 
@@ -812,7 +812,7 @@ Gabarit Liste. `BarreHaut` fermer, « Classement final ».
 
 ---
 
-## 19. Géographie : drapeaux (D166 – D181)
+## 19. Géographie : drapeaux (D166 – D183)
 
 Mode à part, pour apprendre : aucun appel au serveur, aucun chrono, aucun effet sur l'Elo,
 l'historique ou le classement. Les règles (maîtrise, tirage) sont dans `regles.md` § 12 ; la

@@ -710,7 +710,7 @@ découle :
 
 ---
 
-## 12. Géographie : drapeaux (D166 – D181)
+## 12. Géographie : drapeaux (D166 – D183)
 
 Mode à part, pour apprendre : sans serveur, sans Elo, sans classement, sans chrono (D166). Ces
 règles sont appliquées **par l'app**, sur le téléphone ; rien n'est envoyé au serveur, et rien
