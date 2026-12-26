@@ -27,6 +27,13 @@ import com.eruditus.android.donnees.api.TransportHttps
 import com.eruditus.android.donnees.api.VersionDeclaree
 import com.eruditus.android.donnees.session.ChiffreurKeystore
 import com.eruditus.android.donnees.session.CoffreSession
+import com.eruditus.android.geo.EtatGeographie
+import com.eruditus.android.geo.EtatSessionDrapeaux
+import com.eruditus.android.geo.FichierGeoDrapeaux
+import com.eruditus.android.geo.FinSessionDrapeaux
+import com.eruditus.android.geo.SessionsDrapeaux
+import com.eruditus.android.geo.SuiteSession
+import com.eruditus.android.geo.lirePays
 import com.eruditus.android.misesajour.FichierMisesAJour
 import com.eruditus.android.misesajour.Release
 import com.eruditus.android.misesajour.SourceGitHub
@@ -81,6 +88,9 @@ sealed interface Destination {
     data object ClassementFinal : Destination
     data class PasDeConnexion(val serveur: Boolean) : Destination
     data object MiseAJour : Destination
+    data object Geographie : Destination
+    data object SessionDrapeaux : Destination
+    data object FinSessionDrapeaux : Destination
 }
 
 /**
@@ -161,6 +171,24 @@ class ModeleApp(application: Application) : AndroidViewModel(application) {
     )
 
     val detailPartie = ChargementDetail(depot::detailPartie, viewModelScope, ::sortieDetail)
+
+    /**
+     * Le mode Géographie (D166, D175) : sans serveur ; les pays embarqués, lus à la première
+     * ouverture, la progression dans `noBackupFilesDir`, liée à aucun compte.
+     */
+    private val geo by lazy {
+        val pays = application.assets.open("geo/pays.json").use { lirePays(it.readBytes().decodeToString()) }
+        val fichier = FichierGeoDrapeaux(File(application.noBackupFilesDir, FichierGeoDrapeaux.NOM), pays.map { it.code }.toSet())
+        SessionsDrapeaux(pays, fichier, System::currentTimeMillis, Random.Default)
+    }
+
+    /** La session de drapeaux en cours (D170), en mémoire seulement : ses réponses sont déjà écrites. */
+    var sessionDrapeaux by mutableStateOf<EtatSessionDrapeaux?>(null)
+        private set
+
+    /** La Fin de la dernière session de drapeaux (D174). */
+    var finDrapeaux by mutableStateOf<FinSessionDrapeaux?>(null)
+        private set
 
     val pile = mutableStateListOf<Destination>(Destination.Demarrage)
 
@@ -346,6 +374,42 @@ class ModeleApp(application: Application) : AndroidViewModel(application) {
     fun ouvrirDetail(id: String) {
         empiler(Destination.DetailPartie(id))
         detailPartie.ouvrir(id)
+    }
+
+    /** « Géographie » sur l'Accueil (D179) : rien ne charge, la progression est sur le téléphone. */
+    fun ouvrirGeographie() {
+        empiler(Destination.Geographie)
+    }
+
+    /** Les compteurs de l'écran Géographie, relus dans la progression à chaque arrivée (D169). */
+    fun lireGeographie(): EtatGeographie = geo.geographie()
+
+    /** Une ligne de continent : sa Session s'empile sur Géographie (D179). */
+    fun commencerDrapeaux(region: String) {
+        sessionDrapeaux = geo.commencer(region)
+        empiler(Destination.SessionDrapeaux)
+    }
+
+    /** Un choix : vérifié sur le téléphone, la progression écrite aussitôt (D175). */
+    fun repondreDrapeau(index: Int) {
+        sessionDrapeaux = sessionDrapeaux?.let { geo.repondre(it, index) }
+    }
+
+    /** « Drapeau suivant », ou « Voir le bilan » : la Fin de session remplace la Session. */
+    fun continuerDrapeaux() {
+        when (val suite = geo.continuer(sessionDrapeaux ?: return)) {
+            is SuiteSession.Question -> sessionDrapeaux = suite.etat
+            is SuiteSession.Fin -> {
+                finDrapeaux = suite.fin
+                remplacerSommet(Destination.FinSessionDrapeaux)
+            }
+        }
+    }
+
+    /** « Rejouer » : une nouvelle Session du même continent remplace la Fin de session. */
+    fun rejouerDrapeaux() {
+        sessionDrapeaux = geo.commencer(finDrapeaux?.region ?: return)
+        remplacerSommet(Destination.SessionDrapeaux)
     }
 
     /** Partie introuvable : retour à l'Historique avec son message (D134) ; le reste quitte l'écran comme ailleurs. */

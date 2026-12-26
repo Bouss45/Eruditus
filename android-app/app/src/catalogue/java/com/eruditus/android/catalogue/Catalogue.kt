@@ -235,6 +235,11 @@ private fun ListeCatalogue(
             ExemplesAction()
         }
         section("Chiffres et marque") { ExemplesStatistiques() }
+        section("Drapeau", "Mode Géographie (D179, D182) : contour sur le bord de l’image, aucun pour le Népal.") {
+            EtatsDrapeau()
+            EtatsDrapeauFormes()
+            EtatDrapeauMinimal()
+        }
         section("Boîte de confirmation") {
             ExemplesBoites()
             ExemplesBoiteSuppression()

@@ -10,6 +10,9 @@ build/
 server/deploy.env
 server/questions/
 
+# Mode Géographie : réponses de Wikidata et de Commons gardées par geo/drapeaux.py
+geo/.cache/
+
 # IDE
 /.idea
 .vscode/

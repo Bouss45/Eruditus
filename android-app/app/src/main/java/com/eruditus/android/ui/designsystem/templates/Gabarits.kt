@@ -107,8 +107,8 @@ fun GabaritInformation(
 
 /**
  * Accueil : [titre] (le pseudo, `titre-1`, à 24) ; [statistiques], la première en grand (8) ;
- * [phrases] d'état facultatives, `corps` `texte-secondaire` sans surface (12) ; [lien] : le `Lien`
- * « Historique » (12, SPEC D136) ; [annonce] facultative, une `Annonce` à 32 (SPEC D62) ; espace ; deux petits `BoutonSecondaire` côte à côte
+ * [phrases] d'état facultatives, `corps` `texte-secondaire` sans surface (12) ; [lien] : les `Lien`
+ * « Historique » (12, SPEC D136) et « Géographie » (12 dessous, SPEC D179) ; [annonce] facultative, une `Annonce` à 32 (SPEC D62) ; espace ; deux petits `BoutonSecondaire` côte à côte
  * ([petitsBoutons]) ; « Jouer à plusieurs » ([plusieurs], `BoutonSecondaire` pleine largeur, SPEC D157) ;
  * « Jouer » ([jouer], `BoutonPrincipal` grand). Rien d'autre. [jouer] nul : pas
  * encore de partie (SPEC D57). [chargement] : premier chargement, `ChargementEcran` à la place du

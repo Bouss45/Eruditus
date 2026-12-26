@@ -345,4 +345,43 @@
         <item quantity="many">%1$d sur %2$d ont répondu</item>
         <item quantity="other">%1$d sur %2$d ont répondu</item>
     </plurals>
+
+    <!-- Géographie (spec/ecrans.md § 19, D166 – D183) : sans serveur, textes vérifiés par TextesGeoTest. -->
+    <string name="geo_titre">Géographie</string>
+    <string name="geo_maitrises">Drapeaux maîtrisés</string>
+    <string name="geo_fraction">%1$d/%2$d</string>
+    <string name="geo_maitrises_lu">Drapeaux maîtrisés&#160;: %1$d sur %2$d</string>
+    <string name="geo_par_continent">Drapeaux par continent</string>
+    <plurals name="geo_continent_lu">
+        <item quantity="one">%1$s, %2$d drapeau maîtrisé sur %3$d</item>
+        <item quantity="many">%1$s, %2$d drapeaux maîtrisés sur %3$d</item>
+        <item quantity="other">%1$s, %2$d drapeaux maîtrisés sur %3$d</item>
+    </plurals>
+    <string name="geo_afrique">Afrique</string>
+    <string name="geo_ameriques">Amériques</string>
+    <string name="geo_asie">Asie</string>
+    <string name="geo_europe">Europe</string>
+    <string name="geo_oceanie">Océanie</string>
+    <string name="geo_compteur">Drapeau %1$d/%2$d</string>
+    <!-- Insécable normale : Newsreader (énoncé) n'a pas U+202F, le « ? » changerait de police. -->
+    <string name="geo_question">Quel est ce pays&#160;?</string>
+    <string name="geo_drapeau_question">Drapeau à identifier</string>
+    <string name="geo_drapeau_corrige">Drapeau&#160;: %1$s</string>
+    <string name="geo_capitale">Capitale&#160;: %1$s</string>
+    <string name="geo_capitale_precisee">Capitale&#160;: %1$s (%2$s)</string>
+    <string name="geo_detail">%1$s · %2$s</string>
+    <string name="geo_suivant">Drapeau suivant</string>
+    <string name="geo_bilan">Voir le bilan</string>
+    <plurals name="geo_nouveaux">
+        <item quantity="one">Nouveau drapeau maîtrisé&#160;: %1$s.</item>
+        <item quantity="many">Nouveaux drapeaux maîtrisés&#160;: %1$s.</item>
+        <item quantity="other">Nouveaux drapeaux maîtrisés&#160;: %1$s.</item>
+    </plurals>
+    <string name="geo_fin_compteur">%1$s&#160;: %2$d/%3$d drapeaux maîtrisés.</string>
+    <plurals name="geo_fin_compteur_lu">
+        <item quantity="one">%1$s&#160;: %2$d drapeau maîtrisé sur %3$d</item>
+        <item quantity="many">%1$s&#160;: %2$d drapeaux maîtrisés sur %3$d</item>
+        <item quantity="other">%1$s&#160;: %2$d drapeaux maîtrisés sur %3$d</item>
+    </plurals>
+    <string name="geo_continents">Continents</string>
 </resources>

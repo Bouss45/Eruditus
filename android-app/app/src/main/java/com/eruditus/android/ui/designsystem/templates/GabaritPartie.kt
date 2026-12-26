@@ -42,6 +42,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -51,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -61,13 +63,17 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import com.eruditus.android.elo.LigneEnjeu
 import com.eruditus.android.ui.designsystem.components.BarreHautPartie
 import com.eruditus.android.ui.designsystem.components.BoutonSecondaire
 import com.eruditus.android.ui.designsystem.components.ChoixReponse
 import com.eruditus.android.ui.designsystem.components.Chrono
 import com.eruditus.android.ui.designsystem.components.EtatChoix
+import com.eruditus.android.ui.designsystem.components.HAUTEUR_DRAPEAU
+import com.eruditus.android.ui.designsystem.components.HAUTEUR_DRAPEAU_MIN
 import com.eruditus.android.ui.designsystem.components.Lien
 import com.eruditus.android.ui.designsystem.components.LigneResultat
 import com.eruditus.android.ui.designsystem.components.Message
@@ -103,6 +109,9 @@ data class ChoixPartie(val lettre: String, val texte: String, val etat: EtatChoi
  * Salon en direct (SPEC D157) : [attente] est le texte `verdict` 400 qui tient la place du verdict
  * (« Réponse envoyée. », « Correction… ») ; [suite] suit la source, dans la zone qui s'ouvre avec le
  * verdict (le classement du salon) ; [annonce] remplace l'énoncé et les choix pendant l'annonce.
+ *
+ * Session de drapeaux (SPEC D170, D183) : [drapeau], dessiné à la hauteur donnée, fixe en haut au-dessus
+ * de l'énoncé, hors de la zone qui défile.
  */
 @Immutable
 data class QuestionPartie(
@@ -117,6 +126,7 @@ data class QuestionPartie(
     val attente: String? = null,
     val suite: (@Composable ColumnScope.() -> Unit)? = null,
     val annonce: AnnoncePartie? = null,
+    val drapeau: (@Composable (hauteur: Dp) -> Unit)? = null,
 )
 
 /**
@@ -141,6 +151,8 @@ data class QuestionPartie(
  * Explication et source (SPEC D101), sans place réservée : elles s'ouvrent sous le verdict avec
  * lui ; choix et verdict remontent dans l'espace libre sous l'énoncé, puis la zone se cale sur le
  * bas de la source, jamais au-delà du haut du verdict.
+ *
+ * Session de drapeaux (SPEC D170) : [chrono] faux, ni `Chrono` ni secondes dans la barre.
  */
 @Composable
 fun GabaritPartie(
@@ -161,6 +173,7 @@ fun GabaritPartie(
     enjeu: LigneEnjeu? = null,
     enjeuReserve: List<String> = emptyList(),
     texteBas: String? = null,
+    chrono: Boolean = true,
 ) {
     val e = Eruditus.espacements
     val mouvement = Eruditus.mouvement
@@ -172,8 +185,8 @@ fun GabaritPartie(
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
     ) {
         Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
-            BarreHautPartie(compteur, restantMs, chronoEnCours, onFermer)
-            Chrono(restantMs, totalMs, chronoEnCours, question.numero)
+            BarreHautPartie(compteur, restantMs, chronoEnCours, onFermer, secondes = chrono)
+            if (chrono) Chrono(restantMs, totalMs, chronoEnCours, question.numero)
             if (enjeu != null || enjeuReserve.isNotEmpty()) LigneEnjeuPartie(enjeu, enjeuReserve, lueIci = question.resultat == null)
             ZoneMessage(message, PaddingValues(start = e.ecran, end = e.ecran, top = e.icone))
         }
@@ -254,13 +267,64 @@ private fun LigneEnjeuPartie(enjeu: LigneEnjeu?, reserve: List<String>, lueIci: 
     }
 }
 
+/**
+ * La question, et pour une session de drapeaux le [QuestionPartie.drapeau] fixe au-dessus (SPEC D183) :
+ * sa hauteur est celle qui laisse l'énoncé et les 4 choix visibles, entre 96 et 192, mesurée pendant
+ * la question et gardée à la correction. Si même à 96 les choix ne tiennent pas, la zone en dessous
+ * défile, calée sur le choix D.
+ */
 @Composable
 private fun ContenuQuestion(q: QuestionPartie, onChoix: (Int) -> Unit, onSignaler: () -> Unit) {
+    val drapeau = q.drapeau
+    if (drapeau == null) {
+        ZoneQuestion(q, onChoix, onSignaler, Modifier.fillMaxSize())
+        return
+    }
+    val e = Eruditus.espacements
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        var besoin by remember { mutableStateOf(0.dp) }
+        val hauteur = (maxHeight - e.blocs - e.icone - besoin).coerceIn(HAUTEUR_DRAPEAU_MIN, HAUTEUR_DRAPEAU)
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.padding(start = e.ecran, end = e.ecran, top = e.blocs + e.icone)) { drapeau(hauteur) }
+            ZoneQuestion(
+                q,
+                onChoix,
+                onSignaler,
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                // Mesuré pendant la question ; un écran ouvert déjà corrigé (activité recréée) prend sa première mesure.
+                onBesoin = { if (q.resultat == null || besoin == 0.dp) besoin = it },
+            )
+        }
+    }
+}
+
+/**
+ * Énoncé, choix et verdict, dans la zone qui défile. [onBesoin] : la hauteur qu'il faut pour voir
+ * l'énoncé et les 4 choix (marges comprises), à chaque mesure.
+ */
+@Composable
+private fun ZoneQuestion(
+    q: QuestionPartie,
+    onChoix: (Int) -> Unit,
+    onSignaler: () -> Unit,
+    modifier: Modifier,
+    onBesoin: ((Dp) -> Unit)? = null,
+) {
     val e = Eruditus.espacements
     val mouvement = Eruditus.mouvement
     val densite = LocalDensity.current
     val defilement = rememberScrollState()
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    var hauteurEnonce by remember { mutableIntStateOf(0) }
+    var hauteurChoix by remember { mutableIntStateOf(0) }
+    if (onBesoin != null) {
+        // Marge haute, puis deux écarts autour de l'espace (vide quand tout est juste).
+        LaunchedEffect(hauteurEnonce, hauteurChoix) {
+            if (hauteurChoix > 0) onBesoin(with(densite) { (hauteurEnonce + hauteurChoix).toDp() } + e.blocs * 3)
+        }
+    }
+    BoxWithConstraints(modifier) {
         val hauteurVisible = maxHeight
         val hauteurVisiblePx = constraints.maxHeight
         val margeHautPx = with(densite) { e.blocs.roundToPx() } // la marge haute du contenu, hors de la position du choix D
@@ -302,14 +366,17 @@ private fun ContenuQuestion(q: QuestionPartie, onChoix: (Int) -> Unit, onSignale
                 Text(
                     q.enonce,
                     modifier = Modifier
-                        .padding(top = e.icone)
+                        .onSizeChanged { hauteurEnonce = it.height }
+                        .padding(top = if (q.drapeau == null) e.icone else 0.dp) // la marge de 8 est au-dessus du drapeau
                         .semantics { heading() },
                     style = Eruditus.typo.enonce,
                     color = Eruditus.couleurs.texte,
                 )
                 Spacer(Modifier.weight(1f))
                 Column(
-                    Modifier.onPlaced { basDuChoixD = (it.positionInParent().y + it.size.height).toInt() },
+                    Modifier
+                        .onSizeChanged { hauteurChoix = it.height }
+                        .onPlaced { basDuChoixD = (it.positionInParent().y + it.size.height).toInt() },
                     verticalArrangement = Arrangement.spacedBy(e.blocs),
                 ) {
                     q.choix.forEachIndexed { index, choix ->

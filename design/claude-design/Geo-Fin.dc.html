@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Géographie · Fin de session</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..700&amp;family=Inter:opsz,wght@14..32,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1364B0}a:hover{color:#0D4A85}
+</style>
+</helmet>
+<div style="width: 1360px; height: 3800px; display: flex; flex-direction: column; background: #E6E5E2; font-family: 'Inter', system-ui, sans-serif">
+  <header style="display: flex; flex-direction: column; gap: 10px; padding: 48px 48px 0; background: #1B1B1C; color: #F2F2F2">
+    <h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Geo-Fin</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #A3A3A3; max-width: 1260px">Fin de session, gabarit Information : sans barre, sans Marque ni IconeEtat, en haut à gauche ; le titre en titre-1 ; les lignes de texte ; espace ; « Continents » (BoutonSecondaire) ; « Rejouer » (BoutonPrincipal). À 200 %, seul le contenu défile : les deux boutons restent fixés en bas.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #D6D6D6; max-width: 1260px"><strong style="color: #F2F2F2">Navigation, non dessinée.</strong> « Voir le bilan » → Fin de session, qui remplace la Session. « Rejouer » → nouvelle Session du même continent, qui remplace la Fin de session. « Continents » ou retour système → Géographie.</p>
+  </header>
+  <sc-for list="{{bands}}" as="band" hint-placeholder-count="3">
+    <section style="display: flex; flex-direction: column; gap: 24px; padding: {{band.pad}}; background: {{band.bg}}; flex-grow: {{band.grow}}">
+      <div style="display: flex; align-items: baseline; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: {{band.fg}}">{{band.label}}</h2>
+        <span style="font-size: 15px; color: {{band.muted}}">{{band.sub}}</span>
+      </div>
+      <div style="display: flex; gap: 40px; align-items: flex-start">
+        <sc-for list="{{band.items}}" as="it" hint-placeholder-count="3">
+          <figure style="margin: 0; width: 390px; flex: none; display: flex; flex-direction: column; gap: 12px">
+            <figcaption style="min-height: 38px; font-size: 14px; line-height: 1.35; font-weight: 600; color: {{it.cap}}">{{it.caption}}</figcaption>
+            <dc-import name="Ecran" screen="{{it.s}}" hint-size="390px,844px"></dc-import>
+            <div style="display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.4; color: {{it.cap}}">
+              <span style="font-weight: 700">TalkBack</span>
+              <sc-for list="{{it.tb}}" as="l" hint-placeholder-count="5"><span style="color: {{l.c}}">{{l.t}}</span></sc-for>
+            </div>
+          </figure>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":3800}}'>
+var NB = ' ';
+class Component extends DCLogic {
+  renderVals() {
+    var defs = [
+      { caption: 'Avec des drapeaux nouvellement maîtrisés', titre: '7 bonnes réponses sur 10', nouveaux: 'Nouveaux drapeaux maîtrisés' + NB + ': Espagne, Portugal.', n: 33 },
+      { caption: 'Sans nouveau drapeau maîtrisé : la ligne est absente', titre: '1 bonne réponse sur 10', n: 32 },
+      { caption: 'Révision : l’Europe était maîtrisée, un drapeau raté redevient non maîtrisé', titre: '9 bonnes réponses sur 10', n: 43 }
+    ];
+    var fin = function (d, sc, th) {
+      var bl = [{ type: 'title', size: 'h1', text: d.titre, mt: 24 }];
+      if (d.nouveaux) bl.push({ type: 'text', text: d.nouveaux });
+      bl.push({ type: 'text', text: 'Europe' + NB + ': ' + d.n + '/44 drapeaux maîtrisés.' });
+      bl.push({ type: 'spacer' });
+      return { theme: th, scale: sc, fixedBtn: { items: [{ kind: 'secondaire', label: 'Continents' }, { kind: 'principal', label: 'Rejouer' }] }, blocks: bl };
+    };
+    var tb = function (d, c) {
+      var l = ['« ' + d.titre + ' », titre'];
+      if (d.nouveaux) l.push('« ' + d.nouveaux + ' »');
+      l.push('« Europe' + NB + ': ' + d.n + ' drapeaux maîtrisés sur 44 »');
+      l.push('« Continents », bouton');
+      l.push('« Rejouer », bouton');
+      return l.map(function (t) { return { t: t, c: c }; });
+    };
+    var mk = function (b) { return Object.assign(b, { items: defs.map(function (d) { return { caption: d.caption, cap: b.muted, s: fin(d, b.sc, b.th), tb: tb(d, b.muted) }; }) }); };
+    var bands = [
+      mk({ label: 'Sombre', sub: 'thème par défaut', th: 'sombre', sc: 1, bg: '#1B1B1C', fg: '#F2F2F2', muted: '#A3A3A3', pad: '32px 48px 48px', grow: '0' }),
+      mk({ label: 'Clair', sub: 'Paramètres › Apparence, ou le téléphone', th: 'clair', sc: 1, bg: '#E6E5E2', fg: '#1B1B1C', muted: '#57575A', pad: '32px 48px 48px', grow: '0' }),
+      mk({ label: 'Texte à 200 %', sub: 'sombre ; seul le contenu défile, « Continents » et « Rejouer » restent fixés en bas', th: 'sombre', sc: 2, bg: '#2A2A2C', fg: '#F2F2F2', muted: '#B0B0B0', pad: '32px 48px 48px', grow: '1' })
+    ];
+    return { bands: bands };
+  }
+}
+</script>
+</body>
+</html>

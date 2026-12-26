@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Géographie · Drapeau</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..700&amp;family=Inter:opsz,wght@14..32,400..800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1364B0}a:hover{color:#0D4A85}
+</style>
+</helmet>
+<div style="width: 3020px; height: 1750px; display: flex; flex-direction: column; background: #E6E5E2; font-family: 'Inter', system-ui, sans-serif">
+  <header style="display: flex; flex-direction: column; gap: 10px; padding: 48px 48px 0; background: #1B1B1C; color: #F2F2F2">
+    <h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Geo-Drapeau</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #A3A3A3; max-width: 1500px">Nouveau composant Drapeau : le drapeau à identifier, à la place de l’énoncé. L’image est ajustée sans déformation et centrée, sur un fond surface avec un contour de 1 en separateur. Rendu par le composant Écran, comme les maquettes.</p>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; max-width: 2900px; padding-top: 8px">
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #D6D6D6"><strong style="color: #F2F2F2">Cotes fixées.</strong> Largeur : l’écran moins ses marges de 20 (350 sur 390). Rayon 20, comme ListeGroupee, CodeRecuperation et Encadre. Marge intérieure 16 entre le contour et l’image (marge interne des groupes). Contour 1 separateur, fond surface. Hauteur au repos 192 : zone de l’image 316 × 158.</p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #D6D6D6"><strong style="color: #F2F2F2">Note · hauteur au repos.</strong> Aucun token de taille ne dépasse 64 : 192 vaut 3 × 64, sans être un token tel quel. C’est la plus grande hauteur qui laisse, à 100 %, le drapeau, la question, les 4 choix et la place du verdict tenir sans défiler (630 sur 640). À 200 %, le drapeau prend la hauteur qui garde la question et les 4 choix visibles, entre 96 et 192 : 124 quand les 4 choix tiennent sur une ligne, 108 quand l’un passe sur deux lignes (« Émirats arabes unis »). À 96, l’image n’a plus que 62 de haut.</p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #D6D6D6"><strong style="color: #F2F2F2">Note · Japon en clair : le bord du drapeau n’est pas lisible.</strong> Le fond blanc du drapeau (#FFFFFF) est posé sur surface, blanche aussi en clair (#FFFFFF) : contraste 1:1. Le contour separateur entoure la boîte, à 16 de l’image, et non le drapeau : on voit un disque rouge dans un cadre, sans les proportions du drapeau. Même chose pour la bande blanche du Qatar et pour le drapeau blanc de l’Afghanistan. En sombre, le bord se lit. <strong style="color: #F2F2F2">Note · 200 %</strong> : dès que deux choix passent sur deux lignes, 96 ne suffit plus pour garder les 4 choix visibles sans que le drapeau sorte par le haut ; les deux règles ne tiennent plus ensemble.</p>
+    </div>
+  </header>
+  <sc-for list="{{bands}}" as="band" hint-placeholder-count="3">
+    <section style="display: flex; flex-direction: column; gap: 24px; padding: {{band.pad}}; background: {{band.bg}}; flex-grow: {{band.grow}}">
+      <div style="display: flex; align-items: baseline; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: {{band.fg}}">{{band.label}}</h2>
+        <span style="font-size: 15px; color: {{band.muted}}">{{band.sub}}</span>
+      </div>
+      <div style="display: flex; gap: 40px; align-items: flex-start">
+        <sc-for list="{{band.items}}" as="it" hint-placeholder-count="7">
+          <figure style="margin: 0; width: 382px; flex: none; display: flex; flex-direction: column; gap: 12px">
+            <figcaption style="min-height: 38px; font-size: 14px; line-height: 1.35; font-weight: 600; color: {{it.cap}}">{{it.caption}}</figcaption>
+            <dc-import name="Ecran" screen="{{it.s}}" hint-size="382px,224px"></dc-import>
+            <div style="display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.4; color: {{it.cap}}">
+              <span style="font-weight: 700">TalkBack</span>
+              <sc-for list="{{it.tb}}" as="l" hint-placeholder-count="1"><span style="color: {{l.c}}">{{l.t}}</span></sc-for>
+            </div>
+          </figure>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3020,"height":1750}}'>
+var NB = ' ';
+class Component extends DCLogic {
+  renderVals() {
+    var IMG = { mx: '/_blob/3bb31a9409b084fcff107f32c11842a1', ch: '/_blob/8b1ee9d3d127c5a406fa5b3dff2ed555', qa: '/_blob/a0a59dae61b5552e2197eec410804ec0', np: '/_blob/d69ed863ee8303ab1f154cf012dd61dc', jp: '/_blob/22c8863be8d1ae30f3ffc65595f8bba6' };
+    var Q = '« Drapeau à identifier »';
+    var etats = [
+      { caption: 'Question (Mexique)', src: IMG.mx, tb: Q, h2: 124 },
+      { caption: 'Corrigé : même image, seule la description change', src: IMG.mx, tb: '« Drapeau' + NB + ': Mexique »', aria: 'Drapeau' + NB + ': Mexique', h2: 124 },
+      { caption: 'Carré (Suisse)', src: IMG.ch, tb: Q, h2: 124 },
+      { caption: 'Allongé (Qatar)', src: IMG.qa, tb: Q, h2: 108 },
+      { caption: 'Non rectangulaire (Népal)', src: IMG.np, tb: Q, h2: 124 },
+      { caption: 'Blanc en clair (Japon)', src: IMG.jp, tb: Q, h2: 124, japon: true }
+    ];
+    var ecran = function (e, h, th) { return { bare: true, theme: th, blocks: [{ type: 'drapeau', src: e.src, h: h, aria: e.aria || 'Drapeau à identifier' }] }; };
+    var item = function (b, caption, s, tb) { return { caption: caption, cap: b.muted, s: s, tb: [{ t: tb, c: b.muted }] }; };
+    var mk = function (b) {
+      return Object.assign(b, { items: etats.map(function (e) { return item(b, e.caption + ' · 192', ecran(e, 192, b.th), e.tb); }) });
+    };
+    var b200 = { label: 'Texte à 200 %', sub: 'sombre (Japon en clair) ; le drapeau rétrécit pour garder la question et les 4 choix visibles, 96 au moins', bg: '#2A2A2C', fg: '#F2F2F2', muted: '#B0B0B0', pad: '32px 48px 48px', grow: '1' };
+    b200.items = etats.map(function (e) {
+      var why = e.h2 === 108 ? ' (« Émirats arabes unis » sur deux lignes)' : ' (4 choix sur une ligne)';
+      return item(b200, e.caption + (e.japon ? ', clair' : '') + ' · ' + e.h2 + why, ecran(e, e.h2, e.japon ? 'clair' : 'sombre'), e.tb);
+    }).concat([item(b200, 'Hauteur minimale à 200 % · 96 (image : 62 de haut)', ecran(etats[0], 96, 'sombre'), Q)]);
+    var bands = [
+      mk({ label: 'Sombre', sub: 'thème par défaut', th: 'sombre', bg: '#1B1B1C', fg: '#F2F2F2', muted: '#A3A3A3', pad: '32px 48px 48px', grow: '0' }),
+      mk({ label: 'Clair', sub: 'Paramètres › Apparence, ou le téléphone', th: 'clair', bg: '#E6E5E2', fg: '#1B1B1C', muted: '#57575A', pad: '32px 48px 48px', grow: '0' }),
+      b200
+    ];
+    return { bands: bands };
+  }
+}
+</script>
+</body>
+</html>

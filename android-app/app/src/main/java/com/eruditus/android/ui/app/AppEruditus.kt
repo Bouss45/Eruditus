@@ -49,6 +49,9 @@ import com.eruditus.android.ui.ecrans.EcranPartie
 import com.eruditus.android.ui.ecrans.EcranPasDeConnexion
 import com.eruditus.android.ui.ecrans.EcranRecuperation
 import com.eruditus.android.ui.ecrans.EcranResultat
+import com.eruditus.android.ui.ecrans.EcranFinSessionDrapeaux
+import com.eruditus.android.ui.ecrans.EcranGeographie
+import com.eruditus.android.ui.ecrans.EcranSessionDrapeaux
 
 /**
  * L'app : l'écran du sommet de la pile de [modele] (D56), avec la transition `duree.ecran` (fondu
@@ -148,6 +151,7 @@ fun AppEruditus(modele: ModeleApp) {
                     creation = creationPartie,
                     onPlusTard = modele::plusTard,
                     onTelecharger = { ouvrirMiseAJour(contexte, modele.accueil.annonce) },
+                    onGeographie = modele::ouvrirGeographie,
                 )
             }
 
@@ -301,6 +305,20 @@ fun AppEruditus(modele: ModeleApp) {
                 enCours = modele.aiguillageEnCours,
                 onReessayer = modele::aiguiller,
             )
+
+            Destination.Geographie -> {
+                // Relue à chaque arrivée, retour d'une session compris (spec/ecrans.md § 19.1).
+                val etat = remember { modele.lireGeographie() }
+                EcranGeographie(etat, onRetour = modele::retour, onContinent = modele::commencerDrapeaux)
+            }
+
+            Destination.SessionDrapeaux -> dernierNonNul(modele.sessionDrapeaux)?.let { etat ->
+                EcranSessionDrapeaux(etat, onChoix = modele::repondreDrapeau, onBouton = modele::continuerDrapeaux, onFermer = modele::retour)
+            }
+
+            Destination.FinSessionDrapeaux -> dernierNonNul(modele.finDrapeaux)?.let { fin ->
+                EcranFinSessionDrapeaux(fin, onRejouer = modele::rejouerDrapeaux, onContinents = modele::retour)
+            }
 
             Destination.MiseAJour -> EcranMiseAJour(onMettreAJour = { modele.ouvrirMiseAJour { ouvrirMiseAJour(contexte, it) } })
         }
